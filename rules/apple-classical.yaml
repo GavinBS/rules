@@ -1,0 +1,64 @@
+# apple-classical | 20 rules
+# Policy: Apple; earlier configuration rules take precedence.
+# Classical entries retain their order and options.
+# Generated from reviewed inputs; source sections do not imply exclusive ownership.
+# Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
+payload:
+  # Apple
+  # 4 rules
+  - "DOMAIN-KEYWORD,apple-support.akadns.net"
+  - "DOMAIN-KEYWORD,apple.com.akadns.net"
+  - "DOMAIN-KEYWORD,apple.com.edgekey.net"
+  - "DOMAIN-KEYWORD,buy.itunes.apple.com"
+
+  # Apple / iCloud (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "DOMAIN-KEYWORD,icloud.com.akadns.net"
+
+  # Apple
+  # 1 rules
+  - "DOMAIN-KEYWORD,smp-device"
+
+  # Apple / TestFlight (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "DOMAIN-KEYWORD,testflight"
+
+  # Apple
+  # 1 rules
+  - "PROCESS-NAME,CoreLocationAgent"
+
+  # Apple / AppleProxy (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "PROCESS-NAME,LookupViewService"
+
+  # Apple / AppleMusic (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "PROCESS-NAME,Music"
+
+  # Apple / AppleTV (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "PROCESS-NAME,TV"
+
+  # Apple
+  # 3 rules
+  - "PROCESS-NAME,WeatherWidget"
+  - "PROCESS-NAME,apsd"
+  - "PROCESS-NAME,com.apple.Maps"
+
+  # Apple / AppleFirmware (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "PROCESS-NAME,com.apple.geod"
+
+  # Apple
+  # 5 rules
+  - "PROCESS-NAME,findmydevice-user-agent"
+  - "PROCESS-NAME,fmfd"
+  - "PROCESS-NAME,mapspushd"
+  - "PROCESS-NAME,netbiosd"
+  - "PROCESS-NAME,trustd"

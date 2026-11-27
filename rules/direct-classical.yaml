@@ -1,0 +1,92 @@
+# direct-classical | 28 rules
+# Policy: DIRECT; earlier configuration rules take precedence.
+# Classical entries retain their order and options.
+# Generated from reviewed inputs; source sections do not imply exclusive ownership.
+# Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
+payload:
+  # ChinaNoMedia (aggregate)
+  # Remaining entries from a broader collection.
+  # 6 rules
+  - "DOMAIN-KEYWORD,.tmall.com"
+  - "DOMAIN-KEYWORD,alicdn"
+  - "DOMAIN-KEYWORD,alipay"
+  - "DOMAIN-KEYWORD,aliyun"
+  - "DOMAIN-KEYWORD,baidu"
+  - "DOMAIN-KEYWORD,beplay"
+
+  # ChinaMedia (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,bilibili"
+
+  # HaiNanHangKong
+  # 1 rules
+  - "DOMAIN-KEYWORD,hnagroup"
+
+  # ChinaNoMedia (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,officecdn"
+
+  # iQIYI
+  # 1 rules
+  - "DOMAIN-KEYWORD,qiyi"
+
+  # Stripe
+  # 1 rules
+  - "DOMAIN-KEYWORD,stripe"
+
+  # ChinaNoMedia (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,taobao"
+
+  # Sina / Weibo (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "DOMAIN-KEYWORD,weibo"
+
+  # WeChat
+  # 1 rules
+  - "IP-ASN,132203,no-resolve"
+
+  # Xunlei
+  # 2 rules
+  - "PROCESS-NAME,Thunder"
+  - "PROCESS-NAME,Thunder.exe"
+
+  # BiliBili
+  # 4 rules
+  - "PROCESS-NAME,com.bilibili.app.blue"
+  - "PROCESS-NAME,com.bilibili.app.in"
+  - "PROCESS-NAME,com.bilibili.comic"
+  - "PROCESS-NAME,com.bilibili.comic.intl"
+
+  # JinJiangWenXue
+  # 1 rules
+  - "PROCESS-NAME,com.jjwxc.reader"
+
+  # iQIYI
+  # 1 rules
+  - "PROCESS-NAME,com.qiyi.video"
+
+  # Alibaba
+  # 1 rules
+  - "PROCESS-NAME,com.taobao.taobao"
+
+  # XiaoMi
+  # 1 rules
+  - "PROCESS-NAME,com.xiaomi.mibrain.speech"
+
+  # ByteDance
+  # 1 rules
+  - "PROCESS-NAME,com.zhiliaoapp.musically"
+
+  # BiliBili
+  # 2 rules
+  - "PROCESS-NAME,tv.danmaku.bili"
+  - "PROCESS-NAME,tv.danmaku.bilibilihd"
+
+  # XiaoMi
+  # 1 rules
+  - "PROCESS-NAME,小米云服务.exe"

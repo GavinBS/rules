@@ -1,0 +1,173 @@
+# Copyright (c) 2026 Gavin
+# SPDX-License-Identifier: MIT
+name: Update rules from upstream
+
+# Deliberately manual: no schedule is enabled.
+"on":
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-rules-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    # Always publish the main branch. Selecting another ref must not publish it.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+          fetch-depth: 1
+          # Use this job's GITHUB_TOKEN for the final ordinary fast-forward push.
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Read both upstream repositories and update branches
+        id: upstream
+        run: |
+          python3 -B - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          pin = json.loads(Path('config/upstream.json').read_text())
+          sources = {
+              'ios': (pin, 'blackmatrix7/ios_rule_script', 'master'),
+              'ai': (pin['ai_proxy_rules'], 'VPSDance/ai-proxy-rules', 'main'),
+          }
+          for name, (source, repository, branch) in sources.items():
+              if source['repository'] != repository or source['branch'] != branch:
+                  raise SystemExit(f'Review the workflow before changing the {name} upstream repository or branch')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as stream:
+              for name, (source, _, _) in sources.items():
+                  stream.write(f"{name}_repository={source['repository']}\n{name}_branch={source['branch']}\n")
+          PY
+
+      - name: Check out a fresh ios_rule_script snapshot
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: ${{ steps.upstream.outputs.ios_repository }}
+          ref: ${{ steps.upstream.outputs.ios_branch }}
+          path: upstream/ios_rule_script
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /rule/Clash/
+            /LICENSE
+
+      - name: Check out a fresh AI supplement snapshot
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: ${{ steps.upstream.outputs.ai_repository }}
+          ref: ${{ steps.upstream.outputs.ai_branch }}
+          path: upstream/ai-proxy-rules
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Check the available Ruby YAML runtime
+        run: |
+          ruby -ryaml -rjson -e 'puts "Ruby #{RUBY_VERSION}; Psych #{Psych::VERSION}"'
+
+      - name: Verify publication safety and no-change behavior
+        run: python3 -B tests/test_publish_stash_rules.py
+
+      - name: Verify repeated local builds clean up stale outputs
+        run: python3 -B tests/test_build_stash_rules.py
+
+      - name: Verify source annotations preserve compacted rules
+        run: python3 -B tests/test_rule_annotations.py
+
+      - name: Verify reviewed AI supplement rules and drift checks
+        run: python3 -B tests/test_ai_supplement.py
+
+      - name: Verify Apple and Microsoft routing and reviewed shared rules
+        run: python3 -B tests/test_service_routing.py
+
+      - name: Verify independent local supplement entries
+        run: python3 -B tests/test_local_supplement.py
+
+      - name: Verify local supplement audit and metadata independently
+        run: python3 -B tests/test_local_supplement_validation.py
+
+      - name: Verify URL and IP rule queries
+        run: python3 -B tests/test_query_rules.py
+
+      - name: Build and validate before publishing local artifacts
+        # The publisher validates in isolation before touching the listed outputs.
+        # Unclassified sources or unreviewed AI rule changes stop before push.
+        run: |
+          python3 -B scripts/publish_stash_rules.py \
+            --source "$GITHUB_WORKSPACE/upstream/ios_rule_script/rule/Clash" \
+            --ai-source "$GITHUB_WORKSPACE/upstream/ai-proxy-rules" \
+            --ai-policy "$GITHUB_WORKSPACE/config/ai-supplement.json" \
+            --local-supplement "$GITHUB_WORKSPACE/config/local-supplement.json" \
+            --apple-policy "$GITHUB_WORKSPACE/config/apple-routing.json" \
+            --microsoft-policy "$GITHUB_WORKSPACE/config/microsoft-routing.json" \
+            --output "$GITHUB_WORKSPACE" \
+            --repository "$GITHUB_REPOSITORY" \
+            --branch main \
+            --proxy-group PROXY \
+            --apple-group Apple \
+            --microsoft-group Microsoft
+
+      - name: Pin both successfully validated upstream revisions
+        id: revision
+        run: |
+          python3 -B - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          revisions = {}
+          for name, directory in (('ios', 'ios_rule_script'), ('ai', 'ai-proxy-rules')):
+              revision = subprocess.check_output(
+                  ['git', '-C', f'upstream/{directory}', 'rev-parse', 'HEAD'], text=True
+              ).strip()
+              if not re.fullmatch(r'[0-9a-f]{40}', revision):
+                  raise SystemExit(f'The {name} upstream checkout did not provide a complete commit SHA')
+              revisions[name] = revision
+          path = Path('config/upstream.json')
+          pin = json.loads(path.read_text())
+          pin['ref'] = revisions['ios']
+          pin['ai_proxy_rules']['ref'] = revisions['ai']
+          path.write_text(json.dumps(pin, ensure_ascii=False, indent=2) + '\n')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as stream:
+              for name, revision in revisions.items():
+                  stream.write(f'{name}_sha={revision}\n')
+          PY
+
+      - name: Commit and push the validated artifacts
+        env:
+          IOS_SHA: ${{ steps.revision.outputs.ios_sha }}
+          AI_SHA: ${{ steps.revision.outputs.ai_sha }}
+        run: |
+          git add -- rules/ stash.yaml reports/ UPSTREAM-LICENSE.txt LICENSES/ai-proxy-rules-MIT.txt config/upstream.json
+          if git diff --cached --quiet; then
+            echo 'Both validated upstream snapshots are already published.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update rules from ios ${IOS_SHA:0:12} and AI ${AI_SHA:0:12}"
+          # No force push or automatic rebase: if main changed, leave it intact.
+          # GITHUB_TOKEN push events do not recursively trigger the push workflow.
+          git push origin HEAD:main

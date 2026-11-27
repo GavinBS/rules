@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "shared_rules": [
+    {
+      "rule": "DOMAIN-SUFFIX,akadns.net",
+      "reason": "Shared DNS/CDN parent domain also used by Microsoft sources; retain ordinary routing so the Apple selector does not control other services."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,digicert.com",
+      "reason": "Shared certificate-service parent domain also listed by DigiCert and Bahamut; keep it outside the Apple selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,crashlytics.com",
+      "reason": "Shared telemetry-service parent domain also listed by Google; retain ordinary routing and earlier filtering rules."
+    }
+  ]
+}

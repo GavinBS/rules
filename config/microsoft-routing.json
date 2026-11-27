@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "shared_rules": [
+    {
+      "rule": "DOMAIN,api.statsig.com",
+      "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN,browser-intake-datadoghq.com",
+      "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN,chat.openai.com.cdn.cloudflare.net",
+      "reason": "OpenAI/ChatGPT rules also included in Copilot sources; retain ordinary routing so the Microsoft selector does not control other AI services."
+    },
+    {
+      "rule": "DOMAIN,openai-api.arkoselabs.com",
+      "reason": "OpenAI/ChatGPT rules also included in Copilot sources; retain ordinary routing so the Microsoft selector does not control other AI services."
+    },
+    {
+      "rule": "DOMAIN,openaicomproductionae4b.blob.core.windows.net",
+      "reason": "OpenAI/ChatGPT rules also included in Copilot sources; retain ordinary routing so the Microsoft selector does not control other AI services."
+    },
+    {
+      "rule": "DOMAIN,production-openaicom-storage.azureedge.net",
+      "reason": "OpenAI/ChatGPT rules also included in Copilot sources; retain ordinary routing so the Microsoft selector does not control other AI services."
+    },
+    {
+      "rule": "DOMAIN,static.cloudflareinsights.com",
+      "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-KEYWORD,openaicom-api",
+      "reason": "OpenAI/ChatGPT rules also included in Copilot sources; retain ordinary routing so the Microsoft selector does not control other AI services."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,akadns.net",
+      "reason": "Shared Akamai DNS/CDN parent domain used beyond Microsoft; retain ordinary routing, with explicit Apple and other service rules handled by their selectors."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,algolia.net",
+      "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,auth0.com",
+      "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,azureedge.net",
+      "reason": "Azure multi-tenant hosting or traffic-entry parent domain used by other services; retain ordinary routing outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,azurefd.net",
+      "reason": "Azure multi-tenant hosting or traffic-entry parent domain used by other services; retain ordinary routing outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,azurefd.us",
+      "reason": "Azure multi-tenant hosting or traffic-entry parent domain used by other services; retain ordinary routing outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,azurewebsites.net",
+      "reason": "Azure multi-tenant hosting or traffic-entry parent domain used by other services; retain ordinary routing outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,b.akamaiedge.net",
+      "reason": "Shared Akamai DNS/CDN parent domain used beyond Microsoft; retain ordinary routing, with explicit Apple and other service rules handled by their selectors."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,challenges.cloudflare.com",
+      "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,chatgpt.com",
+      "reason": "OpenAI/ChatGPT rules also included in Copilot sources; retain ordinary routing so the Microsoft selector does not control other AI services."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,chatgpt.livekit.cloud",
+      "reason": "OpenAI/ChatGPT rules also included in Copilot sources; retain ordinary routing so the Microsoft selector does not control other AI services."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,chinacloudapi.cn",
+      "reason": "Azure multi-tenant hosting or traffic-entry parent domain used by other services; retain ordinary routing outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,chinacloudapp.cn",
+      "reason": "Azure multi-tenant hosting or traffic-entry parent domain used by other services; retain ordinary routing outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,chinacloudsites.cn",
+      "reason": "Azure multi-tenant hosting or traffic-entry parent domain used by other services; retain ordinary routing outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,client-api.arkoselabs.com",
+      "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,cloudapp.net",
+      "reason": "Azure multi-tenant hosting or traffic-entry parent domain used by other services; retain ordinary routing outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,edgesuite.net",
+      "reason": "Shared Akamai DNS/CDN parent domain used beyond Microsoft; retain ordinary routing, with explicit Apple and other service rules handled by their selectors."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,events.statsigapi.net",
+      "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,featuregates.org",
+      "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,g.akamaiedge.net",
+      "reason": "Shared Akamai DNS/CDN parent domain used beyond Microsoft; retain ordinary routing, with explicit Apple and other service rules handled by their selectors."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,host.livekit.cloud",
+      "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,identrust.com",
+      "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,intercom.io",
+      "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,intercomcdn.com",
+      "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,launchdarkly.com",
+      "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,oaistatic.com",
+      "reason": "OpenAI/ChatGPT rules also included in Copilot sources; retain ordinary routing so the Microsoft selector does not control other AI services."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,oaiusercontent.com",
+      "reason": "OpenAI/ChatGPT rules also included in Copilot sources; retain ordinary routing so the Microsoft selector does not control other AI services."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,observeit.net",
+      "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,openai.com",
+      "reason": "OpenAI/ChatGPT rules also included in Copilot sources; retain ordinary routing so the Microsoft selector does not control other AI services."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,openaiapi-site.azureedge.net",
+      "reason": "OpenAI/ChatGPT rules also included in Copilot sources; retain ordinary routing so the Microsoft selector does not control other AI services."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,openaicom.imgix.net",
+      "reason": "OpenAI/ChatGPT rules also included in Copilot sources; retain ordinary routing so the Microsoft selector does not control other AI services."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,segment.io",
+      "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,sentry.io",
+      "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,stripe.com",
+      "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,trafficmanager.cn",
+      "reason": "Azure multi-tenant hosting or traffic-entry parent domain used by other services; retain ordinary routing outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,trafficmanager.net",
+      "reason": "Azure multi-tenant hosting or traffic-entry parent domain used by other services; retain ordinary routing outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,turn.livekit.cloud",
+      "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,windows.net",
+      "reason": "Azure multi-tenant hosting or traffic-entry parent domain used by other services; retain ordinary routing outside the Microsoft selector."
+    },
+    {
+      "rule": "IP-ASN,14061,no-resolve",
+      "reason": "Shared network rule included in Copilot sources, not a Microsoft-specific domain scope; retain ordinary routing rather than assigning the network or shared node to the Microsoft selector."
+    },
+    {
+      "rule": "IP-ASN,20473,no-resolve",
+      "reason": "Shared network rule included in Copilot sources, not a Microsoft-specific domain scope; retain ordinary routing rather than assigning the network or shared node to the Microsoft selector."
+    },
+    {
+      "rule": "IP-CIDR,24.199.123.28/32,no-resolve",
+      "reason": "Shared network rule included in Copilot sources, not a Microsoft-specific domain scope; retain ordinary routing rather than assigning the network or shared node to the Microsoft selector."
+    },
+    {
+      "rule": "IP-CIDR,64.23.132.171/32,no-resolve",
+      "reason": "Shared network rule included in Copilot sources, not a Microsoft-specific domain scope; retain ordinary routing rather than assigning the network or shared node to the Microsoft selector."
+    }
+  ]
+}

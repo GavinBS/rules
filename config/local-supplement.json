@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "name": "Artificial Analysis",
+      "group": "proxy",
+      "rules": [
+        "DOMAIN-SUFFIX,artificialanalysis.ai"
+      ],
+      "reason": "Verified official domain; include the service and its subdomains under the default international AI routing policy. Later changes require manual review.",
+      "references": [
+        "https://artificialanalysis.ai/"
+      ],
+      "reviewed_on": "2026-11-27"
+    },
+    {
+      "name": "Context7",
+      "group": "proxy",
+      "rules": [
+        "DOMAIN-SUFFIX,context7.com"
+      ],
+      "reason": "Official documentation confirms the context7.com API and mcp.context7.com service; cover both with a suffix rule under the default international AI routing policy.",
+      "references": [
+        "https://context7.com/docs/resources/troubleshooting"
+      ],
+      "reviewed_on": "2026-11-27"
+    },
+    {
+      "name": "cleanip.io",
+      "group": "proxy",
+      "rules": [
+        "DOMAIN-SUFFIX,cleanip.io"
+      ],
+      "reason": "Manually selected domain and subdomains for the default routing list.",
+      "references": [
+        "https://cleanip.io/"
+      ],
+      "reviewed_on": "2026-11-27"
+    },
+    {
+      "name": "iloader.app",
+      "group": "proxy",
+      "rules": [
+        "DOMAIN-SUFFIX,iloader.app"
+      ],
+      "reason": "Manually selected domain and subdomains for the default routing list.",
+      "references": [
+        "https://iloader.app/"
+      ],
+      "reviewed_on": "2026-11-27"
+    },
+    {
+      "name": "sidestore.io",
+      "group": "proxy",
+      "rules": [
+        "DOMAIN-SUFFIX,sidestore.io"
+      ],
+      "reason": "Manually selected domain and subdomains for the default routing list.",
+      "references": [
+        "https://sidestore.io/"
+      ],
+      "reviewed_on": "2026-11-27"
+    },
+    {
+      "name": "18mh.org",
+      "group": "proxy",
+      "rules": [
+        "DOMAIN-SUFFIX,18mh.org"
+      ],
+      "reason": "Manually selected domain and subdomains for the default routing list.",
+      "references": [
+        "https://18mh.org/"
+      ],
+      "reviewed_on": "2026-11-27"
+    },
+    {
+      "name": "Anthropic",
+      "group": "proxy-priority",
+      "rules": [
+        "DOMAIN-SUFFIX,ant.dev",
+        "DOMAIN-SUFFIX,anthropic.com",
+        "DOMAIN-SUFFIX,anthropic.com.cn",
+        "DOMAIN-SUFFIX,anthropic.team",
+        "DOMAIN-SUFFIX,antspace.dev",
+        "DOMAIN-SUFFIX,chatbotclaude.com",
+        "DOMAIN-SUFFIX,clau.de",
+        "DOMAIN-SUFFIX,claude.ai",
+        "DOMAIN-SUFFIX,claude.app",
+        "DOMAIN-SUFFIX,claude.com",
+        "DOMAIN-SUFFIX,claude.dev",
+        "DOMAIN-SUFFIX,claude.new",
+        "DOMAIN-SUFFIX,claude.site",
+        "DOMAIN-SUFFIX,claudeacademy.com",
+        "DOMAIN-SUFFIX,claudemcpclient.com",
+        "DOMAIN-SUFFIX,claudemcpcontent.com",
+        "DOMAIN-SUFFIX,claudepages.dev",
+        "DOMAIN-SUFFIX,claudestudio.com",
+        "DOMAIN-SUFFIX,claudeusercontent.com",
+        "DOMAIN-SUFFIX,modelcontextprotocol.com",
+        "DOMAIN-SUFFIX,modelcontextprotocol.io",
+        "DOMAIN-SUFFIX,modelcontextprotocol.net",
+        "DOMAIN-SUFFIX,modelcontextprotocol.org",
+        "DOMAIN,anthropic-com.ghost.io",
+        "DOMAIN,anthropic.auth0.com",
+        "DOMAIN,anthropic.com.cdn.cloudflare.net",
+        "DOMAIN,browser-intake-us5-datadoghq.com",
+        "DOMAIN,cdn.growthbook.io",
+        "DOMAIN,cdn.usefathom.com",
+        "DOMAIN,servd-anthropic-website.b-cdn.net",
+        "DOMAIN,storage.googleapis.com",
+        "DOMAIN-SUFFIX,intercom.io",
+        "DOMAIN-SUFFIX,intercomcdn.com",
+        "DOMAIN-SUFFIX,interface.feedback",
+        "DOMAIN-SUFFIX,lcicat.org",
+        "DOMAIN-SUFFIX,lcicollections.org",
+        "DOMAIN-SUFFIX,mcpservertest.online",
+        "DOMAIN-SUFFIX,muthos.com",
+        "DOMAIN-SUFFIX,sentry.io",
+        "DOMAIN-SUFFIX,sillylittleguy.org",
+        "DOMAIN-SUFFIX,statsigapi.net"
+      ],
+      "reason": "Manually maintained Anthropic domain rules use the highest-priority selected route, before direct and filtering rules; only DOMAIN and DOMAIN-SUFFIX are included.",
+      "references": [],
+      "reviewed_on": "2026-11-27"
+    },
+    {
+      "name": "Primary",
+      "group": "proxy-priority",
+      "rules": [
+        "DOMAIN-SUFFIX,arliai.com",
+        "DOMAIN-SUFFIX,atmeta.com",
+        "DOMAIN-SUFFIX,llama.com",
+        "DOMAIN-SUFFIX,llamameta.net",
+        "DOMAIN-SUFFIX,meta.ai",
+        "DOMAIN-SUFFIX,meta.com",
+        "DOMAIN-SUFFIX,metaaiusercontent.com",
+        "DOMAIN-SUFFIX,metaaivm.com",
+        "DOMAIN-SUFFIX,muse.ai",
+        "DOMAIN-SUFFIX,bitwarden.com",
+        "DOMAIN-SUFFIX,brew.sh",
+        "DOMAIN-SUFFIX,broadcom.com",
+        "DOMAIN-SUFFIX,civitai.com",
+        "DOMAIN-SUFFIX,civitai.red",
+        "DOMAIN-SUFFIX,cloudflare.com",
+        "DOMAIN-SUFFIX,comfy.org",
+        "DOMAIN-SUFFIX,ctexcel.com",
+        "DOMAIN-SUFFIX,cursor.com",
+        "DOMAIN-SUFFIX,cursor.sh",
+        "DOMAIN-SUFFIX,debian.org",
+        "DOMAIN-SUFFIX,dbeaver.io",
+        "DOMAIN-SUFFIX,dbeaver.com",
+        "DOMAIN-SUFFIX,dedione.com",
+        "DOMAIN-SUFFIX,determinate.systems",
+        "DOMAIN-SUFFIX,dmit.io",
+        "DOMAIN-SUFFIX,docker.com",
+        "DOMAIN-SUFFIX,e-hentai.org",
+        "DOMAIN-SUFFIX,equaldcdn.com",
+        "DOMAIN-SUFFIX,evoxt.com",
+        "DOMAIN-SUFFIX,exhentai.org",
+        "DOMAIN-SUFFIX,fansky.net",
+        "DOMAIN-SUFFIX,fastspring.com",
+        "DOMAIN-SUFFIX,flathub.org",
+        "DOMAIN-SUFFIX,fedoraproject.org",
+        "DOMAIN-SUFFIX,freedownloadmanager.org",
+        "DOMAIN-SUFFIX,fcix.net",
+        "DOMAIN-SUFFIX,giffgaff.com",
+        "DOMAIN-SUFFIX,grok.com",
+        "DOMAIN-SUFFIX,guatizi.com",
+        "DOMAIN-SUFFIX,huangguoai.com",
+        "DOMAIN-SUFFIX,huggingface.co",
+        "DOMAIN-SUFFIX,immersivetranslate.com",
+        "DOMAIN-SUFFIX,ip.me",
+        "DOMAIN-SUFFIX,jable.tv",
+        "DOMAIN-SUFFIX,javdb.com",
+        "DOMAIN-SUFFIX,joeyblog.net",
+        "DOMAIN-SUFFIX,jstor.org",
+        "DOMAIN-SUFFIX,link.com",
+        "DOMAIN-SUFFIX,linux.do",
+        "DOMAIN-SUFFIX,meiguodizhi.com",
+        "DOMAIN-SUFFIX,mullvad.net",
+        "DOMAIN-SUFFIX,multilogin.com",
+        "DOMAIN-SUFFIX,multilogin.org",
+        "DOMAIN-SUFFIX,nixos.org",
+        "DOMAIN-SUFFIX,novixlink.com",
+        "DOMAIN-SUFFIX,oracle.com",
+        "DOMAIN-SUFFIX,osuosl.org",
+        "DOMAIN-SUFFIX,oyunfor.com",
+        "DOMAIN-SUFFIX,proton.me",
+        "DOMAIN-SUFFIX,runpod.io",
+        "DOMAIN-SUFFIX,sexlikereal.com",
+        "DOMAIN-SUFFIX,steamcommunity.com",
+        "DOMAIN-SUFFIX,teampowered.com",
+        "DOMAIN-SUFFIX,themoviedb.org",
+        "DOMAIN-SUFFIX,tinymediamanager.org",
+        "DOMAIN-SUFFIX,vultr.com",
+        "DOMAIN-SUFFIX,venice.ai",
+        "DOMAIN-SUFFIX,whatismyipaddress.com",
+        "DOMAIN-SUFFIX,who.is",
+        "DOMAIN-SUFFIX,workbuddy.ai",
+        "DOMAIN-SUFFIX,x.ai",
+        "DOMAIN-SUFFIX,x.com",
+        "DOMAIN-SUFFIX,xvideos.com",
+        "DOMAIN-SUFFIX,y-too.net",
+        "DOMAIN-SUFFIX,yfamilys.com",
+        "DOMAIN-SUFFIX,zgovps.com"
+      ],
+      "reason": "Manually maintained Primary domain rules use the highest-priority selected route, before direct and filtering rules; only DOMAIN and DOMAIN-SUFFIX are included.",
+      "references": [],
+      "reviewed_on": "2026-11-27",
+      "source_comment": false
+    }
+  ]
+}

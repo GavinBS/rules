@@ -1,0 +1,671 @@
+# reject-classical | 278 rules
+# Policy: REJECT; earlier configuration rules take precedence.
+# Classical entries retain their order and options.
+# Generated from reviewed inputs; source sections do not imply exclusive ownership.
+# Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
+payload:
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 12 rules
+  - "DOMAIN-KEYWORD,-logging.nextmedia.com"
+  - "DOMAIN-KEYWORD,-rtb.gravite.net"
+  - "DOMAIN-KEYWORD,-s2s.sensic.net"
+  - "DOMAIN-KEYWORD,-spiky.clevertap-prod.com"
+  - "DOMAIN-KEYWORD,-tracker.biliapi.net"
+  - "DOMAIN-KEYWORD,-txtagstore"
+  - "DOMAIN-KEYWORD,.engage.3m."
+  - "DOMAIN-KEYWORD,.estream."
+  - "DOMAIN-KEYWORD,.freecontent."
+  - "DOMAIN-KEYWORD,.net.daraz."
+  - "DOMAIN-KEYWORD,.nimiq."
+  - "DOMAIN-KEYWORD,.zooplus."
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 2 rules
+  - "DOMAIN-KEYWORD,112wan"
+  - "DOMAIN-KEYWORD,789htbet"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,_vmind.qqvideo.tc.qq.com"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 4 rules
+  - "DOMAIN-KEYWORD,a.9game.cn"
+  - "DOMAIN-KEYWORD,a.wkanx.com"
+  - "DOMAIN-KEYWORD,a3.bytecdn.cn"
+  - "DOMAIN-KEYWORD,a3.pstatp.com"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 2 rules
+  - "DOMAIN-KEYWORD,a8clk."
+  - "DOMAIN-KEYWORD,a8cv."
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 2 rules
+  - "DOMAIN-KEYWORD,ad.api.moji.com"
+  - "DOMAIN-KEYWORD,ad.ihuman.com"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,ad.ixigua.com"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 3 rules
+  - "DOMAIN-KEYWORD,ad.toutiao.com"
+  - "DOMAIN-KEYWORD,adash.man.aliyuncs.com"
+  - "DOMAIN-KEYWORD,adform"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 2 rules
+  - "DOMAIN-KEYWORD,adjust."
+  - "DOMAIN-KEYWORD,adktrack"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 3 rules
+  - "DOMAIN-KEYWORD,adm3.autoimg.cn"
+  - "DOMAIN-KEYWORD,admarvel"
+  - "DOMAIN-KEYWORD,admaster"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 3 rules
+  - "DOMAIN-KEYWORD,admdfs"
+  - "DOMAIN-KEYWORD,admob"
+  - "DOMAIN-KEYWORD,adnewnc"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 3 rules
+  - "DOMAIN-KEYWORD,adp.atm.youku.com"
+  - "DOMAIN-KEYWORD,adproxy.autohome.com"
+  - "DOMAIN-KEYWORD,adsage"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 4 rules
+  - "DOMAIN-KEYWORD,adsame"
+  - "DOMAIN-KEYWORD,adsby"
+  - "DOMAIN-KEYWORD,adsdk"
+  - "DOMAIN-KEYWORD,adsense"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,adsensor"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 2 rules
+  - "DOMAIN-KEYWORD,adserve2"
+  - "DOMAIN-KEYWORD,adserver"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 4 rules
+  - "DOMAIN-KEYWORD,adservice"
+  - "DOMAIN-KEYWORD,adsfilebssdlbig.ali.kugou.com"
+  - "DOMAIN-KEYWORD,adshare.toutiao.com"
+  - "DOMAIN-KEYWORD,adsmogo"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,adspace"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 2 rules
+  - "DOMAIN-KEYWORD,adsrvmedia"
+  - "DOMAIN-KEYWORD,adsserving"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,adsyndication"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 2 rules
+  - "DOMAIN-KEYWORD,adsystem"
+  - "DOMAIN-KEYWORD,adtrack.ucweb.com"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,advert"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 2 rules
+  - "DOMAIN-KEYWORD,adwords"
+  - "DOMAIN-KEYWORD,afpapi.alimama.com"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 4 rules
+  - "DOMAIN-KEYWORD,allyes"
+  - "DOMAIN-KEYWORD,analysys"
+  - "DOMAIN-KEYWORD,analytics-cdn."
+  - "DOMAIN-KEYWORD,analytics."
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,android.bugly.qq.com"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,anybest."
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 5 rules
+  - "DOMAIN-KEYWORD,ap.51y5.net"
+  - "DOMAIN-KEYWORD,api.freed.so"
+  - "DOMAIN-KEYWORD,api.sobot.com"
+  - "DOMAIN-KEYWORD,apiinit.amap.com"
+  - "DOMAIN-KEYWORD,apimg.qunliao.info"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 2 rules
+  - "DOMAIN-KEYWORD,app-analytics"
+  - "DOMAIN-KEYWORD,app-log."
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,app.51y5.net"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,applog."
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 6 rules
+  - "DOMAIN-KEYWORD,applogapi.autohome.com"
+  - "DOMAIN-KEYWORD,applovin"
+  - "DOMAIN-KEYWORD,appsflyer"
+  - "DOMAIN-KEYWORD,asewlfjqwlflkew"
+  - "DOMAIN-KEYWORD,asiad.byteactivity"
+  - "DOMAIN-KEYWORD,av1.xdrig.com"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,backstory.ebay."
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 13 rules
+  - "DOMAIN-KEYWORD,bds.snssdk.com"
+  - "DOMAIN-KEYWORD,bdsp.x.jd.com"
+  - "DOMAIN-KEYWORD,bj.imp.voiceads.cn"
+  - "DOMAIN-KEYWORD,bngpt"
+  - "DOMAIN-KEYWORD,bongacash"
+  - "DOMAIN-KEYWORD,brushshopy"
+  - "DOMAIN-KEYWORD,c-hzgt2.getui.com"
+  - "DOMAIN-KEYWORD,c.51y5.net"
+  - "DOMAIN-KEYWORD,c.wkanx.com"
+  - "DOMAIN-KEYWORD,c1.wkanx.com"
+  - "DOMAIN-KEYWORD,c1img.ali.kugou.com"
+  - "DOMAIN-KEYWORD,caclick.baidu.com"
+  - "DOMAIN-KEYWORD,cds.51y5.net"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,click.rum."
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 4 rules
+  - "DOMAIN-KEYWORD,client-dmp.suishenyun.cn"
+  - "DOMAIN-KEYWORD,clk.gentags.net"
+  - "DOMAIN-KEYWORD,cm-10-134.getui.com"
+  - "DOMAIN-KEYWORD,cm-10-35.getui.com"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,cmpworker."
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 4 rules
+  - "DOMAIN-KEYWORD,collectionpv.che168.com"
+  - "DOMAIN-KEYWORD,config.51y5.net"
+  - "DOMAIN-KEYWORD,config.y5en.com"
+  - "DOMAIN-KEYWORD,count.atm.youku.com"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,cp-home-pl-"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,cpu.baidu.com"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 3 rules
+  - "DOMAIN-KEYWORD,crashlytics"
+  - "DOMAIN-KEYWORD,dat8"
+  - "DOMAIN-KEYWORD,dc.pimentaafricana"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 5 rules
+  - "DOMAIN-KEYWORD,dfkj8"
+  - "DOMAIN-KEYWORD,dlads"
+  - "DOMAIN-KEYWORD,dm.bytedance.com"
+  - "DOMAIN-KEYWORD,dm.pstatp.com"
+  - "DOMAIN-KEYWORD,dm.toutiao.com"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,dnserror"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,domob"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,doubleclick."
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,dtscout"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,dubester."
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 8 rules
+  - "DOMAIN-KEYWORD,duomeng"
+  - "DOMAIN-KEYWORD,dwtrack"
+  - "DOMAIN-KEYWORD,e2wysbacctt1"
+  - "DOMAIN-KEYWORD,editor.sm.cn"
+  - "DOMAIN-KEYWORD,ems.youku.com"
+  - "DOMAIN-KEYWORD,exosrv"
+  - "DOMAIN-KEYWORD,extlog.snssdk.com"
+  - "DOMAIN-KEYWORD,fans.m.tmall.com"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 4 rules
+  - "DOMAIN-KEYWORD,fb-business-appeal"
+  - "DOMAIN-KEYWORD,fb-community-standards"
+  - "DOMAIN-KEYWORD,fb-restriction-appeal"
+  - "DOMAIN-KEYWORD,fb-restriction-case"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 2 rules
+  - "DOMAIN-KEYWORD,fc-video.cdn.bcebos.com"
+  - "DOMAIN-KEYWORD,fds.api.moji.com"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 5 rules
+  - "DOMAIN-KEYWORD,fenxi"
+  - "DOMAIN-KEYWORD,flightsy"
+  - "DOMAIN-KEYWORD,fzlm"
+  - "DOMAIN-KEYWORD,gettate"
+  - "DOMAIN-KEYWORD,googleads"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 5 rules
+  - "DOMAIN-KEYWORD,greenplasticdua"
+  - "DOMAIN-KEYWORD,guanggao"
+  - "DOMAIN-KEYWORD,haowanyou"
+  - "DOMAIN-KEYWORD,highwebmedia"
+  - "DOMAIN-KEYWORD,histats"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,hostingcloud"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 6 rules
+  - "DOMAIN-KEYWORD,huichuan-mc.sm.cn"
+  - "DOMAIN-KEYWORD,huichuan.sm.cn"
+  - "DOMAIN-KEYWORD,iflyad.bj.openstorage.cn"
+  - "DOMAIN-KEYWORD,image.bianxianmao.com"
+  - "DOMAIN-KEYWORD,img1.czb365.com"
+  - "DOMAIN-KEYWORD,in-page-push"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 2 rules
+  - "DOMAIN-KEYWORD,inmobi"
+  - "DOMAIN-KEYWORD,insights-collector."
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,insurance.lianwifi.com"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 4 rules
+  - "DOMAIN-KEYWORD,ios-log."
+  - "DOMAIN-KEYWORD,ioslog."
+  - "DOMAIN-KEYWORD,itabelog"
+  - "DOMAIN-KEYWORD,jads"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,js.union-wifi.com"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,jshosting"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 16 rules
+  - "DOMAIN-KEYWORD,juruigj"
+  - "DOMAIN-KEYWORD,kepler.jd.com"
+  - "DOMAIN-KEYWORD,keplerapi.jd.com"
+  - "DOMAIN-KEYWORD,kgipadstat.kugou.com"
+  - "DOMAIN-KEYWORD,kgipadstatbak.kugou.com"
+  - "DOMAIN-KEYWORD,kgstaticdlbssdlbig.tx.kugou.com"
+  - "DOMAIN-KEYWORD,lieyou"
+  - "DOMAIN-KEYWORD,lkme.cc"
+  - "DOMAIN-KEYWORD,log-dmp.suishenyun.cn"
+  - "DOMAIN-KEYWORD,log.cs.pp.cn"
+  - "DOMAIN-KEYWORD,login.push.51y5.net"
+  - "DOMAIN-KEYWORD,logwebs.kugou.com"
+  - "DOMAIN-KEYWORD,m.atm.youku.com"
+  - "DOMAIN-KEYWORD,m.panda.voiceads.cn"
+  - "DOMAIN-KEYWORD,m.suning.com"
+  - "DOMAIN-KEYWORD,mapi.m.jd.com"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,marketing.net"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 5 rules
+  - "DOMAIN-KEYWORD,mathtag"
+  - "DOMAIN-KEYWORD,mdapp09"
+  - "DOMAIN-KEYWORD,me.api.moji.com"
+  - "DOMAIN-KEYWORD,medicine.lanjiyin.com.cn"
+  - "DOMAIN-KEYWORD,mifengv"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,mighbest"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,mmiyue"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,mobaders"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 6 rules
+  - "DOMAIN-KEYWORD,mobads.baidu.com"
+  - "DOMAIN-KEYWORD,mobilead.kuwo.cn"
+  - "DOMAIN-KEYWORD,mpos-pic.helipay.com"
+  - "DOMAIN-KEYWORD,msg.push.51y5.net"
+  - "DOMAIN-KEYWORD,nbcollect.kugou.com"
+  - "DOMAIN-KEYWORD,nbcollectretry.kugou.com"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,nbsdk-baichuan"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 2 rules
+  - "DOMAIN-KEYWORD,news-log.51y5.net"
+  - "DOMAIN-KEYWORD,news.51y5.net"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,nimiqpool"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 10 rules
+  - "DOMAIN-KEYWORD,o333o"
+  - "DOMAIN-KEYWORD,omgmta"
+  - "DOMAIN-KEYWORD,omniture"
+  - "DOMAIN-KEYWORD,onenews"
+  - "DOMAIN-KEYWORD,openx"
+  - "DOMAIN-KEYWORD,ossp.voicecloud.cn"
+  - "DOMAIN-KEYWORD,p3-pack.byteimg.com"
+  - "DOMAIN-KEYWORD,p3.pstatp.com"
+  - "DOMAIN-KEYWORD,p6-pack.byteimg.com"
+  - "DOMAIN-KEYWORD,pagespeed-mod"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,pancakeswap"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 3 rules
+  - "DOMAIN-KEYWORD,pangolin-sdk-toutiao"
+  - "DOMAIN-KEYWORD,paradisestatic.vivo.com.cn"
+  - "DOMAIN-KEYWORD,partnerad"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,pc-log."
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,pc.suishenyun.net"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,pclog."
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 3 rules
+  - "DOMAIN-KEYWORD,pdds.ucweb.com"
+  - "DOMAIN-KEYWORD,pglstatp-toutiao"
+  - "DOMAIN-KEYWORD,pingfore"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,plausible."
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 14 rules
+  - "DOMAIN-KEYWORD,policy.jd.com"
+  - "DOMAIN-KEYWORD,puds.ucweb.com"
+  - "DOMAIN-KEYWORD,r1.ykimg.com"
+  - "DOMAIN-KEYWORD,rescn.u3.ucweb.com"
+  - "DOMAIN-KEYWORD,rich.kuwo.cn"
+  - "DOMAIN-KEYWORD,rt-m.kugou.com"
+  - "DOMAIN-KEYWORD,rtmretry.kugou.com"
+  - "DOMAIN-KEYWORD,s1.pstatp.com"
+  - "DOMAIN-KEYWORD,s2.pstatp.com"
+  - "DOMAIN-KEYWORD,s3.pstatp.com"
+  - "DOMAIN-KEYWORD,s3a.pstatp.com"
+  - "DOMAIN-KEYWORD,sdfp.snssdk.com"
+  - "DOMAIN-KEYWORD,sdk.open.talk.getui.com"
+  - "DOMAIN-KEYWORD,searchrecommend.kugou.com"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,securepubads"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,server.m.pp.cn"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,smetrics."
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 5 rules
+  - "DOMAIN-KEYWORD,socdm"
+  - "DOMAIN-KEYWORD,splashimgbssdl.yun.kugou.com"
+  - "DOMAIN-KEYWORD,stsdk.vivo.com.cn"
+  - "DOMAIN-KEYWORD,stsdk.vivoglobal.com"
+  - "DOMAIN-KEYWORD,stunninglover"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,sunnimiq"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,supersonicads"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,taboola"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,talk.bz.getui.com"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 2 rules
+  - "DOMAIN-KEYWORD,telemetry.officeapps.live.com"
+  - "DOMAIN-KEYWORD,thetollroads-"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 3 rules
+  - "DOMAIN-KEYWORD,toateeli"
+  - "DOMAIN-KEYWORD,tosv.boe.byted.org"
+  - "DOMAIN-KEYWORD,tosv.byted.org"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 3 rules
+  - "DOMAIN-KEYWORD,track.msadcenter"
+  - "DOMAIN-KEYWORD,track.opentable."
+  - "DOMAIN-KEYWORD,track.tiara"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 3 rules
+  - "DOMAIN-KEYWORD,track.uc.cn"
+  - "DOMAIN-KEYWORD,tracker.kugou.com"
+  - "DOMAIN-KEYWORD,trackercdnbj.kugou.com"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 4 rules
+  - "DOMAIN-KEYWORD,trkcmb.business.hsbc."
+  - "DOMAIN-KEYWORD,trkgbm.business.hsbc."
+  - "DOMAIN-KEYWORD,trkhinv.business.hsbc."
+  - "DOMAIN-KEYWORD,trksvg.business.hsbc."
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 2 rules
+  - "DOMAIN-KEYWORD,trwl1"
+  - "DOMAIN-KEYWORD,tunion-api.m.taobao.com"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,uedas"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,umeng"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,umtrack"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 12 rules
+  - "DOMAIN-KEYWORD,utp-dmp.ucweb.com"
+  - "DOMAIN-KEYWORD,utp.ucweb.com"
+  - "DOMAIN-KEYWORD,v0-client-lz.rili.cn"
+  - "DOMAIN-KEYWORD,v1.log.moji.com"
+  - "DOMAIN-KEYWORD,v2.reachmax.cn"
+  - "DOMAIN-KEYWORD,val.atm.youku.com"
+  - "DOMAIN-KEYWORD,vidoza"
+  - "DOMAIN-KEYWORD,vs10.bj2ct.u3.ucweb.com"
+  - "DOMAIN-KEYWORD,wgo.mmstat.com"
+  - "DOMAIN-KEYWORD,wixsite.com"
+  - "DOMAIN-KEYWORD,wlmonitor"
+  - "DOMAIN-KEYWORD,www.qmlog.cn"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,wxsnsdy"
+
+  # AdvertisingLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 4 rules
+  - "DOMAIN-KEYWORD,xn--2qux23c9ziyrq"
+  - "DOMAIN-KEYWORD,xxshuyuan"
+  - "DOMAIN-KEYWORD,ynuf.alipay.com"
+  - "DOMAIN-KEYWORD,zjtoolbar"
+
+  # Advertising (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,zymerget"

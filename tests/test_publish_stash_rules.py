@@ -1,0 +1,542 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Gavin
+# SPDX-License-Identifier: MIT
+"""Tests for publication safety, stale-file handling, and stable rebuilds."""
+from __future__ import annotations
+
+import argparse
+from contextlib import redirect_stdout
+from copy import deepcopy
+import errno
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+SCRIPT = Path(__file__).resolve().parents[1] / 'scripts/publish_stash_rules.py'
+SPEC = importlib.util.spec_from_file_location('publish_stash_rules', SCRIPT)
+publisher = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(publisher)
+VERIFY_SPEC = importlib.util.spec_from_file_location('independent_stash_verifier', Path(__file__).with_name('test_stash_rules.py'))
+verifier = importlib.util.module_from_spec(VERIFY_SPEC)
+VERIFY_SPEC.loader.exec_module(verifier)
+
+
+class PublicationTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix='test-stash-publication-')
+        self.root = Path(self.temporary.name)
+        self.stage = self.root / 'stage'
+        self.output = self.root / 'repo'
+        (self.stage / 'rules').mkdir(parents=True)
+        self.report = {'generated_at': '2026-01-01T00:00:00+08:00', 'source_commit': 'a' * 40,
+                       'provider_count': 1, 'providers': {'proxy-ipcidr': 1}}
+        self.write_stage()
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def write_stage(self):
+        (self.stage / 'rules/proxy-ipcidr.yaml').write_text(
+            '# ../source-audit.json\npayload:\n  - "192.0.2.0/24"\n')
+        (self.stage / 'stash-routing.remote.yaml').write_text('mode: rule\n')
+        (self.stage / 'report.json').write_text(json.dumps(self.report))
+        (self.stage / 'source-audit.json').write_text('[{"directory":"sample"}]')
+        (self.stage / 'UPSTREAM-LICENSE.txt').write_text('upstream license\n')
+
+    def collect(self):
+        return publisher.assemble_publication(self.stage, self.output, 'GavinBS/rules', 'main', 'PASS\n')
+
+    def write_config_pair(self):
+        base_url = 'https://raw.githubusercontent.com/GavinBS/rules/main/rules'
+        rules = ['RULE-SET,proxy-domain,PROXY',
+                 'RULE-SET,direct-ipcidr,DIRECT,no-resolve', 'MATCH,PROXY']
+        local = {
+            'mode': 'rule',
+            'rules': rules,
+            'rule-providers': {
+                'proxy-domain': {'behavior': 'domain', 'format': 'yaml',
+                                 'path': './rules/stash-optimized/proxy-domain.yaml'},
+                'direct-ipcidr': {'behavior': 'ipcidr', 'format': 'yaml',
+                                  'path': './rules/stash-optimized/direct-ipcidr.yaml'},
+            },
+        }
+        remote = {
+            'mode': 'rule',
+            'rules': rules,
+            'rule-providers': {
+                'proxy-domain': {'behavior': 'domain', 'format': 'yaml',
+                                 'url': base_url + '/proxy-domain.yaml', 'interval': 86400},
+                'direct-ipcidr': {'behavior': 'ipcidr', 'format': 'yaml',
+                                  'url': base_url + '/direct-ipcidr.yaml', 'interval': 86400},
+            },
+        }
+        # JSON is valid YAML; these fixtures exercise the actual Ruby reader.
+        (self.stage / 'stash-routing.yaml').write_text(json.dumps(local))
+        (self.stage / 'stash-routing.remote.yaml').write_text(json.dumps(remote))
+        return base_url, remote
+
+    def test_github_urls_are_directory_scoped(self):
+        self.assertEqual(publisher.raw_base_url('GavinBS/rules', 'main'),
+                         'https://raw.githubusercontent.com/GavinBS/rules/main/rules')
+        for repo, branch in [('owner/repo/extra', 'main'), ('owner/repo', '../private'),
+                             ('owner/repo', 'main?query=x'), ('https://github.com/a/b', 'main')]:
+            with self.assertRaises(ValueError):
+                publisher.raw_base_url(repo, branch)
+
+    def test_remote_config_accepts_url_only_providers_with_local_paths(self):
+        base_url, _ = self.write_config_pair()
+        paths = [self.stage / 'stash-routing.yaml', self.stage / 'stash-routing.remote.yaml']
+        before = [path.read_bytes() for path in paths]
+        publisher.verify_remote_config(self.stage, base_url)
+        self.assertEqual([path.read_bytes() for path in paths], before)
+
+    def test_remote_config_rejects_wrong_order_url_and_unexpected_path(self):
+        base_url, original = self.write_config_pair()
+        for mutation in ('rule-order', 'url', 'path'):
+            with self.subTest(mutation=mutation):
+                remote = deepcopy(original)
+                if mutation == 'rule-order':
+                    remote['rules'][0], remote['rules'][1] = remote['rules'][1], remote['rules'][0]
+                elif mutation == 'url':
+                    remote['rule-providers']['proxy-domain']['url'] = base_url + '/direct-ipcidr.yaml'
+                else:
+                    remote['rule-providers']['proxy-domain']['path'] = './rules/stash-optimized/proxy-domain.yaml'
+                (self.stage / 'stash-routing.remote.yaml').write_text(json.dumps(remote))
+                with self.assertRaises(ValueError):
+                    publisher.verify_remote_config(self.stage, base_url)
+
+    def test_remote_config_preserves_both_service_selectors_and_all_other_options(self):
+        base_url, original = self.write_config_pair()
+        selector = [{'name': name, 'type': 'select', 'proxies': ['Custom Proxy', 'DIRECT']}
+                    for name in ('Apple', 'Microsoft')]
+        local_path = self.stage / 'stash-routing.yaml'
+        remote_path = self.stage / 'stash-routing.remote.yaml'
+        local = json.loads(local_path.read_text())
+        local['proxy-groups'] = selector
+        original['proxy-groups'] = deepcopy(selector)
+        local_path.write_text(json.dumps(local))
+        remote_path.write_text(json.dumps(original))
+        publisher.verify_remote_config(self.stage, base_url)
+
+        for index, service in enumerate(('Apple', 'Microsoft')):
+            for mutation in ('name', 'type', 'choices', 'missing-group', 'missing', 'extra-option'):
+                with self.subTest(service=service, mutation=mutation):
+                    remote = deepcopy(original)
+                    if mutation == 'name':
+                        remote['proxy-groups'][index]['name'] = 'Different ' + service
+                    elif mutation == 'type':
+                        remote['proxy-groups'][index]['type'] = 'fallback'
+                    elif mutation == 'choices':
+                        remote['proxy-groups'][index]['proxies'].reverse()
+                    elif mutation == 'missing-group':
+                        del remote['proxy-groups'][index]
+                    elif mutation == 'missing':
+                        del remote['proxy-groups']
+                    else:
+                        remote['dns'] = {'enable': True}
+                    remote_path.write_text(json.dumps(remote))
+                    with self.assertRaisesRegex(ValueError, 'routing behavior'):
+                        publisher.verify_remote_config(self.stage, base_url)
+
+    def test_only_split_files_are_published_and_manifest_hashes_match(self):
+        (self.stage / 'stash-routing.inline.yaml').write_text('do not publish\n')
+        (self.stage / 'private-note.txt').write_text('do not publish\n')
+        files, report = self.collect()
+        self.assertEqual(set(files), {'rules/proxy-ipcidr.yaml', 'stash.yaml',
+                         'reports/source-audit.json', 'reports/report.json', 'reports/validation.txt',
+                         'reports/publish-manifest.json', 'UPSTREAM-LICENSE.txt'})
+        self.assertIn(b'../reports/source-audit.json', files['rules/proxy-ipcidr.yaml'])
+        result = publisher.apply_publication(self.output, files)
+        self.assertEqual(len(result['changed']), len(files))
+        manifest = json.loads((self.output / publisher.MANIFEST).read_text())
+        for relative, checksum in manifest['files'].items():
+            self.assertEqual(checksum, publisher.hashlib.sha256((self.output / relative).read_bytes()).hexdigest())
+
+    def test_no_change_retains_timestamp_and_file_mtimes(self):
+        initial, report = self.collect()
+        publisher.apply_publication(self.output, initial)
+        before = {p.relative_to(self.output): p.stat().st_mtime_ns for p in self.output.rglob('*') if p.is_file()}
+        self.report['generated_at'] = '2026-02-02T02:02:02+08:00'
+        self.write_stage()
+        rebuilt, report = self.collect()
+        self.assertEqual(report['generated_at'], '2026-01-01T00:00:00+08:00')
+        self.assertEqual(rebuilt, initial)
+        result = publisher.apply_publication(self.output, rebuilt)
+        self.assertEqual(result['changed'], [])
+        self.assertEqual(result['removed'], [])
+        after = {p.relative_to(self.output): p.stat().st_mtime_ns for p in self.output.rglob('*') if p.is_file()}
+        self.assertEqual(before, after)
+
+    def test_priority_domain_file_can_be_published_and_safely_removed(self):
+        relative = 'rules/proxy-priority-domain.yaml'
+        self.report['provider_count'] = 2
+        self.report['providers']['proxy-priority-domain'] = 1
+        self.write_stage()
+        (self.stage / relative).write_text('payload:\n  - "+.priority.example"\n')
+        first, _ = self.collect()
+        self.assertIn(relative, first)
+        publisher.apply_publication(self.output, first)
+        manifest = json.loads((self.output / publisher.MANIFEST).read_text())
+        self.assertEqual(manifest['files'][relative], publisher.hashlib.sha256(first[relative]).hexdigest())
+        ordinary_before = (self.output / 'rules/proxy-ipcidr.yaml').read_bytes()
+
+        del self.report['providers']['proxy-priority-domain']
+        self.report['provider_count'] = 1
+        (self.stage / relative).unlink()
+        self.write_stage()
+        smaller, _ = self.collect()
+        checked = publisher.apply_publication(self.output, smaller, check=True)
+        self.assertEqual(checked['removed'], [relative])
+        self.assertTrue((self.output / relative).is_file())
+        result = publisher.apply_publication(self.output, smaller)
+        self.assertEqual(result['removed'], [relative])
+        self.assertFalse((self.output / relative).exists())
+        self.assertEqual((self.output / 'rules/proxy-ipcidr.yaml').read_bytes(), ordinary_before)
+
+    def test_priority_file_management_does_not_accept_non_domain_buckets(self):
+        self.assertEqual(publisher.managed_path(self.output, 'rules/proxy-priority-domain.yaml'),
+                         self.output / 'rules/proxy-priority-domain.yaml')
+        for relative in ('rules/proxy-priority-ipcidr.yaml', 'rules/proxy-priority-classical.yaml'):
+            with self.subTest(relative=relative), self.assertRaisesRegex(ValueError, 'Not a managed publication path'):
+                publisher.managed_path(self.output, relative)
+        self.assertFalse(self.output.exists())
+
+    def test_apple_files_publish_repeat_without_changes_and_are_safely_removed(self):
+        self.assert_service_file_lifecycle('apple')
+
+    def test_microsoft_file_lifecycle_preserves_apple_publication(self):
+        self.assert_service_file_lifecycle('microsoft', sibling='apple')
+
+    def assert_service_file_lifecycle(self, service, sibling=None):
+        payloads = {
+            f'{service}-domain': f'+.{service}.example',
+            f'{service}-ipcidr': '192.0.2.0/24',
+            f'{service}-classical': f'DOMAIN-KEYWORD,{service}',
+        }
+        if sibling is not None:
+            self.report['providers'][f'{sibling}-domain'] = 1
+            (self.stage / f'rules/{sibling}-domain.yaml').write_text(f'payload:\n  - "+.{sibling}.example"\n')
+        self.report['providers'].update({name: 1 for name in payloads})
+        self.report['provider_count'] = len(self.report['providers'])
+        self.write_stage()
+        for name, rule in payloads.items():
+            (self.stage / f'rules/{name}.yaml').write_text('payload:\n  - ' + json.dumps(rule) + '\n')
+        first, _ = self.collect()
+        publisher.apply_publication(self.output, first)
+        manifest = json.loads(first[publisher.MANIFEST])
+        for name in payloads:
+            relative = f'rules/{name}.yaml'
+            self.assertEqual(manifest['files'][relative], publisher.hashlib.sha256(first[relative]).hexdigest())
+        before = {path.relative_to(self.output): path.stat().st_mtime_ns
+                  for path in self.output.rglob('*') if path.is_file()}
+
+        self.report['generated_at'] = '2026-02-02T02:02:02+08:00'
+        self.write_stage()
+        rebuilt, _ = self.collect()
+        self.assertEqual(rebuilt, first)
+        result = publisher.apply_publication(self.output, rebuilt)
+        self.assertEqual(result['changed'], [])
+        self.assertEqual(result['removed'], [])
+        self.assertEqual({path.relative_to(self.output): path.stat().st_mtime_ns
+                          for path in self.output.rglob('*') if path.is_file()}, before)
+
+        for name in payloads:
+            del self.report['providers'][name]
+            (self.stage / f'rules/{name}.yaml').unlink()
+        self.report['provider_count'] = len(self.report['providers'])
+        self.write_stage()
+        smaller, _ = self.collect()
+        expected_removed = sorted(f'rules/{name}.yaml' for name in payloads)
+        checked = publisher.apply_publication(self.output, smaller, check=True)
+        self.assertEqual(checked['removed'], expected_removed)
+        self.assertTrue(all((self.output / path).is_file() for path in expected_removed))
+        result = publisher.apply_publication(self.output, smaller)
+        self.assertEqual(result['removed'], expected_removed)
+        self.assertFalse(any((self.output / path).exists() for path in expected_removed))
+        self.assertEqual((self.output / 'rules/proxy-ipcidr.yaml').read_bytes(), first['rules/proxy-ipcidr.yaml'])
+        if sibling is not None:
+            relative = f'rules/{sibling}-domain.yaml'
+            self.assertEqual((self.output / relative).read_bytes(), first[relative])
+
+    def test_source_commit_or_rule_change_refreshes_timestamp(self):
+        first, _ = self.collect()
+        publisher.apply_publication(self.output, first)
+        self.report.update(generated_at='2026-02-02T02:02:02+08:00', source_commit='b' * 40)
+        self.write_stage()
+        _, report = self.collect()
+        self.assertEqual(report['generated_at'], '2026-02-02T02:02:02+08:00')
+        self.report['source_commit'] = 'a' * 40
+        self.write_stage()
+        (self.stage / 'rules/proxy-ipcidr.yaml').write_text('payload:\n  - "198.51.100.0/24"\n')
+        _, report = self.collect()
+        self.assertEqual(report['generated_at'], '2026-02-02T02:02:02+08:00')
+
+    def test_ai_revision_and_license_are_included_in_publication(self):
+        self.report['ai_supplement'] = {'source_commit': 'b' * 40}
+        self.report['source_commits'] = {'blackmatrix7/ios_rule_script': 'a' * 40,
+                                         'VPSDance/ai-proxy-rules': 'b' * 40}
+        self.write_stage()
+        # A dual-source publication must not silently omit its second license.
+        with self.assertRaises(FileNotFoundError):
+            self.collect()
+        self.assertFalse(self.output.exists())
+        (self.stage / 'LICENSES').mkdir()
+        (self.stage / 'LICENSES/ai-proxy-rules-MIT.txt').write_text('AI upstream license\n')
+        first, _ = self.collect()
+        self.assertEqual(first['LICENSES/ai-proxy-rules-MIT.txt'], b'AI upstream license\n')
+        manifest = json.loads(first[publisher.MANIFEST])
+        self.assertEqual(manifest['source_commits'], self.report['source_commits'])
+        self.assertIn('LICENSES/ai-proxy-rules-MIT.txt', manifest['files'])
+        publisher.apply_publication(self.output, first)
+        self.report['generated_at'] = '2026-02-02T02:02:02+08:00'
+        self.write_stage()
+        rebuilt, _ = self.collect()
+        self.assertEqual(rebuilt, first)
+        self.report['ai_supplement']['source_commit'] = 'c' * 40
+        self.report['source_commits']['VPSDance/ai-proxy-rules'] = 'c' * 40
+        self.write_stage()
+        _, changed = self.collect()
+        self.assertEqual(changed['generated_at'], '2026-02-02T02:02:02+08:00')
+
+    def test_local_supplement_metadata_changes_are_visible_in_check(self):
+        self.report['local_supplement'] = {
+            'file': 'local-supplement.json', 'sha256': 'd' * 64,
+            'entry_count': 2, 'rule_count': 2, 'by_group': {'proxy': 2},
+        }
+        self.write_stage()
+        first, _ = self.collect()
+        publisher.apply_publication(self.output, first)
+        before = {path.relative_to(self.output): path.read_bytes()
+                  for path in self.output.rglob('*') if path.is_file()}
+
+        self.report['generated_at'] = '2026-02-02T02:02:02+08:00'
+        self.write_stage()
+        rebuilt, _ = self.collect()
+        self.assertEqual(rebuilt, first)
+
+        # A reason/reference change alters the input hash even if rules do not.
+        self.report['local_supplement']['sha256'] = 'e' * 64
+        self.write_stage()
+        changed, report = self.collect()
+        self.assertEqual(report['generated_at'], '2026-02-02T02:02:02+08:00')
+        result = publisher.apply_publication(self.output, changed, check=True)
+        self.assertEqual(result['changed'], ['reports/publish-manifest.json', 'reports/report.json'])
+        self.assertEqual(result['removed'], [])
+        self.assertEqual({path.relative_to(self.output): path.read_bytes()
+                          for path in self.output.rglob('*') if path.is_file()}, before)
+
+    def test_check_reports_differences_without_mutation(self):
+        first, _ = self.collect()
+        result = publisher.apply_publication(self.output, first, check=True)
+        self.assertTrue(result['changed'])
+        self.assertFalse(self.output.exists())
+        publisher.apply_publication(self.output, first)
+        changed = dict(first, **{'stash.yaml': b'new config\n'})
+        result = publisher.apply_publication(self.output, changed, check=True)
+        self.assertEqual(result['changed'], ['stash.yaml'])
+        self.assertEqual((self.output / 'stash.yaml').read_bytes(), first['stash.yaml'])
+
+    def test_only_manifest_owned_stale_files_are_removed(self):
+        first, _ = self.collect()
+        publisher.apply_publication(self.output, first)
+        custom = self.output / 'rules/custom.yaml'
+        custom.write_text('custom content\n')
+        smaller = {k: v for k, v in first.items() if k != 'rules/proxy-ipcidr.yaml'}
+        manifest = json.loads(smaller[publisher.MANIFEST])
+        del manifest['files']['rules/proxy-ipcidr.yaml']
+        smaller[publisher.MANIFEST] = publisher.canonical_json(manifest)
+        checked = publisher.apply_publication(self.output, smaller, check=True)
+        self.assertEqual(checked['removed'], ['rules/proxy-ipcidr.yaml'])
+        self.assertTrue((self.output / 'rules/proxy-ipcidr.yaml').exists())
+        published = publisher.apply_publication(self.output, smaller)
+        self.assertEqual(published['removed'], ['rules/proxy-ipcidr.yaml'])
+        self.assertFalse((self.output / 'rules/proxy-ipcidr.yaml').exists())
+        self.assertEqual(custom.read_text(), 'custom content\n')
+
+    def test_unsafe_previous_manifest_and_symlink_are_rejected(self):
+        files, _ = self.collect()
+        (self.output / 'reports').mkdir(parents=True)
+        (self.output / publisher.MANIFEST).write_text(json.dumps(
+            {'schema_version': 1, 'files': {'../outside.txt': 'not-a-hash'}}))
+        with self.assertRaises(ValueError):
+            publisher.apply_publication(self.output, files)
+        self.assertFalse((self.output / 'stash.yaml').exists())
+        (self.output / publisher.MANIFEST).unlink()
+        outside = self.root / 'outside'
+        outside.mkdir()
+        (self.output / 'rules').symlink_to(outside, target_is_directory=True)
+        with self.assertRaises(ValueError):
+            publisher.apply_publication(self.output, files)
+        self.assertEqual(list(outside.iterdir()), [])
+
+    def test_failed_validation_does_not_publish(self):
+        self.output.mkdir()
+        marker = self.output / 'stash.yaml'
+        marker.write_text('keep old publication\n')
+        args = argparse.Namespace(repository='GavinBS/rules', branch='main',
+                                  source=self.root / 'source', output=self.output,
+                                  ai_source=self.root / 'ai', ai_policy=self.root / 'ai-policy.json',
+                                  local_supplement=self.root / 'local-supplement.json',
+                                  apple_policy=self.root / 'apple-routing.json', apple_group='Apple',
+                                  microsoft_policy=self.root / 'microsoft-routing.json', microsoft_group='Microsoft',
+                                  classification=self.root / 'classification.json',
+                                  proxy_group='PROXY', check=False)
+        built = subprocess.CompletedProcess(['build'], 0, stdout='', stderr='')
+        failure = subprocess.CalledProcessError(1, ['validate'], output='', stderr='invalid rules')
+        with patch.object(publisher.subprocess, 'run', side_effect=[built, failure]):
+            with self.assertRaises(subprocess.CalledProcessError):
+                publisher.publish(args)
+        self.assertEqual(marker.read_text(), 'keep old publication\n')
+        self.assertFalse((self.output / 'reports').exists())
+
+    def test_local_supplement_path_reaches_both_readers_without_resolving_symlinks(self):
+        target = self.root / 'reviewed-local.json'
+        target.write_text('{"schema_version": 1, "entries": []}\n')
+        link = self.root / 'local-supplement.json'
+        link.symlink_to(target)
+        for supplied in (link, Path(os.path.relpath(link, Path.cwd()))):
+            with self.subTest(supplied=supplied):
+                args = argparse.Namespace(
+                    repository='GavinBS/rules', branch='main',
+                    source=self.root / 'source', output=self.output,
+                    ai_source=self.root / 'ai', ai_policy=self.root / 'ai-policy.json',
+                    local_supplement=supplied, classification=self.root / 'classification.json',
+                    apple_policy=self.root / 'apple-routing.json', apple_group='Apple',
+                    microsoft_policy=self.root / 'microsoft-routing.json', microsoft_group='Microsoft',
+                    proxy_group='PROXY', check=True,
+                )
+                built = subprocess.CompletedProcess(['build'], 0, stdout='', stderr='')
+                failure = subprocess.CalledProcessError(1, ['validate'], stderr='fixture stops before publication')
+                with patch.object(publisher.subprocess, 'run', side_effect=[built, failure]) as run:
+                    with self.assertRaises(subprocess.CalledProcessError):
+                        publisher.publish(args)
+                self.assertEqual(run.call_count, 2)
+                for call in run.call_args_list:
+                    command = call.args[0]
+                    self.assertEqual(command.count('--local-supplement'), 1)
+                    forwarded = Path(command[command.index('--local-supplement') + 1])
+                    self.assertEqual(forwarded, supplied.absolute())
+                    self.assertTrue(forwarded.is_absolute())
+                    self.assertTrue(forwarded.is_symlink())
+                    self.assertNotEqual(forwarded, target.resolve())
+        self.assertFalse(self.output.exists())
+
+    def test_apple_policy_and_group_reach_both_readers_without_resolving_symlinks(self):
+        self.assert_service_policy_forwarding('apple')
+
+    def test_microsoft_policy_and_group_reach_both_readers_without_resolving_symlinks(self):
+        self.assert_service_policy_forwarding('microsoft')
+
+    def assert_service_policy_forwarding(self, service):
+        target = self.root / f'reviewed-{service}.json'
+        target.write_text('{"schema_version": 1, "shared_rules": []}\n')
+        link = self.root / f'{service}-routing.json'
+        link.symlink_to(target)
+        policy_flag, group_flag = f'--{service}-policy', f'--{service}-group'
+        group_name = service.title() + ' Services'
+        for supplied in (link, Path(os.path.relpath(link, Path.cwd()))):
+            with self.subTest(supplied=supplied):
+                args = argparse.Namespace(
+                    repository='GavinBS/rules', branch='main',
+                    source=self.root / 'source', output=self.output,
+                    ai_source=self.root / 'ai', ai_policy=self.root / 'ai-policy.json',
+                    local_supplement=self.root / 'local-supplement.json',
+                    apple_policy=self.root / 'apple-routing.json', apple_group='Apple',
+                    microsoft_policy=self.root / 'microsoft-routing.json', microsoft_group='Microsoft',
+                    classification=self.root / 'classification.json', proxy_group='Custom Proxy', check=True,
+                )
+                setattr(args, service + '_policy', supplied)
+                setattr(args, service + '_group', group_name)
+                built = subprocess.CompletedProcess(['build'], 0, stdout='', stderr='')
+                failure = subprocess.CalledProcessError(1, ['validate'], stderr='fixture stops before publication')
+                with patch.object(publisher.subprocess, 'run', side_effect=[built, failure]) as run:
+                    with self.assertRaises(subprocess.CalledProcessError):
+                        publisher.publish(args)
+                self.assertEqual(run.call_count, 2)
+                for call in run.call_args_list:
+                    command = call.args[0]
+                    self.assertEqual(command.count(policy_flag), 1)
+                    forwarded = Path(command[command.index(policy_flag) + 1])
+                    self.assertEqual(forwarded, supplied.absolute())
+                    self.assertTrue(forwarded.is_symlink())
+                    self.assertNotEqual(forwarded, target.resolve())
+                    self.assertEqual(command.count(group_flag), 1)
+                    self.assertEqual(command[command.index(group_flag) + 1], group_name)
+        self.assertFalse(self.output.exists())
+
+    def ai_policy_link_fixture(self):
+        source = self.root / 'upstream/rule/Clash'
+        rule = source / 'Service/Service_No_Resolve.yaml'
+        rule.parent.mkdir(parents=True)
+        rule.write_text('payload:\n  - "DOMAIN,service.example"\n')
+        classification = self.root / 'classification.json'
+        classification.write_text(json.dumps({
+            'entries': {'Service': {'source': 'Service/Service_No_Resolve.yaml', 'group': 'proxy'}},
+            'counts': {'proxy': 1},
+        }))
+        ai_source = self.root / 'ai'
+        ai_source.mkdir()
+        target = self.root / 'ai-policy-target.json'
+        target.write_text('not JSON: this content must not be followed through the link\n')
+        policy = self.root / 'ai-policy.json'
+        policy.symlink_to(target)
+        local = self.root / 'local.json'
+        local.write_text('{"schema_version": 1, "entries": []}\n')
+        self.report.update({
+            'classified_sources': 1, 'all_sources_rule_count': 1, 'included_sources': 1,
+            'proxy_group': 'PROXY', 'ai_supplement': {'provider_count': 1},
+            'local_supplement': {
+                'file': local.name, 'sha256': publisher.hashlib.sha256(local.read_bytes()).hexdigest(),
+                'entry_count': 0, 'rule_count': 0, 'by_group': {group: 0 for group in verifier.LOCAL_GROUPS},
+            },
+        })
+        (self.stage / 'report.json').write_text(json.dumps(self.report))
+        (self.stage / 'source-audit.json').write_text(json.dumps([
+            {'repository': 'blackmatrix7/ios_rule_script'}, {'repository': 'VPSDance/ai-proxy-rules'},
+        ]))
+        return argparse.Namespace(repository='Example/rules', branch='main', source=source,
+                                  output=self.output, classification=classification,
+                                  ai_source=ai_source, ai_policy=policy, local_supplement=local,
+                                  apple_policy=self.root / 'apple-routing.json', apple_group='Apple',
+                                  microsoft_policy=self.root / 'microsoft-routing.json', microsoft_group='Microsoft',
+                                  proxy_group='PROXY', check=False)
+
+    def test_ai_policy_symlink_is_rejected_by_real_builder_before_publication(self):
+        args = self.ai_policy_link_fixture()
+        self.output.mkdir()
+        marker = self.output / 'stash.yaml'
+        marker.write_text('keep existing publication\n')
+        for supplied in (args.ai_policy, Path(os.path.relpath(args.ai_policy, Path.cwd()))):
+            with self.subTest(supplied=supplied):
+                args.ai_policy = supplied
+                with self.assertRaises(subprocess.CalledProcessError) as failure:
+                    publisher.publish(args)
+                self.assertIn(os.strerror(errno.ELOOP), failure.exception.stderr)
+                self.assertEqual(marker.read_text(), 'keep existing publication\n')
+                self.assertEqual(list(self.output.iterdir()), [marker])
+
+    def test_independent_validator_rejects_ai_policy_symlink_before_parsing(self):
+        args = self.ai_policy_link_fixture()
+        args.output = self.stage
+        target = args.ai_policy.resolve()
+        for supplied in (args.ai_policy, Path(os.path.relpath(args.ai_policy, Path.cwd()))):
+            with self.subTest(supplied=supplied), redirect_stdout(io.StringIO()):
+                args.ai_policy = supplied
+                with self.assertRaises(OSError) as failure:
+                    verifier.verify(args)
+                self.assertEqual(failure.exception.errno, errno.ELOOP)
+        # The same ordinary file reaches JSON parsing, proving the failures above
+        # came from the final file boundary rather than an unrelated fixture error.
+        args.ai_policy = target
+        with redirect_stdout(io.StringIO()), self.assertRaises(json.JSONDecodeError):
+            verifier.verify(args)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

@@ -1,0 +1,19 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+/.aws/
+/.codex/
+
+# Local upstream checkout and temporary CI/source checkouts.
+/upstream/
+/ios_rule_script/
+/.upstream/
+/.upstream-*/
+/upstream-source/
+/.work/
+
+# Local builds and historical exports; GitHub-facing files are rules/ and stash.yaml.
+/.local/

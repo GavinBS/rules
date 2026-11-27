@@ -1,0 +1,535 @@
+# proxy-classical | 148 rules
+# Policy: PROXY; earlier configuration rules take precedence.
+# Classical entries retain their order and options.
+# Generated from reviewed inputs; source sections do not imply exclusive ownership.
+# Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
+payload:
+  # HBOAsia
+  # 1 rules
+  - "DOMAIN-KEYWORD,.hbogoasia."
+
+  # ProxyLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 3 rules
+  - "DOMAIN-KEYWORD,.pinterest."
+  - "DOMAIN-KEYWORD,1e100"
+  - "DOMAIN-KEYWORD,abema"
+
+  # AbemaTV
+  # 1 rules
+  - "DOMAIN-KEYWORD,abematv.akamaized.net"
+
+  # Adobe
+  # 1 rules
+  - "DOMAIN-KEYWORD,adobe"
+
+  # Global (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,amazon"
+
+  # GlobalMedia (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,anthropic"
+
+  # Netflix
+  # 1 rules
+  - "DOMAIN-KEYWORD,apiproxy-device-prod-nlb-"
+
+  # ProxyLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,appledaily"
+
+  # Google
+  # 1 rules
+  - "DOMAIN-KEYWORD,appspot"
+
+  # Amazon / AmazonPrimeVideo / PrimeVideo (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "DOMAIN-KEYWORD,avoddashs"
+
+  # ProxyLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,avtb"
+
+  # BBC / UKMedia (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "DOMAIN-KEYWORD,bbcfmt"
+
+  # ProxyLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,beetalk"
+
+  # Crypto
+  # 1 rules
+  - "DOMAIN-KEYWORD,binance"
+
+  # Google
+  # 1 rules
+  - "DOMAIN-KEYWORD,blogspot"
+
+  # SkyGO
+  # 1 rules
+  - "DOMAIN-KEYWORD,bskyb"
+
+  # GlobalMedia (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,claude"
+
+  # AsianMedia (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,cn-hk-eq-bcache-"
+
+  # Gemini
+  # 2 rules
+  - "DOMAIN-KEYWORD,colab"
+  - "DOMAIN-KEYWORD,developerprofiles"
+
+  # DiscoveryPlus
+  # 1 rules
+  - "DOMAIN-KEYWORD,discovery.uplynk.com"
+
+  # ProxyLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 2 rules
+  - "DOMAIN-KEYWORD,dlercloud"
+  - "DOMAIN-KEYWORD,dropbox"
+
+  # Netflix
+  # 2 rules
+  - "DOMAIN-KEYWORD,dualstack.apiproxy-"
+  - "DOMAIN-KEYWORD,dualstack.ichnaea-web-"
+
+  # Emby
+  # 1 rules
+  - "DOMAIN-KEYWORD,emby.wtf"
+
+  # Game (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,epicgames"
+
+  # Facebook
+  # 2 rules
+  - "DOMAIN-KEYWORD,facebook"
+  - "DOMAIN-KEYWORD,fbcdn"
+
+  # Gemini
+  # 1 rules
+  - "DOMAIN-KEYWORD,generativelanguage"
+
+  # Google
+  # 2 rules
+  - "DOMAIN-KEYWORD,gmail"
+  - "DOMAIN-KEYWORD,google"
+
+  # HamiVideo
+  # 1 rules
+  - "DOMAIN-KEYWORD,hamivideo.cdn.hinet.net"
+
+  # GlobalMedia (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,hbogoasia"
+
+  # Crypto
+  # 1 rules
+  - "DOMAIN-KEYWORD,huobi"
+
+  # Instagram
+  # 1 rules
+  - "DOMAIN-KEYWORD,instagram"
+
+  # Japonx
+  # 2 rules
+  - "DOMAIN-KEYWORD,japonx"
+  - "DOMAIN-KEYWORD,japronx"
+
+  # Global (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,jav"
+
+  # Emby
+  # 1 rules
+  - "DOMAIN-KEYWORD,jmsooo"
+
+  # JOOX
+  # 1 rules
+  - "DOMAIN-KEYWORD,jooxweb-api"
+
+  # Crypto
+  # 1 rules
+  - "DOMAIN-KEYWORD,metamask"
+
+  # TikTok
+  # 1 rules
+  - "DOMAIN-KEYWORD,musical.ly"
+
+  # PikPak
+  # 1 rules
+  - "DOMAIN-KEYWORD,mypikpak"
+
+  # Netflix
+  # 1 rules
+  - "DOMAIN-KEYWORD,netflixdnstest"
+
+  # Telegram
+  # 1 rules
+  - "DOMAIN-KEYWORD,nicegram"
+
+  # NivodTV
+  # 1 rules
+  - "DOMAIN-KEYWORD,nivod"
+
+  # myTVSUPER
+  # 1 rules
+  - "DOMAIN-KEYWORD,nowtv100"
+
+  # Emby
+  # 1 rules
+  - "DOMAIN-KEYWORD,odysseyplus"
+
+  # Crypto
+  # 1 rules
+  - "DOMAIN-KEYWORD,okx"
+
+  # Olevod
+  # 1 rules
+  - "DOMAIN-KEYWORD,olevod"
+
+  # OpenAI
+  # 1 rules
+  - "DOMAIN-KEYWORD,openai"
+
+  # Copilot
+  # 1 rules
+  - "DOMAIN-KEYWORD,openaicom-api"
+
+  # Chromecast
+  # 1 rules
+  - "DOMAIN-KEYWORD,pa.google"
+
+  # PayPal
+  # 1 rules
+  - "DOMAIN-KEYWORD,paypal"
+
+  # Global (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,pinterest"
+
+  # ProxyLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,porn"
+
+  # NaSDDNS
+  # 1 rules
+  - "DOMAIN-KEYWORD,qcloud"
+
+  # Google
+  # 1 rules
+  - "DOMAIN-KEYWORD,recaptcha"
+
+  # Game/Roblox
+  # 1 rules
+  - "DOMAIN-KEYWORD,roblox"
+
+  # myTVSUPER
+  # 1 rules
+  - "DOMAIN-KEYWORD,rthklive"
+
+  # ProxyLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,sci-hub"
+
+  # SkyGO
+  # 2 rules
+  - "DOMAIN-KEYWORD,skygo"
+  - "DOMAIN-KEYWORD,skyliveuk"
+
+  # Speedtest
+  # 1 rules
+  - "DOMAIN-KEYWORD,speedtest"
+
+  # Spotify
+  # 1 rules
+  - "DOMAIN-KEYWORD,spotify"
+
+  # Steam
+  # 3 rules
+  - "DOMAIN-KEYWORD,steambroadcast"
+  - "DOMAIN-KEYWORD,steamstore"
+  - "DOMAIN-KEYWORD,steamuserimages"
+
+  # Synology
+  # 1 rules
+  - "DOMAIN-KEYWORD,synology"
+
+  # ProxyLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,telegram"
+
+  # TikTok
+  # 1 rules
+  - "DOMAIN-KEYWORD,tiktok"
+
+  # GlobalMedia (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,tiktokcdn"
+
+  # Twitch
+  # 1 rules
+  - "DOMAIN-KEYWORD,ttvnw"
+
+  # GlobalMedia (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,tvbanywhere"
+
+  # Global (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,twimg"
+
+  # Twitter
+  # 1 rules
+  - "DOMAIN-KEYWORD,twitter"
+
+  # BBC / UKMedia (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "DOMAIN-KEYWORD,uk-live"
+
+  # DAZN
+  # 1 rules
+  - "DOMAIN-KEYWORD,voddazn"
+
+  # Whatsapp
+  # 1 rules
+  - "DOMAIN-KEYWORD,whatsapp"
+
+  # Global (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,wikileaks"
+
+  # GoogleSearch
+  # 1 rules
+  - "DOMAIN-KEYWORD,www.google."
+
+  # YouTube
+  # 1 rules
+  - "DOMAIN-KEYWORD,youtube"
+
+  # Copilot
+  # 1 rules
+  - "IP-ASN,14061,no-resolve"
+
+  # Copilot / OpenAI (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "IP-ASN,20473,no-resolve"
+
+  # Telegram
+  # 1 rules
+  - "IP-ASN,211157,no-resolve"
+
+  # Facebook
+  # 1 rules
+  - "IP-ASN,32934,no-resolve"
+
+  # Telegram
+  # 4 rules
+  - "IP-ASN,44907,no-resolve"
+  - "IP-ASN,59930,no-resolve"
+  - "IP-ASN,62014,no-resolve"
+  - "IP-ASN,62041,no-resolve"
+
+  # PotatoChat
+  # 3 rules
+  - "IP-CIDR,13.251.24.0/24"
+  - "IP-CIDR,13.251.41.0/24"
+  - "IP-CIDR,17.252.156.0/23"
+
+  # Google / GoogleDrive (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "PROCESS-NAME,BackupandSync"
+
+  # Crypto
+  # 1 rules
+  - "PROCESS-NAME,Binance.exe"
+
+  # RemoteDesktop
+  # 2 rules
+  - "PROCESS-NAME,CrashReport.exe"
+  - "PROCESS-NAME,DriverInstaller.exe"
+
+  # Google
+  # 1 rules
+  - "PROCESS-NAME,GoogleDriveFS.exe"
+
+  # Crypto
+  # 1 rules
+  - "PROCESS-NAME,Huobi.exe"
+
+  # LastPass
+  # 1 rules
+  - "PROCESS-NAME,LastPass"
+
+  # Crypto
+  # 1 rules
+  - "PROCESS-NAME,OKX.exe"
+
+  # RemoteDesktop
+  # 1 rules
+  - "PROCESS-NAME,SunloginClient.exe"
+
+  # Telegram
+  # 1 rules
+  - "PROCESS-NAME,Telegram.exe"
+
+  # RemoteDesktop
+  # 4 rules
+  - "PROCESS-NAME,ToDesk.exe"
+  - "PROCESS-NAME,ToDesk_Service.exe"
+  - "PROCESS-NAME,ToDesk_Session.exe"
+  - "PROCESS-NAME,ToDesk_Setup.exe"
+
+  # Unity
+  # 1 rules
+  - "PROCESS-NAME,UnityHub.exe"
+
+  # Amazon / AmazonPrimeVideo (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "PROCESS-NAME,com.amazon.avod.thirdpartyclient"
+
+  # Google
+  # 1 rules
+  - "PROCESS-NAME,com.android.vending"
+
+  # BiliBiliIntl
+  # 1 rules
+  - "PROCESS-NAME,com.bstar.intl"
+
+  # CBS / USMedia (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "PROCESS-NAME,com.cbs.app"
+
+  # CWSeed
+  # 2 rules
+  - "PROCESS-NAME,com.cw.fullepisodes.android"
+  - "PROCESS-NAME,com.cw.seed.android"
+
+  # Disney
+  # 2 rules
+  - "PROCESS-NAME,com.disney.datg.videoplatforms.android.abc"
+  - "PROCESS-NAME,com.disney.disneyplus"
+
+  # Google
+  # 3 rules
+  - "PROCESS-NAME,com.google.android.gms"
+  - "PROCESS-NAME,com.google.android.gsf"
+  - "PROCESS-NAME,com.google.android.play.games"
+
+  # HBO / HBOUSA (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "PROCESS-NAME,com.hbo.hbonow"
+
+  # Hulu / HuluUSA / USMedia (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "PROCESS-NAME,com.hulu.plus"
+
+  # iQIYIIntl
+  # 2 rules
+  - "PROCESS-NAME,com.iqiyi.i18n"
+  - "PROCESS-NAME,com.iqiyi.i18n.tv"
+
+  # iTalkBB
+  # 1 rules
+  - "PROCESS-NAME,com.italkbbtv.phone"
+
+  # LineTV / Naver (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "PROCESS-NAME,com.linecorp.linetv"
+
+  # Emby
+  # 1 rules
+  - "PROCESS-NAME,com.mb.android"
+
+  # Netflix
+  # 1 rules
+  - "PROCESS-NAME,com.netflix.mediaclient"
+
+  # CBS / USMedia (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "PROCESS-NAME,com.showtime.standalone"
+
+  # Spotify
+  # 1 rules
+  - "PROCESS-NAME,com.spotify.music"
+
+  # JOOX
+  # 1 rules
+  - "PROCESS-NAME,com.tencent.ibg.joox"
+
+  # WeTV
+  # 2 rules
+  - "PROCESS-NAME,com.tencent.qqlivei18n"
+  - "PROCESS-NAME,com.tencent.qqlivei18n.us"
+
+  # ViuTV
+  # 3 rules
+  - "PROCESS-NAME,com.viu.pad"
+  - "PROCESS-NAME,com.viu.phone"
+  - "PROCESS-NAME,com.vuclip.viu"
+
+  # TikTok
+  # 1 rules
+  - "PROCESS-NAME,com.zhiliaoapp.musically"
+
+  # RemoteDesktop
+  # 1 rules
+  - "PROCESS-NAME,devcon.exe"
+
+  # MEGA
+  # 1 rules
+  - "PROCESS-NAME,mega.privacy.android.app"
+
+  # RemoteDesktop
+  # 1 rules
+  - "PROCESS-NAME,mstsc.exe"
+
+  # Telegram
+  # 3 rules
+  - "PROCESS-NAME,nekox.messenger"
+  - "PROCESS-NAME,org.telegram.messenger"
+  - "PROCESS-NAME,telegram-desktop"
+
+  # Twitch
+  # 1 rules
+  - "PROCESS-NAME,tv.twitch.android.app"
+
+  # Telegram
+  # 2 rules
+  - "PROCESS-NAME,tw.nekomimi.nekogram"
+  - "PROCESS-NAME,xyz.nextalone.nagram"

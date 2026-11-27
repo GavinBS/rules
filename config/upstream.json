@@ -1,0 +1,10 @@
+{
+  "repository": "blackmatrix7/ios_rule_script",
+  "ref": "0b6897dc17e0c513d25449c935a9694818e32f0c",
+  "branch": "master",
+  "ai_proxy_rules": {
+    "repository": "VPSDance/ai-proxy-rules",
+    "ref": "90a2e0b38aae31065c5c48ca2c90502176473ec2",
+    "branch": "main"
+  }
+}

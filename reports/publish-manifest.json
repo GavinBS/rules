@@ -1,0 +1,38 @@
+{
+  "branch": "main",
+  "files": {
+    "LICENSES/ai-proxy-rules-MIT.txt": "ab29e472d9d810530b24ba4c8733a46b24b97165eb4d5e49d7f5f073b8b7cd0c",
+    "UPSTREAM-LICENSE.txt": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+    "reports/report.json": "29d53f346320278ab6d52d12ccb123d5ecb7631365a5050889e200ba6f1806b2",
+    "reports/source-audit.json": "192a3019972be2a53f14e10ea1a344e3dc85531c79c664bde61bcedd9e4a5216",
+    "reports/validation.txt": "6f3c81e695a548c2bea773dece708e7c15205fc2e7805b10d5d31a7ae75c7a8a",
+    "rules/allow-classical.yaml": "1733f5892bc7e3f8b791aa0a5e5ed5e607cc5753808df2bbeca24e18e962fec0",
+    "rules/allow-domain.yaml": "6e2deee3165f4c26a331168d5bb8ae9a170c82bd0e0a99c9a3d06eefb4e5d98e",
+    "rules/allow-ipcidr.yaml": "7718e6e9a6890a11fe80a60d54c42990427f8310ece8b15719bbd5dfa09609b3",
+    "rules/apple-classical.yaml": "60527416611bab5e95acf8507f4927a3ecef71225976e25913da487237534d98",
+    "rules/apple-domain.yaml": "42e557f58dc309afb3fea9854019d919d370dff76e71faf8ecfcbbbe398a1a03",
+    "rules/apple-ipcidr.yaml": "38a224b4b45d6170377394c15f0080d9043ad9610da0bdcb1056fa8d7befba25",
+    "rules/direct-classical.yaml": "96c412826076831077b02bedbd1400e17b02e079d6a19c81ac9d9071e5a36004",
+    "rules/direct-domain.yaml": "8191b58b23be88b16deb903fda7b07c6a79449c8a259cf4b7e68db5d706f7716",
+    "rules/direct-ipcidr.yaml": "4a615abcd7fad112f354787e7a4be4a731bdc0220ba7656a41f5bbbc23246870",
+    "rules/direct-priority-domain.yaml": "99db020a92ebab3e8ec803bbc537f527770e478684b802a2ca9545d5b70775f9",
+    "rules/direct-priority-ipcidr.yaml": "5485491d652f038c8195591bf0ebcdabebfeb1d2a8205e30e43bcb428ce74c3c",
+    "rules/microsoft-classical.yaml": "00f14c48c9bcada337e46dff282295d37aa93274191b34f13fae789ecd008685",
+    "rules/microsoft-domain.yaml": "4cf734cf7284b7ea0933500bfe4eac1d873d84704045a38b33dbd00c343925cf",
+    "rules/proxy-classical.yaml": "175e3f0d27819be05c590f62081cffd2b22b7b8f2bc9aed84ee3277122f09a69",
+    "rules/proxy-domain.yaml": "033e20ac1dde180332d481981079c3f637176327072c95f6ed5977c52e3daaf0",
+    "rules/proxy-ipcidr.yaml": "64025ec097fd5f01559d8fc83ba359210a6801b8107c1be920422b47b9361e6e",
+    "rules/proxy-priority-domain.yaml": "6aa849f2f345d034f3c54ee4db28a04bf6376b6d3597914c4280cebe9983e58c",
+    "rules/reject-classical.yaml": "0d7ddae84d45ea30eecf078b9a09169db20db050301a86ed9c1ecb05a95de9ab",
+    "rules/reject-domain.yaml": "d5877bf12b76702667fbd070db7590e1045692a7837a06a7cf20c8da1c400283",
+    "rules/reject-ipcidr.yaml": "a77ae90539dfd9cc223af592758d6cb3fe6c7969657d571b952acb90fac9eace",
+    "stash.yaml": "c941e134a6021f6757e1272edd05c4067a05ed1b8b3761f3ff87c33914800d53"
+  },
+  "repository": "GavinBS/rules",
+  "schema_version": 1,
+  "source_commit": "0b6897dc17e0c513d25449c935a9694818e32f0c",
+  "source_commits": {
+    "VPSDance/ai-proxy-rules": "90a2e0b38aae31065c5c48ca2c90502176473ec2",
+    "blackmatrix7/ios_rule_script": "0b6897dc17e0c513d25449c935a9694818e32f0c"
+  }
+}

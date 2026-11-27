@@ -1,0 +1,177 @@
+# direct-priority-domain | 113 rules
+# Policy: DIRECT; earlier configuration rules take precedence.
+# +.name includes the domain and its subdomains; plain names match exactly.
+# Generated from reviewed inputs; source sections do not imply exclusive ownership.
+# Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
+# Additional source: VPSDance/ai-proxy-rules; review: config/ai-supplement.json.
+payload:
+  # AI / Alibaba AI
+  # 11 rules
+  - "+.qianwen.aliyun.com"
+  - "+.qianwen.com"
+  - "+.qoder.cn"
+  - "+.qoder.com.cn"
+  - "+.qwen.ai"
+  - "+.qwenlm.ai"
+  - "+.tongyi.aliyun.com"
+  - "+.tongyi.com"
+  - "bailian.console.aliyun.com"
+  - "dashscope.aliyuncs.com"
+  - "qodercn-jb.oss-cn-hangzhou.aliyuncs.com"
+
+  # AI / Baidu AI
+  # 3 rules
+  - "ernie.baidu.com"
+  - "qianfan.baidubce.com"
+  - "yiyan.baidu.com"
+
+  # AI / ByteDance AI (China)
+  # 21 rules
+  - "+.coze.cn"
+  - "+.cozeapp.net"
+  - "+.cozebaas.cn"
+  - "+.cozebuild.com"
+  - "+.cozecdn.com"
+  - "+.cozedeploy.com"
+  - "+.cozefn.cn"
+  - "+.cozeide.cn"
+  - "+.cozesdk.com"
+  - "+.doudou.com"
+  - "+.marscode.cn"
+  - "+.marscode.com.cn"
+  - "+.mcbaas.work"
+  - "+.mcdemo.show"
+  - "+.mchost.guru"
+  - "+.mcprev.cn"
+  - "+.tcwqqdy.guru"
+  - "+.trae.cn"
+  - "+.trae.com.cn"
+  - "+.trae.guru"
+  - "+.yoma.cn"
+
+  # AI / DeepSeek
+  # 2 rules
+  - "+.deepseek.com"
+  - "+.deepseeksvc.com"
+
+  # AI / MiniMax
+  # 4 rules
+  - "+.hailuoai.com"
+  - "+.xingyeai.com"
+  - "api.minimax.io"
+  - "api.minimaxi.com"
+
+  # AI / ModelScope
+  # 2 rules
+  - "+.modelscope.cn"
+  - "+.modelscope.com"
+
+  # AI / Moonshot AI
+  # 3 rules
+  - "+.kimi.com"
+  - "+.moonshot.ai"
+  - "+.moonshot.cn"
+
+  # AI / PPIO
+  # 2 rules
+  - "+.ppio.cn"
+  - "+.ppio.com"
+
+  # AI / SiliconFlow
+  # 2 rules
+  - "+.siliconflow.cn"
+  - "+.siliconflow.com"
+
+  # AI / StepFun
+  # 2 rules
+  - "+.stepfun.ai"
+  - "+.stepfun.com"
+
+  # AI / Tencent AI
+  # 5 rules
+  - "+.hunyuan.tencent.com"
+  - "+.yuanbao.tencent.com"
+  - "+.yuanqi.tencent.com"
+  - "api.hunyuan.cloud.tencent.com"
+  - "hunyuan.tencentcloudapi.com"
+
+  # AI / Volcengine AI
+  # 2 rules
+  - "+.doubao.com"
+  - "ark.cn-beijing.volces.com"
+
+  # AI / Xiaomi AI
+  # 3 rules
+  - "+.miaibox.com"
+  - "+.xiaoaiassist.com"
+  - "+.xiaomimimo.com"
+
+  # AI / Zhipu AI
+  # 5 rules
+  - "+.bigmodel.cn"
+  - "+.chatglm.cn"
+  - "+.z.ai"
+  - "+.zhipuai.cn"
+  - "+.zhipucn.com"
+
+  # ChinaDNS
+  # 3 rules
+  - "+.dns.alidns.com"
+  - "+.doh.360.cn"
+  - "+.doh.pub"
+
+  # Cloudflarecn
+  # 14 rules
+  - "+.cf-ns.com"
+  - "+.cf-ns.net"
+  - "+.cf-ns.site"
+  - "+.cf-ns.tech"
+  - "+.cftest5.cn"
+  - "+.cftest6.cn"
+  - "+.cftest7.com"
+  - "+.cftest8.com"
+  - "+.cloudflare-cn.com"
+  - "+.cloudflarecn.net"
+  - "+.cloudflareinsights-cn.com"
+  - "+.cloudflareprod.com"
+  - "+.cloudflarestaging.com"
+  - "+.cloudflarestoragegw.com"
+
+  # ClubhouseIP
+  # 4 rules
+  - "ap-oversea-tls.agora.io"
+  - "ap-oversea.agora.io"
+  - "ap-oversea2.agora.io"
+  - "report-oversea.agora.io"
+
+  # SteamCN
+  # 17 rules
+  - "+.cm.steampowered.com"
+  - "+.steamchina.com"
+  - "+.steamcontent.com"
+  - "+.steamserver.net"
+  - "+.steamusercontent.com"
+  - "csgo.wmsj.cn"
+  - "dl.steam.clngaa.com"
+  - "dl.steam.ksyna.com"
+  - "dota2.wmsj.cn"
+  - "st.dl.bscstorage.net"
+  - "st.dl.eccdnx.com"
+  - "st.dl.pinyuncloud.com"
+  - "steampipe.steamcontent.tnkjmec.com"
+  - "steampowered.com.8686c.com"
+  - "steamstatic.com.8686c.com"
+  - "wmsjsteam.com"
+  - "xz.pphimalayanrt.com"
+
+  # Game/GameDownloadCN (aggregate)
+  # Remaining entries from a broader collection.
+  # 8 rules
+  - "+.pdl.wow.battlenet.com.cn"
+  - "assets1.xboxlive.cn"
+  - "assets2.xboxlive.cn"
+  - "dl.delivery.mp.microsoft.com"
+  - "epicgames-download1-1251447533.file.myqcloud.com"
+  - "tlu.dl.delivery.mp.microsoft.com"
+  - "trts.baishancdnx.cn"
+  - "uplaypc-s-ubisoft.cdn.ubionline.com.cn"

@@ -1,0 +1,26 @@
+# microsoft-classical | 7 rules
+# Policy: Microsoft; earlier configuration rules take precedence.
+# Classical entries retain their order and options.
+# Generated from reviewed inputs; source sections do not imply exclusive ownership.
+# Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
+payload:
+  # Microsoft / OneDrive (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "DOMAIN-KEYWORD,1drv"
+
+  # GitHub
+  # 1 rules
+  - "DOMAIN-KEYWORD,github"
+
+  # Microsoft
+  # 1 rules
+  - "DOMAIN-KEYWORD,microsoft"
+
+  # Microsoft / OneDrive (shared sources)
+  # Present in each listed source.
+  # 4 rules
+  - "DOMAIN-KEYWORD,onedrive"
+  - "DOMAIN-KEYWORD,skydrive"
+  - "PROCESS-NAME,OneDrive"
+  - "PROCESS-NAME,OneDriveUpdater"

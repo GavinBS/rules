@@ -1,0 +1,5317 @@
+{
+  "schema_version": 1,
+  "repository": "VPSDance/ai-proxy-rules",
+  "reviewed_commit": "90a2e0b38aae31065c5c48ca2c90502176473ec2",
+  "providers": {
+    "adobe-firefly": {
+      "name": "Adobe Firefly",
+      "description": "Adobe Firefly image/video generation (Firefly entry only; shared Adobe CDNs not included).",
+      "scope": "global",
+      "categories": [
+        "media"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,firefly.adobe.com",
+          "DOMAIN-SUFFIX,firefly.adobe.io"
+        ]
+      }
+    },
+    "alibaba-ai": {
+      "name": "Alibaba AI",
+      "description": "Alibaba Cloud Model Studio, DashScope, Qwen, and Qoder China services.",
+      "scope": "cn",
+      "categories": [
+        "coding",
+        "model"
+      ],
+      "aliases": [
+        "bailian",
+        "dashscope",
+        "qoder-cn",
+        "qwen",
+        "tongyi"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN,bailian.console.aliyun.com",
+          "DOMAIN,dashscope.aliyuncs.com",
+          "DOMAIN,qodercn-jb.oss-cn-hangzhou.aliyuncs.com",
+          "DOMAIN-SUFFIX,qianwen.aliyun.com",
+          "DOMAIN-SUFFIX,qianwen.com",
+          "DOMAIN-SUFFIX,qoder.cn",
+          "DOMAIN-SUFFIX,qoder.com.cn",
+          "DOMAIN-SUFFIX,qwen.ai",
+          "DOMAIN-SUFFIX,qwenlm.ai",
+          "DOMAIN-SUFFIX,tongyi.aliyun.com",
+          "DOMAIN-SUFFIX,tongyi.com"
+        ]
+      }
+    },
+    "amazon-q": {
+      "name": "Amazon Q Developer",
+      "description": "Amazon Q Developer IDE assistant and coding services.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [
+        "q-developer"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN,aws-language-servers.us-east-1.amazonaws.com",
+          "DOMAIN,aws-toolkit-language-servers.amazonaws.com",
+          "DOMAIN,client-telemetry.us-east-1.amazonaws.com",
+          "DOMAIN,codewhisperer.us-east-1.amazonaws.com",
+          "DOMAIN,cognito-identity.us-east-1.amazonaws.com",
+          "DOMAIN,idetoolkits-hostedfiles.amazonaws.com",
+          "DOMAIN,idetoolkits.amazonwebservices.com",
+          "DOMAIN,q-developer-integration.us-east-1.api.aws",
+          "DOMAIN-SUFFIX,aws.dev",
+          "DOMAIN-SUFFIX,awsapps.com",
+          "DOMAIN-SUFFIX,awsstatic.com",
+          "DOMAIN-SUFFIX,console.aws.a2z.com",
+          "DOMAIN-SUFFIX,q.eu-central-1.amazonaws.com",
+          "DOMAIN-SUFFIX,q.us-east-1.amazonaws.com",
+          "DOMAIN-SUFFIX,sso.amazonaws.com"
+        ]
+      }
+    },
+    "anthropic": {
+      "name": "Anthropic",
+      "description": "Anthropic and Claude services.",
+      "scope": "global",
+      "categories": [
+        "coding",
+        "model"
+      ],
+      "aliases": [
+        "claude",
+        "claude-code"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,anthropic.com",
+          "DOMAIN-SUFFIX,anthropic.com.cn",
+          "DOMAIN-SUFFIX,antspace.dev",
+          "DOMAIN-SUFFIX,clau.de",
+          "DOMAIN-SUFFIX,claude.ai",
+          "DOMAIN-SUFFIX,claude.app",
+          "DOMAIN-SUFFIX,claude.com",
+          "DOMAIN-SUFFIX,claude.new",
+          "DOMAIN-SUFFIX,claude.site",
+          "DOMAIN-SUFFIX,claudemcpclient.com",
+          "DOMAIN-SUFFIX,claudemcpcontent.com",
+          "DOMAIN-SUFFIX,claudepages.dev",
+          "DOMAIN-SUFFIX,claudestudio.com",
+          "DOMAIN-SUFFIX,claudeusercontent.com",
+          "DOMAIN-SUFFIX,modelcontextprotocol.com",
+          "DOMAIN-SUFFIX,modelcontextprotocol.io",
+          "DOMAIN-SUFFIX,modelcontextprotocol.net",
+          "DOMAIN-SUFFIX,modelcontextprotocol.org",
+          "PROCESS-NAME,Claude",
+          "PROCESS-NAME,Claude.exe",
+          "PROCESS-NAME,claude",
+          "PROCESS-NAME,claude.exe",
+          "PROCESS-NAME,cowork-svc.exe"
+        ],
+        "Network": [
+          "IP-ASN,399358,no-resolve",
+          "IP-CIDR,160.79.104.0/21,no-resolve",
+          "IP-CIDR6,2607:6bc0::/32,no-resolve"
+        ],
+        "Third-Party": [
+          "DOMAIN,anthropic-com.ghost.io",
+          "DOMAIN,anthropic.auth0.com",
+          "DOMAIN,anthropic.com.cdn.cloudflare.net",
+          "DOMAIN,browser-intake-us5-datadoghq.com",
+          "DOMAIN,cdn.growthbook.io",
+          "DOMAIN,cdn.usefathom.com",
+          "DOMAIN,servd-anthropic-website.b-cdn.net",
+          "DOMAIN,storage.googleapis.com",
+          "DOMAIN-KEYWORD,datadog",
+          "DOMAIN-KEYWORD,sentry",
+          "DOMAIN-KEYWORD,sift",
+          "DOMAIN-SUFFIX,ant.dev",
+          "DOMAIN-SUFFIX,anthropic.team",
+          "DOMAIN-SUFFIX,chatbotclaude.com",
+          "DOMAIN-SUFFIX,claude.dev",
+          "DOMAIN-SUFFIX,claudeacademy.com",
+          "DOMAIN-SUFFIX,intercom.io",
+          "DOMAIN-SUFFIX,intercomcdn.com",
+          "DOMAIN-SUFFIX,interface.feedback",
+          "DOMAIN-SUFFIX,lcicat.org",
+          "DOMAIN-SUFFIX,lcicollections.org",
+          "DOMAIN-SUFFIX,mcpservertest.online",
+          "DOMAIN-SUFFIX,muthos.com",
+          "DOMAIN-SUFFIX,sentry.io",
+          "DOMAIN-SUFFIX,sillylittleguy.org",
+          "DOMAIN-SUFFIX,statsigapi.net"
+        ]
+      }
+    },
+    "augment-code": {
+      "name": "Augment Code",
+      "description": "Augment Code IDE extension, Auggie CLI, and coding agent services.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [
+        "auggie",
+        "augment"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,augmentcode.com",
+          "PROCESS-NAME,Augment",
+          "PROCESS-NAME,Augment.exe",
+          "PROCESS-NAME,augment"
+        ]
+      }
+    },
+    "baidu-ai": {
+      "name": "Baidu AI",
+      "description": "Baidu Qianfan and ERNIE AI platform services.",
+      "scope": "cn",
+      "categories": [
+        "model"
+      ],
+      "aliases": [
+        "ernie",
+        "qianfan",
+        "wenxin"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN,ernie.baidu.com",
+          "DOMAIN,qianfan.baidubce.com",
+          "DOMAIN,yiyan.baidu.com"
+        ]
+      }
+    },
+    "black-forest-labs": {
+      "name": "Black Forest Labs",
+      "description": "Black Forest Labs / FLUX image generation.",
+      "scope": "global",
+      "categories": [
+        "media"
+      ],
+      "aliases": [
+        "flux"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,bfl.ai"
+        ]
+      }
+    },
+    "bolt": {
+      "name": "Bolt.new",
+      "description": "StackBlitz Bolt.new (AI app builder).",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,bolt.new"
+        ]
+      }
+    },
+    "bytedance-ai-cn": {
+      "name": "ByteDance AI (China)",
+      "description": "ByteDance AI products for mainland China (Trae, MarsCode, and Coze).",
+      "scope": "cn",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [
+        "coze-cn",
+        "marscode-cn",
+        "trae-cn"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,coze.cn",
+          "DOMAIN-SUFFIX,cozeapp.net",
+          "DOMAIN-SUFFIX,cozebaas.cn",
+          "DOMAIN-SUFFIX,cozebuild.com",
+          "DOMAIN-SUFFIX,cozecdn.com",
+          "DOMAIN-SUFFIX,cozedeploy.com",
+          "DOMAIN-SUFFIX,cozefn.cn",
+          "DOMAIN-SUFFIX,cozeide.cn",
+          "DOMAIN-SUFFIX,cozesdk.com",
+          "DOMAIN-SUFFIX,doudou.com",
+          "DOMAIN-SUFFIX,marscode.cn",
+          "DOMAIN-SUFFIX,marscode.com.cn",
+          "DOMAIN-SUFFIX,mcbaas.work",
+          "DOMAIN-SUFFIX,mcdemo.show",
+          "DOMAIN-SUFFIX,mchost.guru",
+          "DOMAIN-SUFFIX,mcprev.cn",
+          "DOMAIN-SUFFIX,tcwqqdy.guru",
+          "DOMAIN-SUFFIX,trae.cn",
+          "DOMAIN-SUFFIX,trae.com.cn",
+          "DOMAIN-SUFFIX,trae.guru",
+          "DOMAIN-SUFFIX,yoma.cn"
+        ]
+      }
+    },
+    "bytedance-ai": {
+      "name": "ByteDance AI",
+      "description": "ByteDance AI products overseas (Trae, Coze, MarsCode, Cici).",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [
+        "cici",
+        "coze",
+        "marscode",
+        "trae"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,abtestvm-sg.bytedance.com",
+          "DOMAIN-SUFFIX,bytegate-sg.byteintlapi.com",
+          "DOMAIN-SUFFIX,byteoversea.com",
+          "DOMAIN-SUFFIX,cici.com",
+          "DOMAIN-SUFFIX,ciciai.com",
+          "DOMAIN-SUFFIX,ciciaicdn.com",
+          "DOMAIN-SUFFIX,coze.com",
+          "DOMAIN-SUFFIX,lf3-static.bytednsdoc.com",
+          "DOMAIN-SUFFIX,marscode.com",
+          "DOMAIN-SUFFIX,sf16-short-sg.bytedapm.com",
+          "DOMAIN-SUFFIX,starling.zijieapi.com",
+          "DOMAIN-SUFFIX,trae-api-sg.mchost.guru",
+          "DOMAIN-SUFFIX,trae.ai",
+          "DOMAIN-SUFFIX,tron-sg.bytelemon.com"
+        ]
+      }
+    },
+    "cerebras": {
+      "name": "Cerebras",
+      "description": "Cerebras AI inference services.",
+      "scope": "global",
+      "categories": [
+        "model"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,cerebras.ai"
+        ]
+      }
+    },
+    "character-ai": {
+      "name": "Character.AI",
+      "description": "Character.AI roleplay chat.",
+      "scope": "global",
+      "categories": [],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,character.ai"
+        ]
+      }
+    },
+    "chutes": {
+      "name": "Chutes",
+      "description": "Chutes serverless AI compute and inference platform.",
+      "scope": "global",
+      "categories": [
+        "model"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,chutes.ai"
+        ]
+      }
+    },
+    "civitai": {
+      "name": "Civitai",
+      "description": "Civitai (open image model hub).",
+      "scope": "global",
+      "categories": [
+        "media"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,civitai.com"
+        ]
+      }
+    },
+    "cline": {
+      "name": "Cline",
+      "description": "Cline coding agent, API, and cloud services.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,cline.bot"
+        ]
+      }
+    },
+    "clipdrop": {
+      "name": "ClipDrop",
+      "description": "ClipDrop (Stability AI image editing tools).",
+      "scope": "global",
+      "categories": [
+        "media"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,clipdrop.co"
+        ]
+      }
+    },
+    "cloudflare-ai": {
+      "name": "Cloudflare AI",
+      "description": "Cloudflare AI Gateway and Workers AI services.",
+      "scope": "global",
+      "categories": [
+        "model"
+      ],
+      "aliases": [
+        "ai-gateway",
+        "workers-ai"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN,api.cloudflare.com",
+          "DOMAIN-SUFFIX,ai.cloudflare.com"
+        ]
+      }
+    },
+    "coderabbit": {
+      "name": "CodeRabbit",
+      "description": "CodeRabbit AI code review.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,coderabbit.ai"
+        ]
+      }
+    },
+    "cohere": {
+      "name": "Cohere",
+      "description": "Cohere AI services.",
+      "scope": "global",
+      "categories": [
+        "model"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,cohere.ai",
+          "DOMAIN-SUFFIX,cohere.com"
+        ]
+      }
+    },
+    "comfyui": {
+      "name": "ComfyUI",
+      "description": "ComfyUI image generation workflow.",
+      "scope": "global",
+      "categories": [
+        "media"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,comfy.org",
+          "DOMAIN-SUFFIX,comfyregistry.org"
+        ]
+      }
+    },
+    "command-code": {
+      "name": "Command Code",
+      "description": "Command Code AI coding agent, desktop app, CLI, and hosted model API.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [
+        "commandcode"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,commandcode.ai"
+        ]
+      }
+    },
+    "continue": {
+      "name": "Continue",
+      "description": "Continue (open-source AI coding assistant).",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,continue.dev"
+        ]
+      }
+    },
+    "copilot": {
+      "name": "Copilot",
+      "description": "Microsoft Copilot and related services.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [
+        "github-copilot",
+        "microsoft-copilot"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN,location.microsoft.com",
+          "DOMAIN,odc.officeapps.live.com",
+          "DOMAIN-SUFFIX,copilot.microsoft.com",
+          "DOMAIN-SUFFIX,githubcopilot.com"
+        ],
+        "Network": [],
+        "Third-Party": [
+          "DOMAIN,api.msn.com",
+          "DOMAIN,api.statsig.com",
+          "DOMAIN,assets.msn.com",
+          "DOMAIN,browser-intake-datadoghq.com",
+          "DOMAIN,copilot-proxy.githubusercontent.com",
+          "DOMAIN,copilot-workspace.githubnext.com",
+          "DOMAIN,copilotprodattachments.blob.core.windows.net",
+          "DOMAIN,gateway.bingviz.microsoft.net",
+          "DOMAIN,gateway.bingviz.microsoftapp.net",
+          "DOMAIN,in.appcenter.ms",
+          "DOMAIN,production-copilot-host-westus.webpubsub.azure.com",
+          "DOMAIN,self.events.data.microsoft.com",
+          "DOMAIN,static.cloudflareinsights.com",
+          "DOMAIN,sydney.bing.com",
+          "DOMAIN-SUFFIX,algolia.net",
+          "DOMAIN-SUFFIX,api.microsoftapp.net",
+          "DOMAIN-SUFFIX,auth0.com",
+          "DOMAIN-SUFFIX,bing-shopping.microsoft-falcon.io",
+          "DOMAIN-SUFFIX,challenges.cloudflare.com",
+          "DOMAIN-SUFFIX,client-api.arkoselabs.com",
+          "DOMAIN-SUFFIX,edgeservices.bing.com",
+          "DOMAIN-SUFFIX,events.statsigapi.net",
+          "DOMAIN-SUFFIX,featuregates.org",
+          "DOMAIN-SUFFIX,identrust.com",
+          "DOMAIN-SUFFIX,intercom.io",
+          "DOMAIN-SUFFIX,intercomcdn.com",
+          "DOMAIN-SUFFIX,launchdarkly.com",
+          "DOMAIN-SUFFIX,observeit.net",
+          "DOMAIN-SUFFIX,segment.io",
+          "DOMAIN-SUFFIX,sentry.io",
+          "DOMAIN-SUFFIX,stripe.com",
+          "IP-ASN,14061,no-resolve"
+        ]
+      }
+    },
+    "crewai": {
+      "name": "CrewAI",
+      "description": "CrewAI multi-agent framework.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,crewai.com"
+        ]
+      }
+    },
+    "cursor": {
+      "name": "Cursor",
+      "description": "Cursor AI code editor.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,cursor-cdn.com",
+          "DOMAIN-SUFFIX,cursor.com",
+          "DOMAIN-SUFFIX,cursor.sh",
+          "DOMAIN-SUFFIX,cursorapi.com",
+          "DOMAIN-SUFFIX,cursorvm.com",
+          "PROCESS-NAME,Cursor",
+          "PROCESS-NAME,Cursor.exe",
+          "PROCESS-NAME,cursor"
+        ]
+      }
+    },
+    "deepinfra": {
+      "name": "DeepInfra",
+      "description": "DeepInfra AI inference services.",
+      "scope": "global",
+      "categories": [
+        "model"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,deepinfra.com"
+        ]
+      }
+    },
+    "deepseek": {
+      "name": "DeepSeek",
+      "description": "DeepSeek web and API services.",
+      "scope": "cn",
+      "categories": [
+        "model"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,deepseek.com",
+          "DOMAIN-SUFFIX,deepseeksvc.com"
+        ]
+      }
+    },
+    "descript": {
+      "name": "Descript",
+      "description": "Descript AI audio / video editor.",
+      "scope": "global",
+      "categories": [
+        "media"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,descript.com"
+        ]
+      }
+    },
+    "devin": {
+      "name": "Devin",
+      "description": "Cognition Devin (autonomous coding agent).",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,devin.ai"
+        ]
+      }
+    },
+    "dia-browser": {
+      "name": "Dia Browser",
+      "description": "The Browser Company Dia (AI-first browser).",
+      "scope": "global",
+      "categories": [],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,diabrowser.com",
+          "DOMAIN-SUFFIX,diabrowser.engineering"
+        ]
+      }
+    },
+    "dify": {
+      "name": "Dify",
+      "description": "Dify LLM application development platform.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,dify.ai"
+        ]
+      }
+    },
+    "duck-ai": {
+      "name": "DuckDuckGo AI",
+      "description": "DuckDuckGo AI Chat (anonymous LLM chat).",
+      "scope": "global",
+      "categories": [],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,duck.ai"
+        ]
+      }
+    },
+    "eigent": {
+      "name": "Eigent",
+      "description": "Eigent multi-agent workforce desktop application.",
+      "scope": "global",
+      "categories": [],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,eigent.ai"
+        ]
+      }
+    },
+    "elevenlabs": {
+      "name": "ElevenLabs",
+      "description": "ElevenLabs voice AI services.",
+      "scope": "global",
+      "categories": [
+        "media"
+      ],
+      "aliases": [
+        "eleven-labs"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,elevenlabs.com",
+          "DOMAIN-SUFFIX,elevenlabs.io",
+          "DOMAIN-SUFFIX,elevenlabsusercontent.com"
+        ]
+      }
+    },
+    "factory": {
+      "name": "Factory",
+      "description": "Factory AI software development agents and coding services.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,factory.ai"
+        ]
+      }
+    },
+    "fireworks-ai": {
+      "name": "Fireworks AI",
+      "description": "Fireworks AI inference and developer services.",
+      "scope": "global",
+      "categories": [
+        "model"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,fireworks.ai"
+        ]
+      }
+    },
+    "gamma": {
+      "name": "Gamma",
+      "description": "Gamma AI presentation / slides.",
+      "scope": "global",
+      "categories": [],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,gamma.app"
+        ]
+      }
+    },
+    "genspark": {
+      "name": "Genspark",
+      "description": "Genspark AI search / agent.",
+      "scope": "global",
+      "categories": [],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,genspark.ai"
+        ]
+      }
+    },
+    "google-ai": {
+      "name": "Google AI",
+      "description": "Google AI product family (Gemini, AI Studio, NotebookLM, Labs, DeepMind, etc.).",
+      "scope": "global",
+      "categories": [
+        "coding",
+        "model"
+      ],
+      "aliases": [
+        "ai-studio",
+        "antigravity",
+        "gemini",
+        "notebooklm"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,ai.google.dev",
+          "DOMAIN-SUFFIX,ai.studio",
+          "DOMAIN-SUFFIX,aistudio.google.com",
+          "DOMAIN-SUFFIX,antigravity.google",
+          "DOMAIN-SUFFIX,antigravity.google.com",
+          "DOMAIN-SUFFIX,bard.google.com",
+          "DOMAIN-SUFFIX,deepmind.com",
+          "DOMAIN-SUFFIX,deepmind.google",
+          "DOMAIN-SUFFIX,gemini.google",
+          "DOMAIN-SUFFIX,gemini.google.com",
+          "DOMAIN-SUFFIX,generativeai.google",
+          "DOMAIN-SUFFIX,generativelanguage.googleapis.com",
+          "DOMAIN-SUFFIX,notebooklm.google",
+          "DOMAIN-SUFFIX,notebooklm.google.com",
+          "PROCESS-NAME,Antigravity",
+          "PROCESS-NAME,Antigravity.exe",
+          "PROCESS-NAME,antigravity"
+        ],
+        "Third-Party": [
+          "DOMAIN,alkalicore-pa.clients6.google.com",
+          "DOMAIN,alkalimakersuite-pa.clients6.google.com",
+          "DOMAIN,antigravity-pa.googleapis.com",
+          "DOMAIN,antigravity.googleapis.com",
+          "DOMAIN,appsgenaiserver-pa.clients.google.com",
+          "DOMAIN,appsgenaiserver-pa.clients6.google.com",
+          "DOMAIN,appsgenaiserver-pa.googleapis.com",
+          "DOMAIN,cloudaicompanion.googleapis.com",
+          "DOMAIN,cloudcode-pa.googleapis.com",
+          "DOMAIN,daily-cloudcode-pa.googleapis.com",
+          "DOMAIN,geminiweb-pa.clients.google.com",
+          "DOMAIN,geminiweb-pa.clients6.google.com",
+          "DOMAIN,notebooklm-pa.googleapis.com",
+          "DOMAIN,notebooklm.googleapis.com",
+          "DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com",
+          "DOMAIN-SUFFIX,aicode.googleapis.com",
+          "DOMAIN-SUFFIX,aida.googleapis.com",
+          "DOMAIN-SUFFIX,aisandbox-pa.googleapis.com",
+          "DOMAIN-SUFFIX,antigravity-unleash.goog",
+          "DOMAIN-SUFFIX,flow.google",
+          "DOMAIN-SUFFIX,flow.google.com",
+          "DOMAIN-SUFFIX,geller-pa.googleapis.com",
+          "DOMAIN-SUFFIX,gemini.gstatic.com",
+          "DOMAIN-SUFFIX,gemma.ai",
+          "DOMAIN-SUFFIX,jules.google",
+          "DOMAIN-SUFFIX,jules.google.com",
+          "DOMAIN-SUFFIX,labs.google",
+          "DOMAIN-SUFFIX,labs.google.com",
+          "DOMAIN-SUFFIX,labstailwind.pa.googleapis.com",
+          "DOMAIN-SUFFIX,makersuite.google.com",
+          "DOMAIN-SUFFIX,notebook.google",
+          "DOMAIN-SUFFIX,notebook.google.com",
+          "DOMAIN-SUFFIX,opal.google",
+          "DOMAIN-SUFFIX,opal.google.com",
+          "DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com",
+          "DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com",
+          "DOMAIN-SUFFIX,stitch.withgoogle.com"
+        ]
+      }
+    },
+    "grammarly": {
+      "name": "Grammarly",
+      "description": "Grammarly AI writing assistant.",
+      "scope": "global",
+      "categories": [],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,grammarly.com"
+        ]
+      }
+    },
+    "groq": {
+      "name": "Groq",
+      "description": "Groq AI inference services.",
+      "scope": "global",
+      "categories": [
+        "model"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,groq.com"
+        ]
+      }
+    },
+    "h2o-ai": {
+      "name": "H2O.ai",
+      "description": "H2O.ai (open-source ML / LLM platform).",
+      "scope": "global",
+      "categories": [
+        "model"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,h2o.ai"
+        ]
+      }
+    },
+    "hermes-agent": {
+      "name": "Hermes Agent",
+      "description": "Hermes Agent autonomous AI agent by Nous Research.",
+      "scope": "global",
+      "categories": [],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,hermes-agent.nousresearch.com"
+        ]
+      }
+    },
+    "heygen": {
+      "name": "HeyGen",
+      "description": "HeyGen AI avatar video generation.",
+      "scope": "global",
+      "categories": [
+        "media"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,heygen.com"
+        ]
+      }
+    },
+    "huggingface": {
+      "name": "Hugging Face",
+      "description": "Hugging Face model hub, spaces, and inference services.",
+      "scope": "global",
+      "categories": [
+        "model"
+      ],
+      "aliases": [
+        "hugging-face"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,hf.co",
+          "DOMAIN-SUFFIX,hf.space",
+          "DOMAIN-SUFFIX,huggingface.co"
+        ]
+      }
+    },
+    "ideogram": {
+      "name": "Ideogram",
+      "description": "Ideogram AI image generation.",
+      "scope": "global",
+      "categories": [
+        "media"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,ideogram.ai"
+        ]
+      }
+    },
+    "inflection": {
+      "name": "Inflection / Pi",
+      "description": "Inflection AI (Pi personal chat).",
+      "scope": "global",
+      "categories": [],
+      "aliases": [
+        "pi"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,inflection.ai",
+          "DOMAIN-SUFFIX,pi.ai"
+        ]
+      }
+    },
+    "jasper": {
+      "name": "Jasper",
+      "description": "Jasper AI marketing / writing assistant.",
+      "scope": "global",
+      "categories": [],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,jasper.ai"
+        ]
+      }
+    },
+    "jetbrains-ai": {
+      "name": "JetBrains AI",
+      "description": "JetBrains AI Assistant / Junie / Grazie.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [
+        "grazie",
+        "junie"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,grazie.ai",
+          "DOMAIN-SUFFIX,grazie.aws.intellij.net",
+          "DOMAIN-SUFFIX,jetbrains.ai"
+        ]
+      }
+    },
+    "kilo": {
+      "name": "Kilo",
+      "description": "Kilo coding agent and cloud engineering platform.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [
+        "kilo-code"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,kilo.ai",
+          "DOMAIN-SUFFIX,kilo.codes"
+        ]
+      }
+    },
+    "kiro": {
+      "name": "Kiro",
+      "description": "AWS Kiro agentic IDE and CLI services.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,kiro.dev",
+          "DOMAIN-SUFFIX,q.eu-central-1.amazonaws.com",
+          "DOMAIN-SUFFIX,q.us-east-1.amazonaws.com"
+        ]
+      }
+    },
+    "langchain": {
+      "name": "LangChain",
+      "description": "LangChain (LangSmith / LangGraph).",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,langchain.com"
+        ]
+      }
+    },
+    "leonardo-ai": {
+      "name": "Leonardo AI",
+      "description": "Leonardo AI image generation.",
+      "scope": "global",
+      "categories": [
+        "media"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,leonardo.ai"
+        ]
+      }
+    },
+    "lmarena": {
+      "name": "LMArena",
+      "description": "LMArena model evaluation and chat services.",
+      "scope": "global",
+      "categories": [
+        "model"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,lmarena.ai"
+        ]
+      }
+    },
+    "lmstudio": {
+      "name": "LM Studio",
+      "description": "LM Studio (desktop UI for local LLMs).",
+      "scope": "global",
+      "categories": [
+        "model"
+      ],
+      "aliases": [
+        "lm-studio"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,lmstudio.ai"
+        ]
+      }
+    },
+    "lovable": {
+      "name": "Lovable",
+      "description": "Lovable AI app builder.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,lovable.dev"
+        ]
+      }
+    },
+    "lovart": {
+      "name": "Lovart",
+      "description": "Lovart AI image generation.",
+      "scope": "global",
+      "categories": [
+        "media"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,lovart.ai"
+        ]
+      }
+    },
+    "luma-ai": {
+      "name": "Luma AI",
+      "description": "Luma AI (Dream Machine video, Genie 3D).",
+      "scope": "global",
+      "categories": [
+        "media"
+      ],
+      "aliases": [
+        "dream-machine"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,lumalabs.ai"
+        ]
+      }
+    },
+    "manus": {
+      "name": "Manus",
+      "description": "Manus AI agent services.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,manus.im",
+          "DOMAIN-SUFFIX,manuscdn.com"
+        ]
+      }
+    },
+    "meta-ai": {
+      "name": "Meta AI",
+      "description": "Meta AI products (Meta AI chat, Llama).",
+      "scope": "global",
+      "categories": [],
+      "aliases": [
+        "llama"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN,ai.developer.meta.com",
+          "DOMAIN,ai.meta.com",
+          "DOMAIN,aidemos.meta.com",
+          "DOMAIN,developer.meta.com",
+          "DOMAIN,llama.developer.meta.com",
+          "DOMAIN-SUFFIX,atmeta.com",
+          "DOMAIN-SUFFIX,llama.com",
+          "DOMAIN-SUFFIX,llamameta.net",
+          "DOMAIN-SUFFIX,meta.ai",
+          "DOMAIN-SUFFIX,metaaiusercontent.com",
+          "DOMAIN-SUFFIX,metaaivm.com",
+          "DOMAIN-SUFFIX,muse.ai"
+        ]
+      }
+    },
+    "midjourney": {
+      "name": "Midjourney",
+      "description": "Midjourney AI image generation.",
+      "scope": "global",
+      "categories": [
+        "media"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,midjourney.com"
+        ]
+      }
+    },
+    "minimax": {
+      "name": "MiniMax",
+      "description": "MiniMax API services.",
+      "scope": "cn",
+      "categories": [
+        "media",
+        "model"
+      ],
+      "aliases": [
+        "hailuo"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN,api.minimax.io",
+          "DOMAIN,api.minimaxi.com",
+          "DOMAIN-SUFFIX,hailuoai.com",
+          "DOMAIN-SUFFIX,xingyeai.com"
+        ]
+      }
+    },
+    "mistral-ai": {
+      "name": "Mistral AI",
+      "description": "Mistral AI (Le Chat, La Plateforme).",
+      "scope": "global",
+      "categories": [
+        "model"
+      ],
+      "aliases": [
+        "le-chat"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,mistral.ai"
+        ]
+      }
+    },
+    "modelscope": {
+      "name": "ModelScope",
+      "description": "ModelScope model community and inference API services.",
+      "scope": "cn",
+      "categories": [
+        "model"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,modelscope.cn",
+          "DOMAIN-SUFFIX,modelscope.com"
+        ]
+      }
+    },
+    "moonshot-ai": {
+      "name": "Moonshot AI",
+      "description": "Moonshot AI and Kimi web and API services.",
+      "scope": "cn",
+      "categories": [
+        "model"
+      ],
+      "aliases": [
+        "kimi",
+        "moonshot"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,kimi.com",
+          "DOMAIN-SUFFIX,moonshot.ai",
+          "DOMAIN-SUFFIX,moonshot.cn"
+        ]
+      }
+    },
+    "novita-ai": {
+      "name": "Novita AI",
+      "description": "Novita AI model APIs, GPU cloud, and agent sandbox services.",
+      "scope": "global",
+      "categories": [
+        "model"
+      ],
+      "aliases": [
+        "novita"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,novita.ai"
+        ]
+      }
+    },
+    "ollama": {
+      "name": "Ollama",
+      "description": "Ollama (run open-source LLMs locally).",
+      "scope": "global",
+      "categories": [
+        "model"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,ollama.com"
+        ]
+      }
+    },
+    "openai": {
+      "name": "OpenAI",
+      "description": "OpenAI and ChatGPT services.",
+      "scope": "global",
+      "categories": [
+        "coding",
+        "model"
+      ],
+      "aliases": [
+        "chatgpt",
+        "codex"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-KEYWORD,chatgpt-async-webps-prod",
+          "DOMAIN-KEYWORD,openai",
+          "DOMAIN-SUFFIX,ai.com",
+          "DOMAIN-SUFFIX,chat.com",
+          "DOMAIN-SUFFIX,chatgpt.com",
+          "DOMAIN-SUFFIX,chatgpt.livekit.cloud",
+          "DOMAIN-SUFFIX,crixet.com",
+          "DOMAIN-SUFFIX,oaistatic.com",
+          "DOMAIN-SUFFIX,oaiusercontent.com",
+          "DOMAIN-SUFFIX,openai.com",
+          "DOMAIN-SUFFIX,openaiapi-site.azureedge.net",
+          "DOMAIN-SUFFIX,openaicom.imgix.net",
+          "DOMAIN-SUFFIX,sora.com",
+          "PROCESS-NAME,ChatGPT",
+          "PROCESS-NAME,ChatGPT.exe",
+          "PROCESS-NAME,Codex",
+          "PROCESS-NAME,Codex.exe",
+          "PROCESS-NAME,chatgpt",
+          "PROCESS-NAME,codex"
+        ],
+        "Network": [
+          "IP-ASN,401518,no-resolve",
+          "IP-CIDR,199.47.142.0/23,no-resolve",
+          "IP-CIDR,24.199.123.28/32,no-resolve",
+          "IP-CIDR,64.23.132.171/32,no-resolve",
+          "IP-CIDR6,2604:f20::/32,no-resolve"
+        ],
+        "Third-Party": [
+          "DOMAIN,browser-intake-datadoghq.com",
+          "DOMAIN,openai-api.arkoselabs.com",
+          "DOMAIN,openaiassets.blob.core.windows.net",
+          "DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net",
+          "DOMAIN,openaicomproductionae4b.blob.core.windows.net",
+          "DOMAIN,production-openaicom-storage.azureedge.net",
+          "DOMAIN,static.cloudflareinsights.com",
+          "DOMAIN-REGEX,^chatgpt-async-webps-prod-\\S+-\\d+\\.webpubsub\\.azure\\.com$",
+          "DOMAIN-SUFFIX,algolia.net",
+          "DOMAIN-SUFFIX,api.statsig.com",
+          "DOMAIN-SUFFIX,auth0.com",
+          "DOMAIN-SUFFIX,chatgpt.site",
+          "DOMAIN-SUFFIX,client-api.arkoselabs.com",
+          "DOMAIN-SUFFIX,events.statsigapi.net",
+          "DOMAIN-SUFFIX,featuregates.org",
+          "DOMAIN-SUFFIX,host.livekit.cloud",
+          "DOMAIN-SUFFIX,identrust.com",
+          "DOMAIN-SUFFIX,intercom.io",
+          "DOMAIN-SUFFIX,intercomcdn.com",
+          "DOMAIN-SUFFIX,launchdarkly.com",
+          "DOMAIN-SUFFIX,oaistatsig.com",
+          "DOMAIN-SUFFIX,observeit.net",
+          "DOMAIN-SUFFIX,openai.com.cdn.cloudflare.net",
+          "DOMAIN-SUFFIX,openai.org",
+          "DOMAIN-SUFFIX,segment.io",
+          "DOMAIN-SUFFIX,sentry.io",
+          "DOMAIN-SUFFIX,statsigapi.net",
+          "DOMAIN-SUFFIX,stripe.com",
+          "DOMAIN-SUFFIX,turn.livekit.cloud"
+        ]
+      }
+    },
+    "openart": {
+      "name": "OpenArt",
+      "description": "OpenArt AI image generation.",
+      "scope": "global",
+      "categories": [
+        "media"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,openart.ai"
+        ]
+      }
+    },
+    "openclaw": {
+      "name": "OpenClaw",
+      "description": "OpenClaw open-source personal AI assistant.",
+      "scope": "global",
+      "categories": [],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,openclaw.ai"
+        ]
+      }
+    },
+    "opencode": {
+      "name": "OpenCode",
+      "description": "OpenCode coding agent and Zen hosted model services.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,opencode.ai"
+        ]
+      }
+    },
+    "openrouter": {
+      "name": "OpenRouter",
+      "description": "OpenRouter AI model routing services.",
+      "scope": "global",
+      "categories": [
+        "model"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,openrouter.ai"
+        ]
+      }
+    },
+    "otter-ai": {
+      "name": "Otter.ai",
+      "description": "Otter.ai meeting transcription.",
+      "scope": "global",
+      "categories": [],
+      "aliases": [
+        "otter"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,otter.ai"
+        ]
+      }
+    },
+    "perplexity": {
+      "name": "Perplexity",
+      "description": "Perplexity AI search.",
+      "scope": "global",
+      "categories": [],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN,ppl-ai-file-upload.s3.amazonaws.com",
+          "DOMAIN,pplx-res.cloudinary.com",
+          "DOMAIN-SUFFIX,perplexity.ai",
+          "DOMAIN-SUFFIX,perplexity.com",
+          "DOMAIN-SUFFIX,pplx.ai"
+        ]
+      }
+    },
+    "phind": {
+      "name": "Phind",
+      "description": "Phind AI search for developers.",
+      "scope": "global",
+      "categories": [],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,phind.com"
+        ]
+      }
+    },
+    "pika": {
+      "name": "Pika",
+      "description": "Pika AI video generation.",
+      "scope": "global",
+      "categories": [
+        "media"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,pika.art"
+        ]
+      }
+    },
+    "poe": {
+      "name": "Poe",
+      "description": "Poe AI chat.",
+      "scope": "global",
+      "categories": [],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,poe.com",
+          "DOMAIN-SUFFIX,poecdn.net"
+        ]
+      }
+    },
+    "ppio": {
+      "name": "PPIO",
+      "description": "PPIO model APIs and GPU cloud services.",
+      "scope": "cn",
+      "categories": [
+        "model"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,ppio.cn",
+          "DOMAIN-SUFFIX,ppio.com"
+        ]
+      }
+    },
+    "qoder": {
+      "name": "Qoder",
+      "description": "Qoder international AI coding IDE and agent services.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,qoder.com"
+        ]
+      }
+    },
+    "recraft": {
+      "name": "Recraft",
+      "description": "Recraft AI image / vector generation.",
+      "scope": "global",
+      "categories": [
+        "media"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,recraft.ai"
+        ]
+      }
+    },
+    "replicate": {
+      "name": "Replicate",
+      "description": "Replicate model hosting, inference, and output delivery services.",
+      "scope": "global",
+      "categories": [
+        "model"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,replicate.com",
+          "DOMAIN-SUFFIX,replicate.delivery"
+        ]
+      }
+    },
+    "replit": {
+      "name": "Replit",
+      "description": "Replit AI Agent, Assistant, workspace, and app deployment services.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,repl.co",
+          "DOMAIN-SUFFIX,repl.it",
+          "DOMAIN-SUFFIX,replit.app",
+          "DOMAIN-SUFFIX,replit.com",
+          "DOMAIN-SUFFIX,replit.dev"
+        ]
+      }
+    },
+    "runway": {
+      "name": "Runway",
+      "description": "Runway AI video generation.",
+      "scope": "global",
+      "categories": [
+        "media"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,runway.com",
+          "DOMAIN-SUFFIX,runwayml.com"
+        ]
+      }
+    },
+    "siliconflow": {
+      "name": "SiliconFlow",
+      "description": "SiliconFlow model APIs and inference platform services.",
+      "scope": "cn",
+      "categories": [
+        "model"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,siliconflow.cn",
+          "DOMAIN-SUFFIX,siliconflow.com"
+        ]
+      }
+    },
+    "sourcegraph": {
+      "name": "Sourcegraph",
+      "description": "Sourcegraph Cody and Amp AI coding services.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [
+        "amp",
+        "cody"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,ampcode.com",
+          "DOMAIN-SUFFIX,ampworkers.com",
+          "DOMAIN-SUFFIX,cody.dev",
+          "DOMAIN-SUFFIX,sourcegraph.com"
+        ]
+      }
+    },
+    "stability-ai": {
+      "name": "Stability AI",
+      "description": "Stability AI (Stable Diffusion).",
+      "scope": "global",
+      "categories": [
+        "media"
+      ],
+      "aliases": [
+        "stable-diffusion"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,stability.ai"
+        ]
+      }
+    },
+    "stepfun": {
+      "name": "StepFun",
+      "description": "StepFun web and model API services.",
+      "scope": "cn",
+      "categories": [
+        "model"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,stepfun.ai",
+          "DOMAIN-SUFFIX,stepfun.com"
+        ]
+      }
+    },
+    "suno": {
+      "name": "Suno",
+      "description": "Suno AI music generation.",
+      "scope": "global",
+      "categories": [
+        "media"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,suno.ai",
+          "DOMAIN-SUFFIX,suno.com"
+        ]
+      }
+    },
+    "synthesia": {
+      "name": "Synthesia",
+      "description": "Synthesia AI video avatar generation.",
+      "scope": "global",
+      "categories": [
+        "media"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,synthesia.io"
+        ]
+      }
+    },
+    "tabnine": {
+      "name": "Tabnine",
+      "description": "Tabnine AI coding assistant and agent services.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,tabnine.com"
+        ]
+      }
+    },
+    "tencent-ai": {
+      "name": "Tencent AI",
+      "description": "Tencent Hunyuan, Yuanbao, and Yuanqi AI services.",
+      "scope": "cn",
+      "categories": [
+        "media",
+        "model"
+      ],
+      "aliases": [
+        "hunyuan",
+        "yuanbao",
+        "yuanqi"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN,api.hunyuan.cloud.tencent.com",
+          "DOMAIN,hunyuan.tencentcloudapi.com",
+          "DOMAIN-SUFFIX,hunyuan.tencent.com",
+          "DOMAIN-SUFFIX,yuanbao.tencent.com",
+          "DOMAIN-SUFFIX,yuanqi.tencent.com"
+        ]
+      }
+    },
+    "together-ai": {
+      "name": "Together AI",
+      "description": "Together AI inference and developer services.",
+      "scope": "global",
+      "categories": [
+        "model"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,together.ai",
+          "DOMAIN-SUFFIX,together.xyz"
+        ]
+      }
+    },
+    "udio": {
+      "name": "Udio",
+      "description": "Udio AI music generation.",
+      "scope": "global",
+      "categories": [
+        "media"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,udio.com"
+        ]
+      }
+    },
+    "v0": {
+      "name": "v0",
+      "description": "Vercel v0 (UI generation).",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [
+        "vercel-v0"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,v0.app",
+          "DOMAIN-SUFFIX,v0.dev"
+        ]
+      }
+    },
+    "volcengine-ai": {
+      "name": "Volcengine AI",
+      "description": "Volcengine Ark and Doubao AI platform services.",
+      "scope": "cn",
+      "categories": [
+        "model"
+      ],
+      "aliases": [
+        "ark",
+        "doubao"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN,ark.cn-beijing.volces.com",
+          "DOMAIN-SUFFIX,doubao.com"
+        ]
+      }
+    },
+    "windsurf": {
+      "name": "Windsurf",
+      "description": "Windsurf (formerly Codeium) AI IDE.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [
+        "codeium"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,codeium.com",
+          "DOMAIN-SUFFIX,codeiumdata.com",
+          "DOMAIN-SUFFIX,windsurf.build",
+          "DOMAIN-SUFFIX,windsurf.com",
+          "PROCESS-NAME,Windsurf",
+          "PROCESS-NAME,Windsurf.exe",
+          "PROCESS-NAME,windsurf"
+        ]
+      }
+    },
+    "x-ai": {
+      "name": "xAI",
+      "description": "xAI and Grok.",
+      "scope": "global",
+      "categories": [],
+      "aliases": [
+        "grok"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,grok.com",
+          "DOMAIN-SUFFIX,grok.x.com",
+          "DOMAIN-SUFFIX,grokbot.com",
+          "DOMAIN-SUFFIX,grokipedia.com",
+          "DOMAIN-SUFFIX,x.ai"
+        ]
+      }
+    },
+    "xiaomi-ai": {
+      "name": "Xiaomi AI",
+      "description": "Xiaomi AI and MiMo services.",
+      "scope": "cn",
+      "categories": [
+        "model"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,miaibox.com",
+          "DOMAIN-SUFFIX,xiaoaiassist.com",
+          "DOMAIN-SUFFIX,xiaomimimo.com"
+        ]
+      }
+    },
+    "you": {
+      "name": "You.com",
+      "description": "You.com AI search.",
+      "scope": "global",
+      "categories": [],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,you.com"
+        ]
+      }
+    },
+    "youmind": {
+      "name": "YouMind",
+      "description": "YouMind AI note-taking / knowledge workspace.",
+      "scope": "global",
+      "categories": [],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,youmind.ai",
+          "DOMAIN-SUFFIX,youmind.com",
+          "DOMAIN-SUFFIX,youmind.site"
+        ]
+      }
+    },
+    "zed": {
+      "name": "Zed",
+      "description": "Zed editor and AI coding services.",
+      "scope": "global",
+      "categories": [
+        "coding"
+      ],
+      "aliases": [],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,zed.dev"
+        ]
+      }
+    },
+    "zhipu-ai": {
+      "name": "Zhipu AI",
+      "description": "Zhipu AI, GLM, and BigModel services.",
+      "scope": "cn",
+      "categories": [
+        "model"
+      ],
+      "aliases": [
+        "bigmodel",
+        "chatglm",
+        "glm"
+      ],
+      "allowDangerousDomainSuffix": [],
+      "groups": {
+        "Core": [
+          "DOMAIN-SUFFIX,bigmodel.cn",
+          "DOMAIN-SUFFIX,chatglm.cn",
+          "DOMAIN-SUFFIX,z.ai",
+          "DOMAIN-SUFFIX,zhipuai.cn",
+          "DOMAIN-SUFFIX,zhipucn.com"
+        ]
+      }
+    }
+  },
+  "rules": [
+    {
+      "rule": "DOMAIN,ai.developer.meta.com",
+      "providers": [
+        "meta-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Meta AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,ai.meta.com",
+      "providers": [
+        "meta-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Meta AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,aidemos.meta.com",
+      "providers": [
+        "meta-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Meta AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,alkalicore-pa.clients6.google.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,alkalimakersuite-pa.clients6.google.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,anthropic-com.ghost.io",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Anthropic service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,anthropic.auth0.com",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Anthropic service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,anthropic.com.cdn.cloudflare.net",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Anthropic service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,antigravity-pa.googleapis.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,antigravity.googleapis.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,api.cloudflare.com",
+      "providers": [
+        "cloudflare-ai"
+      ],
+      "decision": "exclude",
+      "reason": "General Cloudflare management API, not specific to Workers AI."
+    },
+    {
+      "rule": "DOMAIN,api.hunyuan.cloud.tencent.com",
+      "providers": [
+        "tencent-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN,api.minimax.io",
+      "providers": [
+        "minimax"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN,api.minimaxi.com",
+      "providers": [
+        "minimax"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN,api.msn.com",
+      "providers": [
+        "copilot"
+      ],
+      "decision": "exclude",
+      "reason": "General MSN API, not specific to Copilot."
+    },
+    {
+      "rule": "DOMAIN,api.statsig.com",
+      "providers": [
+        "copilot"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Statsig experimentation and telemetry API; retain existing filtering and privacy policies."
+    },
+    {
+      "rule": "DOMAIN,appsgenaiserver-pa.clients.google.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,appsgenaiserver-pa.clients6.google.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,appsgenaiserver-pa.googleapis.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,ark.cn-beijing.volces.com",
+      "providers": [
+        "volcengine-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN,assets.msn.com",
+      "providers": [
+        "copilot"
+      ],
+      "decision": "exclude",
+      "reason": "General MSN assets, not specific to Copilot."
+    },
+    {
+      "rule": "DOMAIN,aws-language-servers.us-east-1.amazonaws.com",
+      "providers": [
+        "amazon-q"
+      ],
+      "decision": "exclude",
+      "reason": "Shared AWS language-server distribution endpoint, not specific to Amazon Q."
+    },
+    {
+      "rule": "DOMAIN,aws-toolkit-language-servers.amazonaws.com",
+      "providers": [
+        "amazon-q"
+      ],
+      "decision": "exclude",
+      "reason": "Shared AWS Toolkit language-server distribution endpoint, not specific to Amazon Q."
+    },
+    {
+      "rule": "DOMAIN,bailian.console.aliyun.com",
+      "providers": [
+        "alibaba-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN,browser-intake-datadoghq.com",
+      "providers": [
+        "copilot",
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Datadog telemetry endpoint; retain existing filtering and privacy policies."
+    },
+    {
+      "rule": "DOMAIN,browser-intake-us5-datadoghq.com",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Datadog telemetry endpoint; retain existing filtering and privacy policies."
+    },
+    {
+      "rule": "DOMAIN,cdn.growthbook.io",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Shared GrowthBook experimentation CDN, not specific to Anthropic."
+    },
+    {
+      "rule": "DOMAIN,cdn.usefathom.com",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Fathom analytics script; retain existing filtering and privacy policies."
+    },
+    {
+      "rule": "DOMAIN,client-telemetry.us-east-1.amazonaws.com",
+      "providers": [
+        "amazon-q"
+      ],
+      "decision": "exclude",
+      "reason": "Shared AWS client telemetry endpoint; add no routing or allowlist exception."
+    },
+    {
+      "rule": "DOMAIN,cloudaicompanion.googleapis.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,cloudcode-pa.googleapis.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,codewhisperer.us-east-1.amazonaws.com",
+      "providers": [
+        "amazon-q"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Amazon Q Developer service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,cognito-identity.us-east-1.amazonaws.com",
+      "providers": [
+        "amazon-q"
+      ],
+      "decision": "exclude",
+      "reason": "Regional AWS Cognito authentication endpoint shared by other applications."
+    },
+    {
+      "rule": "DOMAIN,copilot-proxy.githubusercontent.com",
+      "providers": [
+        "copilot"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Copilot service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,copilot-workspace.githubnext.com",
+      "providers": [
+        "copilot"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Copilot service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,copilotprodattachments.blob.core.windows.net",
+      "providers": [
+        "copilot"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Copilot service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,daily-cloudcode-pa.googleapis.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,dashscope.aliyuncs.com",
+      "providers": [
+        "alibaba-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN,developer.meta.com",
+      "providers": [
+        "meta-ai"
+      ],
+      "decision": "exclude",
+      "reason": "General Meta developer portal, not limited to Meta AI or Llama."
+    },
+    {
+      "rule": "DOMAIN,ernie.baidu.com",
+      "providers": [
+        "baidu-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN,gateway.bingviz.microsoft.net",
+      "providers": [
+        "copilot"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Bing visualization gateway; available evidence does not establish exclusive Copilot use."
+    },
+    {
+      "rule": "DOMAIN,gateway.bingviz.microsoftapp.net",
+      "providers": [
+        "copilot"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Bing visualization gateway; available evidence does not establish exclusive Copilot use."
+    },
+    {
+      "rule": "DOMAIN,geminiweb-pa.clients.google.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,geminiweb-pa.clients6.google.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,hunyuan.tencentcloudapi.com",
+      "providers": [
+        "tencent-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN,idetoolkits-hostedfiles.amazonaws.com",
+      "providers": [
+        "amazon-q"
+      ],
+      "decision": "exclude",
+      "reason": "Shared AWS IDE Toolkit file hosting, not specific to AI requests."
+    },
+    {
+      "rule": "DOMAIN,idetoolkits.amazonwebservices.com",
+      "providers": [
+        "amazon-q"
+      ],
+      "decision": "exclude",
+      "reason": "Shared AWS IDE Toolkit site, not specific to AI requests."
+    },
+    {
+      "rule": "DOMAIN,in.appcenter.ms",
+      "providers": [
+        "copilot"
+      ],
+      "decision": "exclude",
+      "reason": "Shared App Center telemetry endpoint; retain existing filtering and privacy policies."
+    },
+    {
+      "rule": "DOMAIN,llama.developer.meta.com",
+      "providers": [
+        "meta-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Meta AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,location.microsoft.com",
+      "providers": [
+        "copilot"
+      ],
+      "decision": "exclude",
+      "reason": "General Microsoft location service, not specific to Copilot."
+    },
+    {
+      "rule": "DOMAIN,notebooklm-pa.googleapis.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,notebooklm.googleapis.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,odc.officeapps.live.com",
+      "providers": [
+        "copilot"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Microsoft Office service, not specific to Copilot."
+    },
+    {
+      "rule": "DOMAIN,openai-api.arkoselabs.com",
+      "providers": [
+        "openai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed OpenAI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,openaiassets.blob.core.windows.net",
+      "providers": [
+        "openai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed OpenAI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net",
+      "providers": [
+        "openai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed OpenAI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,openaicomproductionae4b.blob.core.windows.net",
+      "providers": [
+        "openai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed OpenAI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,ppl-ai-file-upload.s3.amazonaws.com",
+      "providers": [
+        "perplexity"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Perplexity service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,pplx-res.cloudinary.com",
+      "providers": [
+        "perplexity"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Perplexity service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,production-copilot-host-westus.webpubsub.azure.com",
+      "providers": [
+        "copilot"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Copilot service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,production-openaicom-storage.azureedge.net",
+      "providers": [
+        "openai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed OpenAI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,q-developer-integration.us-east-1.api.aws",
+      "providers": [
+        "amazon-q"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Amazon Q Developer service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,qianfan.baidubce.com",
+      "providers": [
+        "baidu-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN,qodercn-jb.oss-cn-hangzhou.aliyuncs.com",
+      "providers": [
+        "alibaba-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN,self.events.data.microsoft.com",
+      "providers": [
+        "copilot"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Microsoft event telemetry endpoint; retain existing filtering and privacy policies."
+    },
+    {
+      "rule": "DOMAIN,servd-anthropic-website.b-cdn.net",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Anthropic service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,static.cloudflareinsights.com",
+      "providers": [
+        "copilot",
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Cloudflare analytics script; retain existing filtering and privacy policies."
+    },
+    {
+      "rule": "DOMAIN,storage.googleapis.com",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Google Cloud Storage host used by unrelated services and user storage."
+    },
+    {
+      "rule": "DOMAIN,sydney.bing.com",
+      "providers": [
+        "copilot"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Copilot service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN,yiyan.baidu.com",
+      "providers": [
+        "baidu-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-KEYWORD,chatgpt-async-webps-prod",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Add no broad domain-keyword matches, which may include unrelated sites; retain existing classical rules."
+    },
+    {
+      "rule": "DOMAIN-KEYWORD,datadog",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Add no broad domain-keyword matches, which may include unrelated sites; retain existing classical rules."
+    },
+    {
+      "rule": "DOMAIN-KEYWORD,openai",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Add no broad domain-keyword matches, which may include unrelated sites; retain existing classical rules."
+    },
+    {
+      "rule": "DOMAIN-KEYWORD,sentry",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Add no broad domain-keyword matches, which may include unrelated sites; retain existing classical rules."
+    },
+    {
+      "rule": "DOMAIN-KEYWORD,sift",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Add no broad domain-keyword matches, which may include unrelated sites; retain existing classical rules."
+    },
+    {
+      "rule": "DOMAIN-REGEX,^chatgpt-async-webps-prod-\\S+-\\d+\\.webpubsub\\.azure\\.com$",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Add no regular expressions; limit this supplement to individually reviewed domains and suffixes."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,abtestvm-sg.bytedance.com",
+      "providers": [
+        "bytedance-ai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared ByteDance A/B testing endpoint; add no AI-specific routing exception."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ai.cloudflare.com",
+      "providers": [
+        "cloudflare-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Cloudflare AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ai.com",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "General short domain; available local sources do not establish continued exclusive OpenAI use."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ai.google.dev",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ai.studio",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,aicode.googleapis.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,aida.googleapis.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,aisandbox-pa.googleapis.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,aistudio.google.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,algolia.net",
+      "providers": [
+        "copilot",
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Multi-tenant Algolia search platform; routing the whole domain would affect unrelated customers."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ampcode.com",
+      "providers": [
+        "sourcegraph"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Sourcegraph service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ampworkers.com",
+      "providers": [
+        "sourcegraph"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Sourcegraph service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ant.dev",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Listed upstream under third-party services; local evidence does not establish its AI service affiliation."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,anthropic.com",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Anthropic service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,anthropic.com.cn",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Found only in upstream manual aliases; local evidence does not establish an Anthropic service affiliation."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,anthropic.team",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Listed upstream under third-party services; local evidence does not establish its AI service purpose."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,antigravity-unleash.goog",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,antigravity.google",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,antigravity.google.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,antspace.dev",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Local sources do not explain this alias's service affiliation; omit it."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,api.microsoftapp.net",
+      "providers": [
+        "copilot"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Microsoft application API parent domain, not specific to Copilot."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,api.statsig.com",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Statsig experimentation and telemetry API; retain existing filtering and privacy policies."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,atmeta.com",
+      "providers": [
+        "meta-ai"
+      ],
+      "decision": "exclude",
+      "reason": "General Meta corporate parent domain, not limited to Meta AI or Llama."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,augmentcode.com",
+      "providers": [
+        "augment-code"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Augment Code service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,auth0.com",
+      "providers": [
+        "copilot",
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Multi-tenant Auth0 authentication platform; routing the whole domain would affect unrelated applications."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,aws.dev",
+      "providers": [
+        "amazon-q"
+      ],
+      "decision": "exclude",
+      "reason": "General AWS developer domain; its scope extends beyond AI."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,awsapps.com",
+      "providers": [
+        "amazon-q"
+      ],
+      "decision": "exclude",
+      "reason": "General AWS application and identity-service domain; its scope extends beyond AI."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,awsstatic.com",
+      "providers": [
+        "amazon-q"
+      ],
+      "decision": "exclude",
+      "reason": "Shared AWS static-resource domain; its scope extends beyond AI."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,bard.google.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,bfl.ai",
+      "providers": [
+        "black-forest-labs"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Black Forest Labs service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,bigmodel.cn",
+      "providers": [
+        "zhipu-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,bing-shopping.microsoft-falcon.io",
+      "providers": [
+        "copilot"
+      ],
+      "decision": "exclude",
+      "reason": "Bing shopping service; available evidence does not establish an AI-specific dependency."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,bolt.new",
+      "providers": [
+        "bolt"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Bolt.new service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,bytegate-sg.byteintlapi.com",
+      "providers": [
+        "bytedance-ai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared ByteDance gateway, not limited to Trae or Coze."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,byteoversea.com",
+      "providers": [
+        "bytedance-ai"
+      ],
+      "decision": "exclude",
+      "reason": "Parent domain shared by ByteDance's international services; its scope extends beyond AI."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,cerebras.ai",
+      "providers": [
+        "cerebras"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Cerebras service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,challenges.cloudflare.com",
+      "providers": [
+        "copilot"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Cloudflare verification service used by unrelated sites."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,character.ai",
+      "providers": [
+        "character-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Character.AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,chat.com",
+      "providers": [
+        "openai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed OpenAI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,chatbotclaude.com",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Listed upstream under third-party services; local evidence does not establish its service affiliation."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,chatglm.cn",
+      "providers": [
+        "zhipu-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,chatgpt.com",
+      "providers": [
+        "openai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed OpenAI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,chatgpt.livekit.cloud",
+      "providers": [
+        "openai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed OpenAI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,chatgpt.site",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Listed upstream under third-party services; local evidence does not establish its service affiliation."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,chutes.ai",
+      "providers": [
+        "chutes"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Chutes service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,cici.com",
+      "providers": [
+        "bytedance-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed ByteDance AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ciciai.com",
+      "providers": [
+        "bytedance-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed ByteDance AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ciciaicdn.com",
+      "providers": [
+        "bytedance-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed ByteDance AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,civitai.com",
+      "providers": [
+        "civitai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Civitai service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,clau.de",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Anthropic service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,claude.ai",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Anthropic service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,claude.app",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Anthropic service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,claude.com",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Anthropic service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,claude.dev",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Listed upstream under third-party services; local evidence does not establish its service affiliation."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,claude.new",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Anthropic service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,claude.site",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Anthropic service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,claudeacademy.com",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Listed upstream under third-party services; local evidence does not establish its service affiliation."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,claudemcpclient.com",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Anthropic service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,claudemcpcontent.com",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Anthropic service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,claudepages.dev",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Anthropic service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,claudestudio.com",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Local sources do not explain this alias's service affiliation; omit it."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,claudeusercontent.com",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Anthropic service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,client-api.arkoselabs.com",
+      "providers": [
+        "copilot",
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Arkose Labs verification API, not specific to AI services."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,cline.bot",
+      "providers": [
+        "cline"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Cline service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,clipdrop.co",
+      "providers": [
+        "clipdrop"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed ClipDrop service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,codeium.com",
+      "providers": [
+        "windsurf"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Windsurf service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,codeiumdata.com",
+      "providers": [
+        "windsurf"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Windsurf service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,coderabbit.ai",
+      "providers": [
+        "coderabbit"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed CodeRabbit service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,cody.dev",
+      "providers": [
+        "sourcegraph"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Sourcegraph service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,cohere.ai",
+      "providers": [
+        "cohere"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Cohere service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,cohere.com",
+      "providers": [
+        "cohere"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Cohere service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,comfy.org",
+      "providers": [
+        "comfyui"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed ComfyUI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,comfyregistry.org",
+      "providers": [
+        "comfyui"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed ComfyUI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,commandcode.ai",
+      "providers": [
+        "command-code"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Command Code service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,console.aws.a2z.com",
+      "providers": [
+        "amazon-q"
+      ],
+      "decision": "exclude",
+      "reason": "Shared AWS console domain, not specific to Amazon Q."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,continue.dev",
+      "providers": [
+        "continue"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Continue service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,copilot.microsoft.com",
+      "providers": [
+        "copilot"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Copilot service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,coze.cn",
+      "providers": [
+        "bytedance-ai-cn"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,coze.com",
+      "providers": [
+        "bytedance-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed ByteDance AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,cozeapp.net",
+      "providers": [
+        "bytedance-ai-cn"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,cozebaas.cn",
+      "providers": [
+        "bytedance-ai-cn"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,cozebuild.com",
+      "providers": [
+        "bytedance-ai-cn"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,cozecdn.com",
+      "providers": [
+        "bytedance-ai-cn"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,cozedeploy.com",
+      "providers": [
+        "bytedance-ai-cn"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,cozefn.cn",
+      "providers": [
+        "bytedance-ai-cn"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,cozeide.cn",
+      "providers": [
+        "bytedance-ai-cn"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,cozesdk.com",
+      "providers": [
+        "bytedance-ai-cn"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,crewai.com",
+      "providers": [
+        "crewai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed CrewAI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,crixet.com",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Local sources do not explain its relationship to OpenAI; omit it."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,cursor-cdn.com",
+      "providers": [
+        "cursor"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Cursor service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,cursor.com",
+      "providers": [
+        "cursor"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Cursor service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,cursor.sh",
+      "providers": [
+        "cursor"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Cursor service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,cursorapi.com",
+      "providers": [
+        "cursor"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Cursor service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,cursorvm.com",
+      "providers": [
+        "cursor"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Cursor service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,deepinfra.com",
+      "providers": [
+        "deepinfra"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed DeepInfra service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,deepmind.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,deepmind.google",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,deepseek.com",
+      "providers": [
+        "deepseek"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,deepseeksvc.com",
+      "providers": [
+        "deepseek"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,descript.com",
+      "providers": [
+        "descript"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Descript service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,devin.ai",
+      "providers": [
+        "devin"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Devin service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,diabrowser.com",
+      "providers": [
+        "dia-browser"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Dia Browser service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,diabrowser.engineering",
+      "providers": [
+        "dia-browser"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Dia Browser service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,dify.ai",
+      "providers": [
+        "dify"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Dify service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,doubao.com",
+      "providers": [
+        "volcengine-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,doudou.com",
+      "providers": [
+        "bytedance-ai-cn"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,duck.ai",
+      "providers": [
+        "duck-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed DuckDuckGo AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,edgeservices.bing.com",
+      "providers": [
+        "copilot"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Bing edge service, not specific to Copilot."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,eigent.ai",
+      "providers": [
+        "eigent"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Eigent service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,elevenlabs.com",
+      "providers": [
+        "elevenlabs"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed ElevenLabs service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,elevenlabs.io",
+      "providers": [
+        "elevenlabs"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed ElevenLabs service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,elevenlabsusercontent.com",
+      "providers": [
+        "elevenlabs"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed ElevenLabs service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,events.statsigapi.net",
+      "providers": [
+        "copilot",
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Statsig event telemetry endpoint; retain existing filtering and privacy policies."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,factory.ai",
+      "providers": [
+        "factory"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Factory service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,featuregates.org",
+      "providers": [
+        "copilot",
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared experimentation dependency listed upstream; available evidence does not establish exclusive AI use."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,firefly.adobe.com",
+      "providers": [
+        "adobe-firefly"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Adobe Firefly service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,firefly.adobe.io",
+      "providers": [
+        "adobe-firefly"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Adobe Firefly service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,fireworks.ai",
+      "providers": [
+        "fireworks-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Fireworks AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,flow.google",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,flow.google.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,gamma.app",
+      "providers": [
+        "gamma"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Gamma service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,geller-pa.googleapis.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Google data-service API; available evidence does not establish exclusive Gemini use."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,gemini.google",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,gemini.google.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,gemini.gstatic.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,gemma.ai",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,generativeai.google",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,generativelanguage.googleapis.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,genspark.ai",
+      "providers": [
+        "genspark"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Genspark service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,githubcopilot.com",
+      "providers": [
+        "copilot"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Copilot service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,grammarly.com",
+      "providers": [
+        "grammarly"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Grammarly service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,grazie.ai",
+      "providers": [
+        "jetbrains-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed JetBrains AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,grazie.aws.intellij.net",
+      "providers": [
+        "jetbrains-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed JetBrains AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,grok.com",
+      "providers": [
+        "x-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed xAI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,grok.x.com",
+      "providers": [
+        "x-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed xAI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,grokbot.com",
+      "providers": [
+        "x-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed xAI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,grokipedia.com",
+      "providers": [
+        "x-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed xAI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,groq.com",
+      "providers": [
+        "groq"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Groq service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,h2o.ai",
+      "providers": [
+        "h2o-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed H2O.ai service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,hailuoai.com",
+      "providers": [
+        "minimax"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,hermes-agent.nousresearch.com",
+      "providers": [
+        "hermes-agent"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Hermes Agent service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,heygen.com",
+      "providers": [
+        "heygen"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed HeyGen service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,hf.co",
+      "providers": [
+        "huggingface"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Hugging Face service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,hf.space",
+      "providers": [
+        "huggingface"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Hugging Face service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,host.livekit.cloud",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared LiveKit hosting endpoint, not specific to OpenAI."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,huggingface.co",
+      "providers": [
+        "huggingface"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Hugging Face service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,hunyuan.tencent.com",
+      "providers": [
+        "tencent-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,identrust.com",
+      "providers": [
+        "copilot",
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "General IdenTrust certificate service, not specific to AI."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ideogram.ai",
+      "providers": [
+        "ideogram"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Ideogram service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,inflection.ai",
+      "providers": [
+        "inflection"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Inflection / Pi service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,intercom.io",
+      "providers": [
+        "anthropic",
+        "copilot",
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Intercom support and telemetry platform, not specific to AI services."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,intercomcdn.com",
+      "providers": [
+        "anthropic",
+        "copilot",
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Intercom CDN, not specific to AI services."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,interface.feedback",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Listed upstream under third-party services; local evidence does not establish dedicated service use."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,jasper.ai",
+      "providers": [
+        "jasper"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Jasper service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,jetbrains.ai",
+      "providers": [
+        "jetbrains-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed JetBrains AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,jules.google",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,jules.google.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,kilo.ai",
+      "providers": [
+        "kilo"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Kilo service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,kilo.codes",
+      "providers": [
+        "kilo"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Kilo service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,kimi.com",
+      "providers": [
+        "moonshot-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,kiro.dev",
+      "providers": [
+        "kiro"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Kiro service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,labs.google",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,labs.google.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,labstailwind.pa.googleapis.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,langchain.com",
+      "providers": [
+        "langchain"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed LangChain service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,launchdarkly.com",
+      "providers": [
+        "copilot",
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared LaunchDarkly feature-flag platform; routing the whole domain would affect unrelated applications."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,lcicat.org",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Listed upstream under third-party services; local evidence does not establish its AI service affiliation."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,lcicollections.org",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Listed upstream under third-party services; local evidence does not establish its AI service affiliation."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,leonardo.ai",
+      "providers": [
+        "leonardo-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Leonardo AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,lf3-static.bytednsdoc.com",
+      "providers": [
+        "bytedance-ai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared ByteDance static-resource host, not limited to AI."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,llama.com",
+      "providers": [
+        "meta-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Meta AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,llamameta.net",
+      "providers": [
+        "meta-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Meta AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,lmarena.ai",
+      "providers": [
+        "lmarena"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed LMArena service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,lmstudio.ai",
+      "providers": [
+        "lmstudio"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed LM Studio service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,lovable.dev",
+      "providers": [
+        "lovable"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Lovable service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,lovart.ai",
+      "providers": [
+        "lovart"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Lovart service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,lumalabs.ai",
+      "providers": [
+        "luma-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Luma AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,makersuite.google.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,manus.im",
+      "providers": [
+        "manus"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Manus service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,manuscdn.com",
+      "providers": [
+        "manus"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Manus service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,marscode.cn",
+      "providers": [
+        "bytedance-ai-cn"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,marscode.com",
+      "providers": [
+        "bytedance-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed ByteDance AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,marscode.com.cn",
+      "providers": [
+        "bytedance-ai-cn"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,mcbaas.work",
+      "providers": [
+        "bytedance-ai-cn"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,mcdemo.show",
+      "providers": [
+        "bytedance-ai-cn"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,mchost.guru",
+      "providers": [
+        "bytedance-ai-cn"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,mcprev.cn",
+      "providers": [
+        "bytedance-ai-cn"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,mcpservertest.online",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Listed upstream under third-party services; local evidence does not establish its service affiliation."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,meta.ai",
+      "providers": [
+        "meta-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Meta AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,metaaiusercontent.com",
+      "providers": [
+        "meta-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Meta AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,metaaivm.com",
+      "providers": [
+        "meta-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Meta AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,miaibox.com",
+      "providers": [
+        "xiaomi-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,midjourney.com",
+      "providers": [
+        "midjourney"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Midjourney service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,mistral.ai",
+      "providers": [
+        "mistral-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Mistral AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,modelcontextprotocol.com",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Anthropic service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,modelcontextprotocol.io",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Anthropic service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,modelcontextprotocol.net",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Anthropic service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,modelcontextprotocol.org",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Anthropic service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,modelscope.cn",
+      "providers": [
+        "modelscope"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,modelscope.com",
+      "providers": [
+        "modelscope"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,moonshot.ai",
+      "providers": [
+        "moonshot-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,moonshot.cn",
+      "providers": [
+        "moonshot-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,muse.ai",
+      "providers": [
+        "meta-ai"
+      ],
+      "decision": "proxy",
+      "reason": "AI service domain listed in the upstream Meta AI set; the section identifies its rule source, not brand ownership. This project already covers the suffix."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,muthos.com",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Listed upstream under third-party services; local evidence does not establish its AI service affiliation."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,notebook.google",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,notebook.google.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,notebooklm.google",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,notebooklm.google.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,novita.ai",
+      "providers": [
+        "novita-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Novita AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,oaistatic.com",
+      "providers": [
+        "openai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed OpenAI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,oaistatsig.com",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "OpenAI-related analytics and experimentation domain; retain existing filtering and privacy policies."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,oaiusercontent.com",
+      "providers": [
+        "openai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed OpenAI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,observeit.net",
+      "providers": [
+        "copilot",
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared observability dependency listed upstream; available evidence does not establish exclusive AI use."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ollama.com",
+      "providers": [
+        "ollama"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Ollama service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,opal.google",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,opal.google.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,openai.com",
+      "providers": [
+        "openai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed OpenAI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,openai.com.cdn.cloudflare.net",
+      "providers": [
+        "openai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed OpenAI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,openai.org",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Listed upstream under third-party services; local evidence does not establish its service purpose."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,openaiapi-site.azureedge.net",
+      "providers": [
+        "openai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed OpenAI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,openaicom.imgix.net",
+      "providers": [
+        "openai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed OpenAI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,openart.ai",
+      "providers": [
+        "openart"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed OpenArt service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,openclaw.ai",
+      "providers": [
+        "openclaw"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed OpenClaw service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,opencode.ai",
+      "providers": [
+        "opencode"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed OpenCode service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,openrouter.ai",
+      "providers": [
+        "openrouter"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed OpenRouter service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,otter.ai",
+      "providers": [
+        "otter-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Otter.ai service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,perplexity.ai",
+      "providers": [
+        "perplexity"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Perplexity service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,perplexity.com",
+      "providers": [
+        "perplexity"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Perplexity service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,phind.com",
+      "providers": [
+        "phind"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Phind service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,pi.ai",
+      "providers": [
+        "inflection"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Inflection / Pi service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,pika.art",
+      "providers": [
+        "pika"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Pika service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,poe.com",
+      "providers": [
+        "poe"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Poe service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,poecdn.net",
+      "providers": [
+        "poe"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Poe service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ppio.cn",
+      "providers": [
+        "ppio"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ppio.com",
+      "providers": [
+        "ppio"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,pplx.ai",
+      "providers": [
+        "perplexity"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Perplexity service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,q.eu-central-1.amazonaws.com",
+      "providers": [
+        "amazon-q",
+        "kiro"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Amazon Q Developer、Kiro service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,q.us-east-1.amazonaws.com",
+      "providers": [
+        "amazon-q",
+        "kiro"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Amazon Q Developer、Kiro service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,qianwen.aliyun.com",
+      "providers": [
+        "alibaba-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,qianwen.com",
+      "providers": [
+        "alibaba-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,qoder.cn",
+      "providers": [
+        "alibaba-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,qoder.com",
+      "providers": [
+        "qoder"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Qoder service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,qoder.com.cn",
+      "providers": [
+        "alibaba-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,qwen.ai",
+      "providers": [
+        "alibaba-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,qwenlm.ai",
+      "providers": [
+        "alibaba-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,recraft.ai",
+      "providers": [
+        "recraft"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Recraft service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,repl.co",
+      "providers": [
+        "replit"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Replit service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,repl.it",
+      "providers": [
+        "replit"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Replit service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,replicate.com",
+      "providers": [
+        "replicate"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Replicate service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,replicate.delivery",
+      "providers": [
+        "replicate"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Replicate service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,replit.app",
+      "providers": [
+        "replit"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Replit service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,replit.com",
+      "providers": [
+        "replit"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Replit service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,replit.dev",
+      "providers": [
+        "replit"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Replit service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,runway.com",
+      "providers": [
+        "runway"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Runway service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,runwayml.com",
+      "providers": [
+        "runway"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Runway service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,segment.io",
+      "providers": [
+        "copilot",
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Segment event and analytics platform; retain existing filtering and privacy policies."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,sentry.io",
+      "providers": [
+        "anthropic",
+        "copilot",
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Sentry error-tracking platform; retain existing filtering and privacy policies."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,sf16-short-sg.bytedapm.com",
+      "providers": [
+        "bytedance-ai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared ByteDance monitoring or telemetry endpoint; retain existing policies."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,siliconflow.cn",
+      "providers": [
+        "siliconflow"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,siliconflow.com",
+      "providers": [
+        "siliconflow"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,sillylittleguy.org",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Listed upstream under third-party services; local evidence does not establish its AI service affiliation."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,sora.com",
+      "providers": [
+        "openai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed OpenAI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,sourcegraph.com",
+      "providers": [
+        "sourcegraph"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Sourcegraph service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,sso.amazonaws.com",
+      "providers": [
+        "amazon-q"
+      ],
+      "decision": "exclude",
+      "reason": "Shared AWS SSO authentication service, not specific to AI."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,stability.ai",
+      "providers": [
+        "stability-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Stability AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,starling.zijieapi.com",
+      "providers": [
+        "bytedance-ai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared ByteDance resource API; available evidence does not establish exclusive AI use."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,statsigapi.net",
+      "providers": [
+        "anthropic",
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Statsig experimentation and telemetry platform; retain existing filtering and privacy policies."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,stepfun.ai",
+      "providers": [
+        "stepfun"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,stepfun.com",
+      "providers": [
+        "stepfun"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,stitch.withgoogle.com",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Google AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,stripe.com",
+      "providers": [
+        "copilot",
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared Stripe payment platform; routing the whole domain would affect unrelated payment flows."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,suno.ai",
+      "providers": [
+        "suno"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Suno service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,suno.com",
+      "providers": [
+        "suno"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Suno service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,synthesia.io",
+      "providers": [
+        "synthesia"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Synthesia service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,tabnine.com",
+      "providers": [
+        "tabnine"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Tabnine service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,tcwqqdy.guru",
+      "providers": [
+        "bytedance-ai-cn"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,together.ai",
+      "providers": [
+        "together-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Together AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,together.xyz",
+      "providers": [
+        "together-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Together AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,tongyi.aliyun.com",
+      "providers": [
+        "alibaba-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,tongyi.com",
+      "providers": [
+        "alibaba-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,trae-api-sg.mchost.guru",
+      "providers": [
+        "bytedance-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed ByteDance AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,trae.ai",
+      "providers": [
+        "bytedance-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed ByteDance AI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,trae.cn",
+      "providers": [
+        "bytedance-ai-cn"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,trae.com.cn",
+      "providers": [
+        "bytedance-ai-cn"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,trae.guru",
+      "providers": [
+        "bytedance-ai-cn"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,tron-sg.bytelemon.com",
+      "providers": [
+        "bytedance-ai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared ByteDance endpoint imported upstream; available evidence does not establish exclusive AI use."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,turn.livekit.cloud",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Shared LiveKit TURN service, not specific to OpenAI."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,udio.com",
+      "providers": [
+        "udio"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Udio service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,v0.app",
+      "providers": [
+        "v0"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed v0 service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,v0.dev",
+      "providers": [
+        "v0"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed v0 service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,windsurf.build",
+      "providers": [
+        "windsurf"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Windsurf service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,windsurf.com",
+      "providers": [
+        "windsurf"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Windsurf service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,x.ai",
+      "providers": [
+        "x-ai"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed xAI service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,xiaoaiassist.com",
+      "providers": [
+        "xiaomi-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,xiaomimimo.com",
+      "providers": [
+        "xiaomi-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,xingyeai.com",
+      "providers": [
+        "minimax"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,yoma.cn",
+      "providers": [
+        "bytedance-ai-cn"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,you.com",
+      "providers": [
+        "you"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed You.com service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,youmind.ai",
+      "providers": [
+        "youmind"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed YouMind service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,youmind.com",
+      "providers": [
+        "youmind"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed YouMind service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,youmind.site",
+      "providers": [
+        "youmind"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed YouMind service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,yuanbao.tencent.com",
+      "providers": [
+        "tencent-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,yuanqi.tencent.com",
+      "providers": [
+        "tencent-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,z.ai",
+      "providers": [
+        "zhipu-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,zed.dev",
+      "providers": [
+        "zed"
+      ],
+      "decision": "proxy",
+      "reason": "Reviewed Zed service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,zhipuai.cn",
+      "providers": [
+        "zhipu-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,zhipucn.com",
+      "providers": [
+        "zhipu-ai"
+      ],
+      "decision": "direct-priority",
+      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+    },
+    {
+      "rule": "IP-ASN,14061,no-resolve",
+      "providers": [
+        "copilot"
+      ],
+      "decision": "exclude",
+      "reason": "Add no ASN matches; autonomous-system-wide scope requires separate review. Retain existing ASN policies."
+    },
+    {
+      "rule": "IP-ASN,399358,no-resolve",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Add no ASN matches; autonomous-system-wide scope requires separate review. Retain existing ASN policies."
+    },
+    {
+      "rule": "IP-ASN,401518,no-resolve",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Add no ASN matches; autonomous-system-wide scope requires separate review. Retain existing ASN policies."
+    },
+    {
+      "rule": "IP-CIDR,160.79.104.0/21,no-resolve",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Add no IP ranges; shared hosting and network ownership require separate review. Retain existing IP policies."
+    },
+    {
+      "rule": "IP-CIDR,199.47.142.0/23,no-resolve",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Add no IP ranges; shared hosting and network ownership require separate review. Retain existing IP policies."
+    },
+    {
+      "rule": "IP-CIDR,24.199.123.28/32,no-resolve",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Add no IP ranges; shared hosting and network ownership require separate review. Retain existing IP policies."
+    },
+    {
+      "rule": "IP-CIDR,64.23.132.171/32,no-resolve",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Add no IP ranges; shared hosting and network ownership require separate review. Retain existing IP policies."
+    },
+    {
+      "rule": "IP-CIDR6,2604:f20::/32,no-resolve",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Add no IPv6 ranges; shared hosting and network ownership require separate review. Retain existing IP policies."
+    },
+    {
+      "rule": "IP-CIDR6,2607:6bc0::/32,no-resolve",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Add no IPv6 ranges; shared hosting and network ownership require separate review. Retain existing IP policies."
+    },
+    {
+      "rule": "PROCESS-NAME,Antigravity",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,Antigravity.exe",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,Augment",
+      "providers": [
+        "augment-code"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,Augment.exe",
+      "providers": [
+        "augment-code"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,ChatGPT",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,ChatGPT.exe",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,Claude",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,Claude.exe",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,Codex",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,Codex.exe",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,Cursor",
+      "providers": [
+        "cursor"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,Cursor.exe",
+      "providers": [
+        "cursor"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,Windsurf",
+      "providers": [
+        "windsurf"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,Windsurf.exe",
+      "providers": [
+        "windsurf"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,antigravity",
+      "providers": [
+        "google-ai"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,augment",
+      "providers": [
+        "augment-code"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,chatgpt",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,claude",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,claude.exe",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,codex",
+      "providers": [
+        "openai"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,cowork-svc.exe",
+      "providers": [
+        "anthropic"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,cursor",
+      "providers": [
+        "cursor"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    },
+    {
+      "rule": "PROCESS-NAME,windsurf",
+      "providers": [
+        "windsurf"
+      ],
+      "decision": "exclude",
+      "reason": "Add domains only, with no platform-specific process matches; retain existing process policies."
+    }
+  ]
+}

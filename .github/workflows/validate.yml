@@ -1,0 +1,163 @@
+# Copyright (c) 2026 Gavin
+# SPDX-License-Identifier: MIT
+name: Validate published rules
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'config/source-classification.json'
+      - 'config/ai-supplement.json'
+      - 'config/local-supplement.json'
+      - 'config/apple-routing.json'
+      - 'config/microsoft-routing.json'
+      - 'config/upstream.json'
+      - 'rules/**'
+      - 'stash.yaml'
+      - 'reports/**'
+      - 'UPSTREAM-LICENSE.txt'
+      - 'LICENSES/ai-proxy-rules-MIT.txt'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'config/source-classification.json'
+      - 'config/ai-supplement.json'
+      - 'config/local-supplement.json'
+      - 'config/apple-routing.json'
+      - 'config/microsoft-routing.json'
+      - 'config/upstream.json'
+      - 'rules/**'
+      - 'stash.yaml'
+      - 'reports/**'
+      - 'UPSTREAM-LICENSE.txt'
+      - 'LICENSES/ai-proxy-rules-MIT.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the project
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Read both pinned upstream revisions
+        id: upstream
+        run: |
+          python3 -B - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          pin = json.loads(Path('config/upstream.json').read_text())
+          sources = {
+              'ios': (pin, 'blackmatrix7/ios_rule_script'),
+              'ai': (pin['ai_proxy_rules'], 'VPSDance/ai-proxy-rules'),
+          }
+          for name, (source, repository) in sources.items():
+              if source['repository'] != repository:
+                  raise SystemExit(f'Review the workflow before changing the {name} upstream repository')
+              if not re.fullmatch(r'[0-9a-f]{40}', source['ref']):
+                  raise SystemExit(f'The {name} upstream ref must be a complete commit SHA')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as stream:
+              for name, (source, _) in sources.items():
+                  stream.write(f"{name}_repository={source['repository']}\n{name}_ref={source['ref']}\n")
+          PY
+
+      - name: Check out the pinned ios_rule_script rules
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: ${{ steps.upstream.outputs.ios_repository }}
+          ref: ${{ steps.upstream.outputs.ios_ref }}
+          path: upstream/ios_rule_script
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /rule/Clash/
+            /LICENSE
+
+      - name: Check out the pinned AI supplement source
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: ${{ steps.upstream.outputs.ai_repository }}
+          ref: ${{ steps.upstream.outputs.ai_ref }}
+          path: upstream/ai-proxy-rules
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Check the available Ruby YAML runtime
+        run: |
+          ruby -ryaml -rjson -e 'puts "Ruby #{RUBY_VERSION}; Psych #{Psych::VERSION}"'
+
+      - name: Verify publication safety and no-change behavior
+        run: python3 -B tests/test_publish_stash_rules.py
+
+      - name: Verify repeated local builds clean up stale outputs
+        run: python3 -B tests/test_build_stash_rules.py
+
+      - name: Verify source annotations preserve compacted rules
+        run: python3 -B tests/test_rule_annotations.py
+
+      - name: Verify reviewed AI supplement rules and drift checks
+        run: python3 -B tests/test_ai_supplement.py
+
+      - name: Verify Apple and Microsoft routing and reviewed shared rules
+        run: python3 -B tests/test_service_routing.py
+
+      - name: Verify independent local supplement entries
+        run: python3 -B tests/test_local_supplement.py
+
+      - name: Verify local supplement audit and metadata independently
+        run: python3 -B tests/test_local_supplement_validation.py
+
+      - name: Verify URL and IP rule queries
+        run: python3 -B tests/test_query_rules.py
+
+      - name: Rebuild, independently validate, and compare published files
+        # --check builds in a temporary directory and leaves published files alone.
+        # Both fixed SHAs make this independent of later upstream branch changes.
+        env:
+          EXPECTED_IOS_SHA: ${{ steps.upstream.outputs.ios_ref }}
+          EXPECTED_AI_SHA: ${{ steps.upstream.outputs.ai_ref }}
+        run: |
+          test "$(git -C upstream/ios_rule_script rev-parse HEAD)" = "$EXPECTED_IOS_SHA"
+          test "$(git -C upstream/ai-proxy-rules rev-parse HEAD)" = "$EXPECTED_AI_SHA"
+          python3 -B scripts/publish_stash_rules.py \
+            --source "$GITHUB_WORKSPACE/upstream/ios_rule_script/rule/Clash" \
+            --ai-source "$GITHUB_WORKSPACE/upstream/ai-proxy-rules" \
+            --ai-policy "$GITHUB_WORKSPACE/config/ai-supplement.json" \
+            --local-supplement "$GITHUB_WORKSPACE/config/local-supplement.json" \
+            --apple-policy "$GITHUB_WORKSPACE/config/apple-routing.json" \
+            --microsoft-policy "$GITHUB_WORKSPACE/config/microsoft-routing.json" \
+            --output "$GITHUB_WORKSPACE" \
+            --repository "$GITHUB_REPOSITORY" \
+            --branch main \
+            --proxy-group PROXY \
+            --apple-group Apple \
+            --microsoft-group Microsoft \
+            --check
