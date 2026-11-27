@@ -39,7 +39,7 @@ def yaml_payloads(parts):
 class DomainShardTests(unittest.TestCase):
     def test_small_files_remain_byte_identical_including_comments(self):
         content = generated([(['Example'], ['+.example.com'])])
-        self.assertEqual(DEFAULT_MAX_RULES, 50_000)
+        self.assertEqual(DEFAULT_MAX_RULES, 35_000)
         self.assertEqual(split_domain_file('direct-domain', content, 1), [('direct-domain', content)])
         self.assertEqual(split_domain_file('direct-domain', content), [('direct-domain', content)])
 
@@ -77,12 +77,12 @@ class DomainShardTests(unittest.TestCase):
         self.assertTrue(all(b'Caf\xc3\xa9 source' in data for _, data in parts))
         self.assertEqual(list(map(len, yaml_payloads(parts))), [30, 30, 30])
 
-    def test_default_limit_splits_at_fifty_thousand_rules(self):
-        values = [f'+.service-{i}.example' for i in range(50_001)]
+    def test_default_limit_splits_at_thirty_five_thousand_rules(self):
+        values = [f'+.service-{i}.example' for i in range(35_001)]
         content = generated([(['Source'], values)])
         parts = split_domain_file('direct-domain', content)
         payloads = yaml_payloads(parts)
-        self.assertEqual(list(map(len, payloads)), [50_000, 1])
+        self.assertEqual(list(map(len, payloads)), [35_000, 1])
         self.assertEqual(payloads[0] + payloads[1], values)
 
     def test_part_numbers_can_grow_beyond_three_digits(self):

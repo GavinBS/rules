@@ -73,6 +73,24 @@ rule-providers:
     url: "https://raw.githubusercontent.com/GavinBS/rules/main/rules/reject-domain-007.yaml"
     interval: 86400
 
+  reject-domain-008:
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/GavinBS/rules/main/rules/reject-domain-008.yaml"
+    interval: 86400
+
+  reject-domain-009:
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/GavinBS/rules/main/rules/reject-domain-009.yaml"
+    interval: 86400
+
+  reject-domain-010:
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/GavinBS/rules/main/rules/reject-domain-010.yaml"
+    interval: 86400
+
   reject-ipcidr:
     behavior: ipcidr
     format: yaml
@@ -163,6 +181,12 @@ rule-providers:
     url: "https://raw.githubusercontent.com/GavinBS/rules/main/rules/direct-domain-003.yaml"
     interval: 86400
 
+  direct-domain-004:
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/GavinBS/rules/main/rules/direct-domain-004.yaml"
+    interval: 86400
+
   direct-ipcidr:
     behavior: ipcidr
     format: yaml
@@ -187,6 +211,9 @@ rules:
   - "RULE-SET,reject-domain-005,REJECT" # Domain rules.
   - "RULE-SET,reject-domain-006,REJECT" # Domain rules.
   - "RULE-SET,reject-domain-007,REJECT" # Domain rules.
+  - "RULE-SET,reject-domain-008,REJECT" # Domain rules.
+  - "RULE-SET,reject-domain-009,REJECT" # Domain rules.
+  - "RULE-SET,reject-domain-010,REJECT" # Domain rules.
   - "RULE-SET,reject-classical,REJECT" # Other rules.
   - "RULE-SET,reject-ipcidr,REJECT,no-resolve" # IP ranges.
   - "RULE-SET,direct-priority-domain,DIRECT" # Domain rules.
@@ -201,6 +228,7 @@ rules:
   - "RULE-SET,direct-domain-001,DIRECT" # Domain rules.
   - "RULE-SET,direct-domain-002,DIRECT" # Domain rules.
   - "RULE-SET,direct-domain-003,DIRECT" # Domain rules.
+  - "RULE-SET,direct-domain-004,DIRECT" # Domain rules.
   - "RULE-SET,proxy-classical,PROXY" # Other rules.
   - "RULE-SET,direct-classical,DIRECT" # Other rules.
   - "RULE-SET,apple-ipcidr,Apple,no-resolve" # IP ranges.
