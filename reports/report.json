@@ -443,7 +443,7 @@
         ]
       }
     ],
-    "direct-domain": [
+    "direct-domain-001": [
       {
         "entries": 8,
         "merged": false,
@@ -2307,7 +2307,25 @@
         ]
       },
       {
-        "entries": 100876,
+        "entries": 42222,
+        "merged": false,
+        "sources": [
+          "ChinaMaxNoIP"
+        ]
+      }
+    ],
+    "direct-domain-002": [
+      {
+        "entries": 50000,
+        "merged": false,
+        "sources": [
+          "ChinaMaxNoIP"
+        ]
+      }
+    ],
+    "direct-domain-003": [
+      {
+        "entries": 8654,
         "merged": false,
         "sources": [
           "ChinaMaxNoIP"
@@ -8224,7 +8242,7 @@
         ]
       }
     ],
-    "reject-domain": [
+    "reject-domain-001": [
       {
         "entries": 63,
         "merged": false,
@@ -8233,21 +8251,75 @@
         ]
       },
       {
-        "entries": 105960,
+        "entries": 49937,
+        "merged": false,
+        "sources": [
+          "AdGuardSDNSFilter"
+        ]
+      }
+    ],
+    "reject-domain-002": [
+      {
+        "entries": 50000,
+        "merged": false,
+        "sources": [
+          "AdGuardSDNSFilter"
+        ]
+      }
+    ],
+    "reject-domain-003": [
+      {
+        "entries": 6023,
         "merged": false,
         "sources": [
           "AdGuardSDNSFilter"
         ]
       },
       {
-        "entries": 185919,
+        "entries": 43977,
+        "merged": false,
+        "sources": [
+          "Advertising"
+        ]
+      }
+    ],
+    "reject-domain-004": [
+      {
+        "entries": 50000,
+        "merged": false,
+        "sources": [
+          "Advertising"
+        ]
+      }
+    ],
+    "reject-domain-005": [
+      {
+        "entries": 50000,
+        "merged": false,
+        "sources": [
+          "Advertising"
+        ]
+      }
+    ],
+    "reject-domain-006": [
+      {
+        "entries": 41942,
         "merged": false,
         "sources": [
           "Advertising"
         ]
       },
       {
-        "entries": 26558,
+        "entries": 8058,
+        "merged": false,
+        "sources": [
+          "AdvertisingLite"
+        ]
+      }
+    ],
+    "reject-domain-007": [
+      {
+        "entries": 18500,
         "merged": false,
         "sources": [
           "AdvertisingLite"
@@ -8343,6 +8415,7 @@
   },
   "classification_commit": "0b6897dc17e0c513d25449c935a9694818e32f0c",
   "classified_sources": 687,
+  "domain_shard_max_rules": 50000,
   "exact_cross_group_overlaps": [
     {
       "exact_rule_overlap": 1,
@@ -8572,7 +8645,7 @@
     "STUN",
     "ZhihuAds"
   ],
-  "generated_at": "2026-11-27T17:55:17+08:00",
+  "generated_at": "2026-11-27T20:20:21+08:00",
   "included_exact_unique_rules_across_groups": 514290,
   "included_rule_count_with_source_overlap": 907570,
   "included_sources": 672,
@@ -8675,7 +8748,8 @@
     "Service domains precede service keywords/processes and ordinary parent domains; service CIDRs remain after all domains. New service ASN or resolving CIDR rules require review.",
     "Runtime memory, loading latency and end-to-end Stash import have not been measured.",
     "classified_sources, included_sources and all_sources_* count the primary upstream; ai_supplement describes the reviewed AI source. Bucket counts include all enabled sources.",
-    "local_supplement describes independently maintained domain additions. Personal proxy-priority domains precede allow/reject; other additions join existing policy buckets. No upstream dependency is added."
+    "local_supplement describes independently maintained domain additions. Personal proxy-priority domains precede allow/reject; other additions join existing policy buckets. No upstream dependency is added.",
+    "Large direct/reject domain sets are published in numbered files; ordered payloads and routing precedence are unchanged."
   ],
   "policy_bucket_rules_before_compaction": {
     "allow": 554,
@@ -8687,8 +8761,24 @@
     "proxy-priority": 117,
     "reject": 332072
   },
-  "provider_count": 20,
+  "provider_count": 28,
   "provider_entries_after_compaction": 480653,
+  "provider_shards": {
+    "direct-domain": [
+      "direct-domain-001",
+      "direct-domain-002",
+      "direct-domain-003"
+    ],
+    "reject-domain": [
+      "reject-domain-001",
+      "reject-domain-002",
+      "reject-domain-003",
+      "reject-domain-004",
+      "reject-domain-005",
+      "reject-domain-006",
+      "reject-domain-007"
+    ]
+  },
   "providers": {
     "allow-classical": 72,
     "allow-domain": 464,
@@ -8697,7 +8787,9 @@
     "apple-domain": 1573,
     "apple-ipcidr": 13,
     "direct-classical": 28,
-    "direct-domain": 110687,
+    "direct-domain-001": 50000,
+    "direct-domain-002": 50000,
+    "direct-domain-003": 10687,
     "direct-ipcidr": 12477,
     "direct-priority-domain": 113,
     "direct-priority-ipcidr": 85,
@@ -8708,7 +8800,13 @@
     "proxy-ipcidr": 4323,
     "proxy-priority-domain": 117,
     "reject-classical": 278,
-    "reject-domain": 318500,
+    "reject-domain-001": 50000,
+    "reject-domain-002": 50000,
+    "reject-domain-003": 50000,
+    "reject-domain-004": 50000,
+    "reject-domain-005": 50000,
+    "reject-domain-006": 50000,
+    "reject-domain-007": 18500,
     "reject-ipcidr": 489
   },
   "proxy_group": "PROXY",
@@ -8722,7 +8820,13 @@
     "allow-domain",
     "allow-classical",
     "allow-ipcidr",
-    "reject-domain",
+    "reject-domain-001",
+    "reject-domain-002",
+    "reject-domain-003",
+    "reject-domain-004",
+    "reject-domain-005",
+    "reject-domain-006",
+    "reject-domain-007",
     "reject-classical",
     "reject-ipcidr",
     "direct-priority-domain",
@@ -8732,7 +8836,9 @@
     "apple-classical",
     "microsoft-classical",
     "proxy-domain",
-    "direct-domain",
+    "direct-domain-001",
+    "direct-domain-002",
+    "direct-domain-003",
     "proxy-classical",
     "direct-classical",
     "apple-ipcidr",

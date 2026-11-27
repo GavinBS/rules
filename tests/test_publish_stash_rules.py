@@ -14,11 +14,13 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'scripts/publish_stash_rules.py'
+sys.path.insert(0, str(SCRIPT.parent))
 SPEC = importlib.util.spec_from_file_location('publish_stash_rules', SCRIPT)
 publisher = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(publisher)
@@ -49,8 +51,118 @@ class PublicationTests(unittest.TestCase):
         (self.stage / 'source-audit.json').write_text('[{"directory":"sample"}]')
         (self.stage / 'UPSTREAM-LICENSE.txt').write_text('upstream license\n')
 
-    def collect(self):
-        return publisher.assemble_publication(self.stage, self.output, 'GavinBS/rules', 'main', 'PASS\n')
+    def collect(self, **options):
+        return publisher.assemble_publication(self.stage, self.output, 'GavinBS/rules', 'main', 'PASS\n', **options)
+
+    def domain_stage(self, count=40):
+        names = ('reject-domain', 'direct-domain')
+        self.report['providers'].update({name: count for name in names})
+        self.report.update(provider_count=3, provider_entries_after_compaction=2 * count + 1,
+                           rule_order=['reject-domain', 'proxy-ipcidr', 'direct-domain'], notes=[],
+                           annotation_sections={name: [{'sources': ['Service'], 'merged': False, 'entries': count}]
+                                                for name in names})
+        self.write_stage()
+        for name in names:
+            content = (f'# {name} | {count} rules\n# Source: sample; audit: ../source-audit.json\n'
+                       f'payload:\n  # Service\n  # {count} rules\n')
+            content += ''.join('  - ' + json.dumps(f'+.host-{index:04}.{name}.example') + '\n'
+                               for index in range(count))
+            (self.stage / f'rules/{name}.yaml').write_text(content)
+        base_url = publisher.raw_base_url('GavinBS/rules', 'main')
+        lines = ['# Configuration.', 'mode: rule', '', 'rule-providers:']
+        for name in self.report['providers']:
+            lines += [f'  {name}:', f'    behavior: {name.rsplit("-", 1)[-1]}', '    format: yaml',
+                      f'    url: "{base_url}/{name}.yaml"', '    interval: 86400', '']
+        lines += ['rules:', '  - "DOMAIN,time.example,DIRECT" # Keep this exception.']
+        for name in self.report['rule_order']:
+            policy = 'REJECT' if name.startswith('reject-') else 'DIRECT' if name.startswith('direct-') else 'Custom Proxy'
+            option = ',no-resolve' if name.endswith('-ipcidr') else ''
+            lines.append('  - ' + json.dumps(f'RULE-SET,{name},{policy}{option}') + ' # Keep comments inline.')
+        lines.append('  - "MATCH,Custom Proxy" # Default policy.')
+        (self.stage / 'stash-routing.remote.yaml').write_text('\n'.join(lines) + '\n')
+        return base_url
+
+    def test_domain_shards_preserve_payload_order_annotations_and_routing(self):
+        self.domain_stage()
+        files, report = self.collect(domain_max_rules=7)
+        self.assertEqual(set(report['provider_shards']), {'direct-domain', 'reject-domain'})
+        self.assertEqual(sum(report['providers'].values()), self.report['provider_entries_after_compaction'])
+        self.assertEqual(report['provider_count'], len(report['providers']))
+        for logical, parts in report['provider_shards'].items():
+            self.assertGreater(len(parts), 1)
+            self.assertNotIn(f'rules/{logical}.yaml', files)
+            for part in parts:
+                self.assertLessEqual(report['providers'][part], 7)
+                self.assertEqual(sum(s['entries'] for s in report['annotation_sections'][part]), report['providers'][part])
+                self.assertIn(b'  # Service\n', files[f'rules/{part}.yaml'])
+                self.assertIn(f'RULE-SET,{part},'.encode(), files['stash.yaml'])
+        self.assertIn(b'RULE-SET,proxy-ipcidr,Custom Proxy,no-resolve', files['stash.yaml'])
+        self.assertIn(b'DOMAIN,time.example,DIRECT', files['stash.yaml'])
+        self.assertIn(b'# Keep comments inline.', files['stash.yaml'])
+        self.assertIn(b'MATCH,Custom Proxy', files['stash.yaml'])
+        readme = files['README.md'].decode()
+        body = 'rule-providers:' + files['stash.yaml'].decode().split('rule-providers:', 1)[1]
+        self.assertEqual(readme, '```yaml\n' + body.rstrip() + '\n```\n')
+        self.assertIn(b'PASS publication shards:', files['reports/validation.txt'])
+        publisher.apply_publication(self.output, files)
+        self.report['generated_at'] = '2026-02-02T02:02:02+08:00'
+        (self.stage / 'report.json').write_text(json.dumps(self.report))
+        self.assertEqual(self.collect(domain_max_rules=7)[0], files)
+
+    def test_independent_shard_verifier_rejects_payload_and_config_mutations(self):
+        base_url = self.domain_stage()
+        files, report = self.collect(domain_max_rules=7)
+        shards = report['provider_shards']
+        originals = {name: (self.stage / f'rules/{name}.yaml').read_bytes() for name in shards}
+        before = (self.stage / 'stash-routing.remote.yaml').read_bytes()
+        part = shards['direct-domain'][0]
+        for mutation in ('lost-rule', 'changed-rule', 'wrong-policy', 'wrong-url', 'reordered-parts', 'rule-limit'):
+            changed = dict(files)
+            path = f'rules/{part}.yaml'
+            if mutation == 'lost-rule':
+                lines = changed[path].splitlines(keepends=True)
+                index = next(i for i, line in enumerate(lines) if line.startswith(b'  - '))
+                del lines[index]
+                changed[path] = b''.join(lines)
+            elif mutation == 'changed-rule':
+                changed[path] = changed[path].replace(b'host-0000', b'host-9999', 1)
+            elif mutation == 'wrong-policy':
+                changed['stash.yaml'] = changed['stash.yaml'].replace(f'RULE-SET,{part},DIRECT'.encode(), f'RULE-SET,{part},REJECT'.encode())
+            elif mutation == 'wrong-url':
+                changed['stash.yaml'] = changed['stash.yaml'].replace(f'/{part}.yaml'.encode(), b'/wrong.yaml')
+            elif mutation == 'reordered-parts':
+                second = shards['direct-domain'][1]
+                text = changed['stash.yaml'].decode()
+                first_rule, second_rule = f'RULE-SET,{part},DIRECT', f'RULE-SET,{second},DIRECT'
+                text = text.replace(first_rule, '__SWAP__').replace(second_rule, first_rule).replace('__SWAP__', second_rule)
+                changed['stash.yaml'] = text.encode()
+            with self.subTest(mutation=mutation), self.assertRaises((ValueError, subprocess.CalledProcessError)):
+                publisher.verify_domain_shards(before, changed, shards, originals, base_url, 6 if mutation == 'rule-limit' else 7)
+
+    def test_shard_migration_and_shrink_cleanup_leave_unowned_files_alone(self):
+        self.domain_stage()
+        original, _ = self.collect(domain_max_rules=100000)
+        publisher.apply_publication(self.output, original)
+        sentinel = self.output / 'rules/direct-domain-999.yaml'
+        sentinel.write_text('user-owned file\n')
+        split, report = self.collect(domain_max_rules=7)
+        check = publisher.apply_publication(self.output, split, check=True)
+        self.assertEqual(check['removed'], ['rules/direct-domain.yaml', 'rules/reject-domain.yaml'])
+        self.assertTrue((self.output / 'rules/direct-domain.yaml').exists())
+        publisher.apply_publication(self.output, split)
+        self.assertFalse((self.output / 'rules/direct-domain.yaml').exists())
+        smaller, _ = self.collect(domain_max_rules=14)
+        expected = sorted(set(split) - set(smaller))
+        self.assertEqual(publisher.apply_publication(self.output, smaller, check=True)['removed'], expected)
+        publisher.apply_publication(self.output, smaller)
+        self.assertEqual(sentinel.read_text(), 'user-owned file\n')
+
+    def test_numbered_publication_paths_are_limited_to_two_domain_buckets(self):
+        for name in ('direct-domain-001', 'reject-domain-099', 'direct-domain-1000'):
+            self.assertEqual(publisher.managed_path(self.output, f'rules/{name}.yaml'), self.output / f'rules/{name}.yaml')
+        for name in ('direct-domain-000', 'direct-domain-1', 'direct-domain-0001', 'apple-domain-001', 'proxy-domain-001', 'direct-ipcidr-001'):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                publisher.managed_path(self.output, f'rules/{name}.yaml')
 
     def write_config_pair(self):
         base_url = 'https://raw.githubusercontent.com/GavinBS/rules/main/rules'
@@ -148,7 +260,7 @@ class PublicationTests(unittest.TestCase):
         (self.stage / 'stash-routing.inline.yaml').write_text('do not publish\n')
         (self.stage / 'private-note.txt').write_text('do not publish\n')
         files, report = self.collect()
-        self.assertEqual(set(files), {'rules/proxy-ipcidr.yaml', 'stash.yaml',
+        self.assertEqual(set(files), {'rules/proxy-ipcidr.yaml', 'stash.yaml', 'README.md',
                          'reports/source-audit.json', 'reports/report.json', 'reports/validation.txt',
                          'reports/publish-manifest.json', 'UPSTREAM-LICENSE.txt'})
         self.assertIn(b'../reports/source-audit.json', files['rules/proxy-ipcidr.yaml'])

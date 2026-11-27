@@ -31,10 +31,46 @@ rule-providers:
     url: "https://raw.githubusercontent.com/GavinBS/rules/main/rules/allow-classical.yaml"
     interval: 86400
 
-  reject-domain:
+  reject-domain-001:
     behavior: domain
     format: yaml
-    url: "https://raw.githubusercontent.com/GavinBS/rules/main/rules/reject-domain.yaml"
+    url: "https://raw.githubusercontent.com/GavinBS/rules/main/rules/reject-domain-001.yaml"
+    interval: 86400
+
+  reject-domain-002:
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/GavinBS/rules/main/rules/reject-domain-002.yaml"
+    interval: 86400
+
+  reject-domain-003:
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/GavinBS/rules/main/rules/reject-domain-003.yaml"
+    interval: 86400
+
+  reject-domain-004:
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/GavinBS/rules/main/rules/reject-domain-004.yaml"
+    interval: 86400
+
+  reject-domain-005:
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/GavinBS/rules/main/rules/reject-domain-005.yaml"
+    interval: 86400
+
+  reject-domain-006:
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/GavinBS/rules/main/rules/reject-domain-006.yaml"
+    interval: 86400
+
+  reject-domain-007:
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/GavinBS/rules/main/rules/reject-domain-007.yaml"
     interval: 86400
 
   reject-ipcidr:
@@ -109,10 +145,22 @@ rule-providers:
     url: "https://raw.githubusercontent.com/GavinBS/rules/main/rules/proxy-classical.yaml"
     interval: 86400
 
-  direct-domain:
+  direct-domain-001:
     behavior: domain
     format: yaml
-    url: "https://raw.githubusercontent.com/GavinBS/rules/main/rules/direct-domain.yaml"
+    url: "https://raw.githubusercontent.com/GavinBS/rules/main/rules/direct-domain-001.yaml"
+    interval: 86400
+
+  direct-domain-002:
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/GavinBS/rules/main/rules/direct-domain-002.yaml"
+    interval: 86400
+
+  direct-domain-003:
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/GavinBS/rules/main/rules/direct-domain-003.yaml"
     interval: 86400
 
   direct-ipcidr:
@@ -132,7 +180,13 @@ rules:
   - "RULE-SET,allow-domain,DIRECT" # Domain rules.
   - "RULE-SET,allow-classical,DIRECT" # Other rules.
   - "RULE-SET,allow-ipcidr,DIRECT,no-resolve" # IP ranges.
-  - "RULE-SET,reject-domain,REJECT" # Domain rules.
+  - "RULE-SET,reject-domain-001,REJECT" # Domain rules.
+  - "RULE-SET,reject-domain-002,REJECT" # Domain rules.
+  - "RULE-SET,reject-domain-003,REJECT" # Domain rules.
+  - "RULE-SET,reject-domain-004,REJECT" # Domain rules.
+  - "RULE-SET,reject-domain-005,REJECT" # Domain rules.
+  - "RULE-SET,reject-domain-006,REJECT" # Domain rules.
+  - "RULE-SET,reject-domain-007,REJECT" # Domain rules.
   - "RULE-SET,reject-classical,REJECT" # Other rules.
   - "RULE-SET,reject-ipcidr,REJECT,no-resolve" # IP ranges.
   - "RULE-SET,direct-priority-domain,DIRECT" # Domain rules.
@@ -144,7 +198,9 @@ rules:
   - "RULE-SET,apple-classical,Apple" # Other rules.
   - "RULE-SET,microsoft-classical,Microsoft" # Other rules.
   - "RULE-SET,proxy-domain,PROXY" # Domain rules.
-  - "RULE-SET,direct-domain,DIRECT" # Domain rules.
+  - "RULE-SET,direct-domain-001,DIRECT" # Domain rules.
+  - "RULE-SET,direct-domain-002,DIRECT" # Domain rules.
+  - "RULE-SET,direct-domain-003,DIRECT" # Domain rules.
   - "RULE-SET,proxy-classical,PROXY" # Other rules.
   - "RULE-SET,direct-classical,DIRECT" # Other rules.
   - "RULE-SET,apple-ipcidr,Apple,no-resolve" # IP ranges.

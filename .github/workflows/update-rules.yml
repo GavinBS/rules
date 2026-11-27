@@ -88,6 +88,9 @@ jobs:
       - name: Verify publication safety and no-change behavior
         run: python3 -B tests/test_publish_stash_rules.py
 
+      - name: Verify bounded domain file splitting
+        run: python3 -B tests/test_domain_shards.py
+
       - name: Verify repeated local builds clean up stale outputs
         run: python3 -B tests/test_build_stash_rules.py
 
@@ -160,7 +163,7 @@ jobs:
           IOS_SHA: ${{ steps.revision.outputs.ios_sha }}
           AI_SHA: ${{ steps.revision.outputs.ai_sha }}
         run: |
-          git add -- rules/ stash.yaml reports/ UPSTREAM-LICENSE.txt LICENSES/ai-proxy-rules-MIT.txt config/upstream.json
+          git add -- rules/ stash.yaml README.md reports/ UPSTREAM-LICENSE.txt LICENSES/ai-proxy-rules-MIT.txt config/upstream.json
           if git diff --cached --quiet; then
             echo 'Both validated upstream snapshots are already published.'
             exit 0

@@ -20,16 +20,163 @@ import sys
 import tempfile
 from urllib.parse import quote
 
+from domain_shards import DEFAULT_MAX_RULES, split_annotation_sections, split_domain_file
+
 WORKSPACE = Path(__file__).resolve().parents[1]
 MANIFEST = 'reports/publish-manifest.json'
 REPORT = 'reports/report.json'
 RULE_FILE = re.compile(
     r'rules/(?:(?:allow|reject|direct-priority|proxy|direct|apple|microsoft)-(?:domain|ipcidr|classical)'
-    r'|proxy-priority-domain)\.yaml\Z'
+    r'|proxy-priority-domain|(?:direct|reject)-domain-(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,}))\.yaml\Z'
 )
 FIXED_FILES = {MANIFEST, REPORT, 'reports/source-audit.json', 'reports/validation.txt',
-               'stash.yaml', 'UPSTREAM-LICENSE.txt', 'LICENSES/ai-proxy-rules-MIT.txt'}
+               'stash.yaml', 'README.md', 'UPSTREAM-LICENSE.txt', 'LICENSES/ai-proxy-rules-MIT.txt'}
 RUBY_CONFIG_READER = "require 'yaml'; require 'json'; puts JSON.generate(ARGV.map { |p| YAML.safe_load(File.read(p)) })"
+RUBY_SHARD_READER = r'''
+require 'yaml'
+require 'json'
+require 'digest'
+input = JSON.parse(STDIN.read)
+def read_yaml(text)
+  document = Psych.parse(text)
+  stack = [document]
+  until stack.empty?
+    node = stack.pop
+    if node.is_a?(Psych::Nodes::Mapping)
+      keys = node.children.each_slice(2).map { |key, value| key.value }
+      raise 'Duplicate YAML key' unless keys.uniq.length == keys.length
+    end
+    stack.concat(node.children) if node.respond_to?(:children) && node.children
+  end
+  YAML.safe_load(text)
+end
+def add_payload(text, digest)
+  data = read_yaml(text)
+  raise 'Invalid shard payload' unless data.is_a?(Hash) && data.keys == ['payload'] && data['payload'].is_a?(Array)
+  data['payload'].each do |value|
+    raise 'Invalid shard item' unless value.is_a?(String)
+    digest.update(JSON.generate(value) + "\n")
+  end
+  data['payload'].length
+end
+counts = {}
+input['originals'].each do |name, text|
+  expected = Digest::SHA256.new
+  total = add_payload(text, expected)
+  actual = Digest::SHA256.new
+  emitted = 0
+  input['shards'][name].each do |part|
+    count = add_payload(input['files'][part], actual)
+    raise 'Empty shard' unless count > 0
+    counts[part] = count
+    emitted += count
+  end
+  raise 'Shard payload order or coverage changed' unless emitted == total && actual.hexdigest == expected.hexdigest
+end
+puts JSON.generate({counts: counts, before: read_yaml(input['before']), after: read_yaml(input['after'])})
+'''
+
+
+def expand_shard_config(content, shards, base_url):
+    """Expand generated provider blocks and rule references without losing comments."""
+    text = content.decode('utf-8')
+    for name, parts in shards.items():
+        pattern = re.compile(r'^  ' + re.escape(name) + r':\n(?:    [^\n]*\n|\n)*', re.MULTILINE)
+        matches = list(pattern.finditer(text))
+        if len(matches) != 1:
+            raise ValueError(f'Expected one generated provider block: {name}')
+        block = matches[0].group()
+        if len(re.findall(r'^    url: .+$', block, re.MULTILINE)) != 1:
+            raise ValueError(f'Expected one remote URL: {name}')
+        replacement = ''.join(re.sub(
+            r'^    url: .+$', '    url: ' + json.dumps(f'{base_url}/{part}.yaml'),
+            block.replace(f'  {name}:\n', f'  {part}:\n', 1), flags=re.MULTILINE) for part in parts)
+        text = text[:matches[0].start()] + replacement + text[matches[0].end():]
+    rule_pattern = re.compile(r'^(  - )("(?:[^"\\]|\\.)*")([ \t]*(?:#.*)?)$', re.MULTILINE)
+
+    def expand_rule(match):
+        rule = json.loads(match.group(2))
+        fields = rule.split(',')
+        if len(fields) < 3 or fields[0] != 'RULE-SET' or fields[1] not in shards:
+            return match.group()
+        return '\n'.join(match.group(1) + json.dumps(','.join([fields[0], part, *fields[2:]]))
+                         + match.group(3) for part in shards[fields[1]])
+
+    return rule_pattern.sub(expand_rule, text).encode('utf-8')
+
+
+def verify_domain_shards(before, files, shards, originals, base_url, max_rules):
+    """Independently parse YAML and prove payload/routing equivalence before writes."""
+    parts = {part: files[f'rules/{part}.yaml'] for names in shards.values() for part in names}
+    result = subprocess.run(['ruby', '-e', RUBY_SHARD_READER], input=json.dumps({
+        'originals': {name: content.decode('utf-8') for name, content in originals.items()},
+        'shards': shards, 'files': {name: content.decode('utf-8') for name, content in parts.items()},
+        'before': before.decode('utf-8'), 'after': files['stash.yaml'].decode('utf-8'),
+    }), check=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    parsed = json.loads(result.stdout)
+    if any(count > max_rules for count in parsed['counts'].values()):
+        raise ValueError('Published domain shard exceeds the rule count limit')
+    expected = parsed['before']
+    providers = {}
+    for name, provider in expected['rule-providers'].items():
+        for part in shards.get(name, [name]):
+            providers[part] = (dict(provider, url=f'{base_url}/{part}.yaml')
+                               if name in shards else provider)
+    rules = []
+    for rule in expected['rules']:
+        fields = rule.split(',')
+        if len(fields) >= 3 and fields[0] == 'RULE-SET' and fields[1] in shards:
+            rules.extend(','.join([fields[0], part, *fields[2:]]) for part in shards[fields[1]])
+        else:
+            rules.append(rule)
+    expected.update({'rule-providers': providers, 'rules': rules})
+    if parsed['after'] != expected:
+        raise ValueError('Domain shards changed provider settings or routing behavior')
+    return parsed['counts']
+
+
+def shard_publication(files, report, base_url, max_rules=DEFAULT_MAX_RULES):
+    """Split the two largest domain buckets only at the publication boundary."""
+    originals, shards = {}, {}
+    before = files['stash.yaml']
+    for name in ('direct-domain', 'reject-domain'):
+        relative = f'rules/{name}.yaml'
+        if relative not in files:
+            continue
+        parts = split_domain_file(name, files[relative], max_rules)
+        if len(parts) == 1 and parts[0][0] == name:
+            continue
+        originals[name] = files.pop(relative)
+        shards[name] = [part for part, _ in parts]
+        for part, content in parts:
+            files[f'rules/{part}.yaml'] = content
+    if not shards:
+        return
+    files['stash.yaml'] = expand_shard_config(before, shards, base_url)
+    counts = verify_domain_shards(before, files, shards, originals, base_url, max_rules)
+    report['providers'] = {part: counts[part] if name in shards else count
+                           for name, count in report['providers'].items()
+                           for part in shards.get(name, [name])}
+    report['provider_count'] = len(report['providers'])
+    report['rule_order'] = [part for name in report['rule_order'] for part in shards.get(name, [name])]
+    for name, parts in shards.items():
+        sections = split_annotation_sections(report['annotation_sections'].pop(name), [counts[part] for part in parts])
+        report['annotation_sections'].update(zip(parts, sections))
+    report['provider_shards'] = shards
+    report['domain_shard_max_rules'] = max_rules
+    report['notes'].append('Large direct/reject domain sets are published in numbered files; ordered payloads and routing precedence are unchanged.')
+    files['reports/validation.txt'] += (
+        f'PASS publication shards: {len(counts)} files from {len(shards)} domain sets; '
+        f'each <= {max_rules} rules; ordered payloads and routing preserved.\n'
+    ).encode('utf-8')
+
+
+def config_readme(content):
+    """Keep the public README as the provider/rules configuration only."""
+    text = content.decode('utf-8')
+    start = re.search(r'^rule-providers:', text, re.MULTILINE)
+    body = text[start.start():] if start else text
+    return ('```yaml\n' + body.rstrip() + '\n```\n').encode('utf-8')
 
 
 def canonical_json(data):
@@ -98,7 +245,7 @@ def verify_remote_config(stage, base_url):
             raise ValueError(f'Invalid remote provider definition: {name}')
 
 
-def assemble_publication(stage, output, repository, branch, validation):
+def assemble_publication(stage, output, repository, branch, validation, domain_max_rules=DEFAULT_MAX_RULES):
     """Collect only split artifacts; retain timestamps when nothing changed."""
     base_url = raw_base_url(repository, branch)
     report = json.loads((stage / 'report.json').read_text())
@@ -122,6 +269,10 @@ def assemble_publication(stage, output, repository, branch, validation):
     if report.get('ai_supplement'):
         files['LICENSES/ai-proxy-rules-MIT.txt'] = (stage / 'LICENSES/ai-proxy-rules-MIT.txt').read_bytes()
     report['publication'] = {'repository': repository, 'branch': branch, 'rules_base_url': base_url}
+    shard_publication(files, report, base_url, domain_max_rules)
+    files['README.md'] = config_readme(files['stash.yaml'])
+    for relative in files:
+        managed_path(output, relative)
 
     existing_path = managed_path(output, REPORT)
     if existing_path.is_file():

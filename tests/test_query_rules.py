@@ -111,6 +111,60 @@ class QueryTests(unittest.TestCase):
         self.assertEqual([m['provider'] for m in data['matches']], ['allow-domain', 'reject-domain'])
         self.assertEqual(data['first_match']['policy'], 'DIRECT')
 
+    def test_numbered_domain_shards_preserve_order_paths_and_fallback(self):
+        payloads = {
+            'allow-domain': ['safe.shared.example'],
+            'reject-domain-001': ['+.blocked.example'],
+            'reject-domain-002': ['+.shared.example', 'exact-reject.example'],
+            'proxy-domain': ['+.overlap.example'],
+            'direct-domain-001': ['+.shared.example', '+.overlap.example', '+.first.example'],
+            'direct-domain-002': ['+.late.example'],
+        }
+        config = {'mode': 'rule', 'rule-providers': {}, 'rules': []}
+        for name, values in payloads.items():
+            config['rule-providers'][name] = {
+                'behavior': 'domain', 'format': 'yaml',
+                'url': f'https://example.test/rules/{name}.yaml',
+            }
+            contents = ('# Shard fixture\npayload:\n  # Example source\n'
+                        f'  # {len(values)} rules\n'
+                        + ''.join('  - ' + json.dumps(value) + '\n' for value in values))
+            (self.root / 'rules' / (name + '.yaml')).write_text(contents)
+            policy = ('REJECT' if name.startswith('reject-') else
+                      'Custom Proxy' if name == 'proxy-domain' else 'DIRECT')
+            config['rules'].append(f'RULE-SET,{name},{policy}')
+        config['rules'].append('MATCH,Custom Proxy')
+        (self.root / 'stash.yaml').write_text(json.dumps(config))
+
+        cases = {
+            'safe.shared.example': ('DIRECT', ['allow-domain', 'reject-domain-002', 'direct-domain-001']),
+            'api.shared.example': ('REJECT', ['reject-domain-002', 'direct-domain-001']),
+            'api.blocked.example': ('REJECT', ['reject-domain-001']),
+            'exact-reject.example': ('REJECT', ['reject-domain-002']),
+            'api.overlap.example': ('Custom Proxy', ['proxy-domain', 'direct-domain-001']),
+            'api.first.example': ('DIRECT', ['direct-domain-001']),
+            'api.late.example': ('DIRECT', ['direct-domain-002']),
+        }
+        for host, (policy, expected_providers) in cases.items():
+            with self.subTest(host=host):
+                result = self.run_cli(host)
+                self.assertEqual(result['first_match']['policy'], policy)
+                self.assertEqual([item['provider'] for item in result['matches']], expected_providers)
+                for match in result['matches']:
+                    name = match['provider']
+                    self.assertEqual(match['file'], f'rules/{name}.yaml')
+                    self.assertEqual(match['line'], 5 + payloads[name].index(match['rule']))
+                    self.assertEqual(match['order'], list(payloads).index(name) + 1)
+                    line = (self.root / match['file']).read_text().splitlines()[match['line'] - 1]
+                    self.assertEqual(json.loads(line.strip()[2:]), match['rule'])
+        for host in ('unknown.example', 'sub.exact-reject.example'):
+            with self.subTest(unmatched=host):
+                result = self.run_cli(host)
+                self.assertIsNone(result['first_match'])
+                self.assertEqual(result['matches'], [])
+                self.assertEqual(result['fallback']['policy'], 'Custom Proxy')
+                self.assertTrue(result['fallback']['conditional'])
+
     def test_personal_proxy_priority_overrides_allow_and_reject_with_custom_policy(self):
         path = self.root / 'stash.yaml'
         config = path.read_text().replace('rule-providers:\n',
@@ -355,6 +409,8 @@ class PublishedAIQueryTests(unittest.TestCase):
             'api.antspace.dev': ('PROXY', 'proxy-domain'),
         }
         report = json.loads((WORKSPACE / 'reports/report.json').read_text())
+        logical_provider = {part: name for name, parts in report.get('provider_shards', {}).items()
+                            for part in parts}
         if 'apple-domain' in report['providers']:
             apple = report['apple_group']
             cases.update({
@@ -411,7 +467,10 @@ class PublishedAIQueryTests(unittest.TestCase):
                     result = QUERY.query(WORKSPACE, host)
                     self.assertIsNotNone(result['first_match'])
                     first = result['first_match']
-                    self.assertEqual((first['policy'], first['provider']), expected)
+                    self.assertEqual((first['policy'], logical_provider.get(first['provider'], first['provider'])), expected)
+                    self.assertEqual(first['file'], f"rules/{first['provider']}.yaml")
+                    line = (WORKSPACE / first['file']).read_text().splitlines()[first['line'] - 1]
+                    self.assertEqual(json.loads(line.strip()[2:]), first['rule'])
                     self.assertIsNone(result['ip'])
 
 

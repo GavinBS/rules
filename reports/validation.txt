@@ -10,3 +10,4 @@ PASS representative hosts: {"ad.10010.com": "DIRECT", "unlisted.doubleclick.net"
 PASS personal proxy priority: 117 domain rules, 226 apex/subdomain probes
 PASS all independent checks; Stash runtime import/memory was not measured.
 PASS remote provider URLs and refresh intervals; no explicit cache paths; routing matches the verified local config.
+PASS publication shards: 10 files from 2 domain sets; each <= 50000 rules; ordered payloads and routing preserved.
