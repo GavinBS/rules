@@ -1,13 +1,16 @@
 PASS YAML and classification: 687 sources, 23 generated files
-PASS independent local supplement: 8 entries, 123 domain rules
+PASS independent local supplement: 11 entries, 156 domain rules
 PASS independent AI policy and audit: 102 providers, 418 rules, 303 adopted domains
 PASS independent Apple scope: 1759 rules, 3 shared rules returned to proxy; 1712 covered normal rules removed
 PASS independent Microsoft scope: 716 rules, 50 shared rules returned to proxy; 565 covered normal rules removed
-PASS semantic coverage: 485956 domain rules and 29227 IPv4/IPv6 ranges
+PASS semantic coverage: 485989 domain rules and 29227 IPv4/IPv6 ranges
 PASS config references and order: 20 local, 14 inline providers
 PASS routing exceptions: 149 whitelist rules (83 ad overlaps), 247 priority probes, 3 resolving PotatoChat rules
 PASS representative hosts: {"ad.10010.com": "DIRECT", "unlisted.doubleclick.net": "REJECT", "dns.alidns.com": "DIRECT", "doh.pub": "DIRECT", "csgo.wmsj.cn": "DIRECT", "steamcontent.com": "DIRECT", "store.steampowered.com": "PROXY", "api.openai.com": "PROXY", "github.com": "Microsoft", "www.google.com": "PROXY", "www.youtube.com": "PROXY", "www.baidu.com": "DIRECT", "metaaiusercontent.com": "PROXY", "cdn.metaaiusercontent.com": "PROXY", "llamameta.net": "PROXY", "api.llamameta.net": "PROXY", "qoder.com": "PROXY", "api.qoder.com": "PROXY", "dashscope.aliyuncs.com": "DIRECT", "qodercn-jb.oss-cn-hangzhou.aliyuncs.com": "DIRECT", "api.statsig.com": "REJECT", "sentry.io": "PROXY", "sift.com": "REJECT", "claudeusercontent.com": "PROXY", "api.antspace.dev": "PROXY", "jstor.org": "PROXY", "measure.jstor.org": "PROXY", "statsigapi.net": "PROXY", "anthropic.com.cn": "PROXY", "ctexcel.com": "PROXY", "workbuddy.ai": "PROXY", "csp-reporting.cloudflare.com": "PROXY", "api-iam.intercom.io": "PROXY", "icloud.com": "DIRECT", "api.icloud.com": "DIRECT", "apple-support.akadns.net": "Apple", "random.apple.com.edgekey.net": "Apple", "foo.akadns.net": "PROXY", "microsoft.com": "Microsoft", "www.microsoft.com": "Microsoft", "testflight.github.com": "Microsoft", "bing.com": "Microsoft", "onedrive.live.com": "Microsoft", "c.office.com": "DIRECT", "dl.delivery.mp.microsoft.com": "DIRECT", "telemetry.microsoft.com": "REJECT", "vortex.data.microsoft.com": "REJECT"}
 PASS personal proxy priority: 117 domain rules, 226 apex/subdomain probes
+PASS BiliBili routing: mainland APIs direct; filtering and international proxy preserved.
+PASS mainland video routing: 4 exact hosts direct; child hosts, international domains and filtering preserved.
+PASS mainland cloud routing: 51 endpoint/bucket probes; other regions, services and filtering preserved.
 PASS all independent checks; Stash runtime import/memory was not measured.
 PASS remote provider URLs and refresh intervals; no explicit cache paths; routing matches the verified local config.
 PASS publication shards: 14 files from 2 domain sets; each <= 35000 rules; ordered payloads and routing preserved.

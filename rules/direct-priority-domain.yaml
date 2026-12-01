@@ -1,12 +1,13 @@
-# direct-priority-domain | 113 rules
+# direct-priority-domain | 145 rules
 # Policy: DIRECT; earlier configuration rules take precedence.
 # +.name includes the domain and its subdomains; plain names match exactly.
 # Generated from reviewed inputs; source sections do not imply exclusive ownership.
 # Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
 # Additional source: VPSDance/ai-proxy-rules; review: config/ai-supplement.json.
+# Local supplement: config/local-supplement.json; see audit for input hashes.
 payload:
   # AI / Alibaba AI
-  # 11 rules
+  # 10 rules
   - "+.qianwen.aliyun.com"
   - "+.qianwen.com"
   - "+.qoder.cn"
@@ -17,7 +18,6 @@ payload:
   - "+.tongyi.com"
   - "bailian.console.aliyun.com"
   - "dashscope.aliyuncs.com"
-  - "qodercn-jb.oss-cn-hangzhou.aliyuncs.com"
 
   # AI / Baidu AI
   # 3 rules
@@ -143,6 +143,48 @@ payload:
   - "ap-oversea.agora.io"
   - "ap-oversea2.agora.io"
   - "report-oversea.agora.io"
+
+  # Local supplement / Alibaba mainland DNS and OSS
+  # 26 rules
+  - "+.cn-beijing.oss.aliyuncs.com"
+  - "+.cn-chengdu.oss.aliyuncs.com"
+  - "+.cn-guangzhou.oss.aliyuncs.com"
+  - "+.cn-hangzhou.oss.aliyuncs.com"
+  - "+.cn-heyuan.oss.aliyuncs.com"
+  - "+.cn-huhehaote.oss.aliyuncs.com"
+  - "+.cn-qingdao.oss.aliyuncs.com"
+  - "+.cn-shanghai.oss.aliyuncs.com"
+  - "+.cn-shenzhen.oss.aliyuncs.com"
+  - "+.cn-wulanchabu.oss.aliyuncs.com"
+  - "+.cn-zhangjiakou.oss.aliyuncs.com"
+  - "+.oss-cn-beijing.aliyuncs.com"
+  - "+.oss-cn-chengdu.aliyuncs.com"
+  - "+.oss-cn-guangzhou.aliyuncs.com"
+  - "+.oss-cn-hangzhou.aliyuncs.com"
+  - "+.oss-cn-heyuan.aliyuncs.com"
+  - "+.oss-cn-huhehaote.aliyuncs.com"
+  - "+.oss-cn-qingdao.aliyuncs.com"
+  - "+.oss-cn-shanghai.aliyuncs.com"
+  - "+.oss-cn-shenzhen.aliyuncs.com"
+  - "+.oss-cn-wuhan-lr.aliyuncs.com"
+  - "+.oss-cn-wulanchabu.aliyuncs.com"
+  - "+.oss-cn-zhangjiakou.aliyuncs.com"
+  - "+.oss-cn-zhongwei.aliyuncs.com"
+  - "+.oss-rg-china-mainland.aliyuncs.com"
+  - "alidns.aliyuncs.com"
+
+  # Local supplement / BiliBili mainland playback
+  # 3 rules
+  - "+.biliapi.com"
+  - "+.biliapi.net"
+  - "+.bilibili.com"
+
+  # Local supplement / Mainland video API routing
+  # 4 rules
+  - "api.mgtv.com"
+  - "cache.video.iqiyi.com"
+  - "mobileso.bz.mgtv.com"
+  - "vv.video.qq.com"
 
   # SteamCN
   # 17 rules

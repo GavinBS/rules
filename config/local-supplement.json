@@ -74,6 +74,74 @@
       "reviewed_on": "2026-11-27"
     },
     {
+      "name": "BiliBili mainland playback",
+      "group": "direct-priority",
+      "rules": [
+        "DOMAIN-SUFFIX,bilibili.com",
+        "DOMAIN-SUFFIX,biliapi.com",
+        "DOMAIN-SUFFIX,biliapi.net"
+      ],
+      "reason": "Keep mainland BiliBili APIs direct ahead of AsianMedia/GlobalMedia proxy entries to avoid sending playback requests through an overseas exit. Existing allow/reject rules remain earlier; international domains bilibili.tv and biliintl.com are outside this exception.",
+      "references": [],
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "name": "Mainland video API routing",
+      "group": "direct-priority",
+      "rules": [
+        "DOMAIN,api.mgtv.com",
+        "DOMAIN,mobileso.bz.mgtv.com",
+        "DOMAIN,cache.video.iqiyi.com",
+        "DOMAIN,vv.video.qq.com"
+      ],
+      "reason": "Prefer the mainland exit for these four reviewed video API hosts ahead of AsianMedia/iQIYIIntl/WeTV proxy entries. Exact matches leave other hosts and subdomains unchanged. International clients using the same hosts also follow this mainland-first choice; dedicated international domains retain their existing routing. Filtering remains earlier.",
+      "references": [
+        "https://github.com/blackmatrix7/ios_rule_script/blob/0b6897dc17e0c513d25449c935a9694818e32f0c/source/rule/AsianMedia/AsianMedia.list",
+        "https://static.iqiyi.com/ext/common/st.html",
+        "https://github.com/blackmatrix7/ios_rule_script/blob/0b6897dc17e0c513d25449c935a9694818e32f0c/rule/Clash/WeTV/WeTV_No_Resolve.yaml"
+      ],
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "name": "Alibaba mainland DNS and OSS",
+      "group": "direct-priority",
+      "rules": [
+        "DOMAIN,alidns.aliyuncs.com",
+        "DOMAIN-SUFFIX,oss-cn-hangzhou.aliyuncs.com",
+        "DOMAIN-SUFFIX,oss-cn-shanghai.aliyuncs.com",
+        "DOMAIN-SUFFIX,oss-cn-wuhan-lr.aliyuncs.com",
+        "DOMAIN-SUFFIX,oss-cn-qingdao.aliyuncs.com",
+        "DOMAIN-SUFFIX,oss-cn-beijing.aliyuncs.com",
+        "DOMAIN-SUFFIX,oss-cn-zhangjiakou.aliyuncs.com",
+        "DOMAIN-SUFFIX,oss-cn-huhehaote.aliyuncs.com",
+        "DOMAIN-SUFFIX,oss-cn-wulanchabu.aliyuncs.com",
+        "DOMAIN-SUFFIX,oss-cn-shenzhen.aliyuncs.com",
+        "DOMAIN-SUFFIX,oss-cn-heyuan.aliyuncs.com",
+        "DOMAIN-SUFFIX,oss-cn-guangzhou.aliyuncs.com",
+        "DOMAIN-SUFFIX,oss-cn-chengdu.aliyuncs.com",
+        "DOMAIN-SUFFIX,oss-cn-zhongwei.aliyuncs.com",
+        "DOMAIN-SUFFIX,cn-hangzhou.oss.aliyuncs.com",
+        "DOMAIN-SUFFIX,cn-shanghai.oss.aliyuncs.com",
+        "DOMAIN-SUFFIX,cn-qingdao.oss.aliyuncs.com",
+        "DOMAIN-SUFFIX,cn-beijing.oss.aliyuncs.com",
+        "DOMAIN-SUFFIX,cn-zhangjiakou.oss.aliyuncs.com",
+        "DOMAIN-SUFFIX,cn-huhehaote.oss.aliyuncs.com",
+        "DOMAIN-SUFFIX,cn-wulanchabu.oss.aliyuncs.com",
+        "DOMAIN-SUFFIX,cn-shenzhen.oss.aliyuncs.com",
+        "DOMAIN-SUFFIX,cn-heyuan.oss.aliyuncs.com",
+        "DOMAIN-SUFFIX,cn-guangzhou.oss.aliyuncs.com",
+        "DOMAIN-SUFFIX,cn-chengdu.oss.aliyuncs.com",
+        "DOMAIN-SUFFIX,oss-rg-china-mainland.aliyuncs.com"
+      ],
+      "reason": "Override NaSDDNS's broad aliyuncs.com proxy rule only for the exact public DNS API and reviewed mainland public-cloud OSS public/dual-stack endpoints, including bucket subdomains. Explicitly exclude Hong Kong, overseas regions, acceleration endpoints, VPC/internal endpoints, and finance/government clouds. Existing filtering remains earlier; no whole-cloud or cn-* wildcard exception is added.",
+      "references": [
+        "https://www.alibabacloud.com/help/en/dns/api-alidns-2015-01-09-endpoint",
+        "https://help.aliyun.com/en/oss/user-guide/regions-and-endpoints",
+        "https://help.aliyun.com/zh/oss/user-guide/region-attribute-of-buckets"
+      ],
+      "reviewed_on": "2026-12-01"
+    },
+    {
       "name": "Anthropic",
       "group": "proxy-priority",
       "rules": [

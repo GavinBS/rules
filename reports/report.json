@@ -2525,7 +2525,7 @@
     ],
     "direct-priority-domain": [
       {
-        "entries": 11,
+        "entries": 10,
         "merged": false,
         "sources": [
           "AI / Alibaba AI"
@@ -2641,6 +2641,27 @@
         "merged": false,
         "sources": [
           "ClubhouseIP"
+        ]
+      },
+      {
+        "entries": 26,
+        "merged": false,
+        "sources": [
+          "Local supplement / Alibaba mainland DNS and OSS"
+        ]
+      },
+      {
+        "entries": 3,
+        "merged": false,
+        "sources": [
+          "Local supplement / BiliBili mainland playback"
+        ]
+      },
+      {
+        "entries": 4,
+        "merged": false,
+        "sources": [
+          "Local supplement / Mainland video API routing"
         ]
       },
       {
@@ -8415,7 +8436,7 @@
     },
     "direct-priority": {
       "classical": 0,
-      "domain": 116,
+      "domain": 149,
       "ipcidr": 85
     },
     "microsoft": {
@@ -8443,7 +8464,7 @@
     "allow": 558,
     "apple": 3016,
     "direct": 400027,
-    "direct-priority": 206,
+    "direct-priority": 239,
     "microsoft": 737,
     "proxy": 64469,
     "proxy-priority": 117,
@@ -8613,16 +8634,16 @@
       ]
     },
     {
-      "exact_rule_overlap": 20,
+      "exact_rule_overlap": 22,
       "examples": [
+        "DOMAIN,cache.video.iqiyi.com",
+        "DOMAIN,mobileso.bz.mgtv.com",
         "DOMAIN,uplaypc-s-ubisoft.cdn.ubionline.com.cn",
         "DOMAIN,xz.pphimalayanrt.com",
         "DOMAIN-SUFFIX,cf-ns.com",
         "DOMAIN-SUFFIX,cf-ns.net",
         "DOMAIN-SUFFIX,cf-ns.site",
-        "DOMAIN-SUFFIX,cf-ns.tech",
-        "DOMAIN-SUFFIX,cftest5.cn",
-        "DOMAIN-SUFFIX,cftest6.cn"
+        "DOMAIN-SUFFIX,cf-ns.tech"
       ],
       "groups": [
         "direct-priority",
@@ -8630,16 +8651,16 @@
       ]
     },
     {
-      "exact_rule_overlap": 44,
+      "exact_rule_overlap": 47,
       "examples": [
+        "DOMAIN-SUFFIX,biliapi.com",
+        "DOMAIN-SUFFIX,biliapi.net",
+        "DOMAIN-SUFFIX,bilibili.com",
         "DOMAIN-SUFFIX,cf-ns.com",
         "DOMAIN-SUFFIX,cf-ns.net",
         "DOMAIN-SUFFIX,cf-ns.site",
         "DOMAIN-SUFFIX,cf-ns.tech",
-        "DOMAIN-SUFFIX,cftest7.com",
-        "DOMAIN-SUFFIX,cftest8.com",
-        "DOMAIN-SUFFIX,cloudflare-cn.com",
-        "DOMAIN-SUFFIX,cloudflarecn.net"
+        "DOMAIN-SUFFIX,cftest7.com"
       ],
       "groups": [
         "direct-priority",
@@ -8681,14 +8702,14 @@
     "STUN",
     "ZhihuAds"
   ],
-  "generated_at": "2026-11-27T20:38:03+08:00",
-  "included_exact_unique_rules_across_groups": 514290,
-  "included_rule_count_with_source_overlap": 907570,
+  "generated_at": "2026-12-01T08:25:08+08:00",
+  "included_exact_unique_rules_across_groups": 514318,
+  "included_rule_count_with_source_overlap": 907603,
   "included_sources": 672,
   "included_unique_rule_types": {
-    "DOMAIN": 31312,
+    "DOMAIN": 31315,
     "DOMAIN-KEYWORD": 423,
-    "DOMAIN-SUFFIX": 453365,
+    "DOMAIN-SUFFIX": 453390,
     "IP-ASN": 9,
     "IP-CIDR": 22422,
     "IP-CIDR6": 6644,
@@ -8702,15 +8723,15 @@
     "by_group": {
       "allow": 0,
       "direct": 0,
-      "direct-priority": 0,
+      "direct-priority": 33,
       "proxy": 6,
       "proxy-priority": 117,
       "reject": 0
     },
-    "entry_count": 8,
+    "entry_count": 11,
     "file": "local-supplement.json",
-    "rule_count": 123,
-    "sha256": "2fe207f54bd64029c6115b5483911d73d43dc281b296ffc83fd33351b46521a3"
+    "rule_count": 156,
+    "sha256": "7ea7788519e640232fd5f4de538124826dd0aee38dc6369c30b074eb6b57e386"
   },
   "microsoft_group": "Microsoft",
   "microsoft_routing": {
@@ -8791,14 +8812,14 @@
     "allow": 554,
     "apple": 1759,
     "direct": 135786,
-    "direct-priority": 201,
+    "direct-priority": 234,
     "microsoft": 716,
     "proxy": 44531,
     "proxy-priority": 117,
     "reject": 332072
   },
   "provider_count": 32,
-  "provider_entries_after_compaction": 480653,
+  "provider_entries_after_compaction": 480685,
   "provider_shards": {
     "direct-domain": [
       "direct-domain-001",
@@ -8832,7 +8853,7 @@
     "direct-domain-003": 35000,
     "direct-domain-004": 5687,
     "direct-ipcidr": 12477,
-    "direct-priority-domain": 113,
+    "direct-priority-domain": 145,
     "direct-priority-ipcidr": 85,
     "microsoft-classical": 7,
     "microsoft-domain": 679,

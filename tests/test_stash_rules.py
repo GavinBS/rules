@@ -902,6 +902,76 @@ def verify(args):
             for host in (domain, 'api.' + domain):
                 require(route(host=host) == (proxy, 'proxy-domain'), f'Local AI route is not proxy: {host}')
 
+    local_direct_priority = {rule for entry in local_entries if entry['group'] == 'direct-priority'
+                             for rule in entry['rules']}
+    bilibili_domains = ('bilibili.com', 'biliapi.com', 'biliapi.net')
+    if all('DOMAIN-SUFFIX,' + domain in local_direct_priority for domain in bilibili_domains):
+        # Exercise the real first-match order: AsianMedia exact API entries
+        # used to win over ordinary BiliBili suffix rules in the direct bucket.
+        for host in ('api.bilibili.com', 'app.bilibili.com', 'm.bilibili.com', 'www.bilibili.com',
+                     'api.biliapi.com', 'app.biliapi.com', 'api.biliapi.net', 'app.biliapi.net',
+                     'grpc.biliapi.net', *bilibili_domains):
+            require(route(host=host, personal=False) == ('DIRECT', 'direct-priority-domain'),
+                    f'Mainland BiliBili API must precede aggregate proxy rules: {host}')
+        for host in ('data.bilibili.com', 'cm.ad.bilibili.com', 'dataflow.biliapi.com',
+                     'thirdparty.biliapi.com', 'x-tracker.biliapi.net'):
+            require(route(host=host, personal=False)[0] == 'REJECT',
+                    f'BiliBili direct exception must preserve filtering: {host}')
+        for host in ('bilibili.tv', 'www.bilibili.tv', 'biliintl.com', 'api.biliintl.com'):
+            require(route(host=host, personal=False) == (proxy, 'proxy-domain'),
+                    f'BiliBili international service must retain proxy routing: {host}')
+        print('PASS BiliBili routing: mainland APIs direct; filtering and international proxy preserved.', flush=True)
+
+    mainland_video_hosts = ('api.mgtv.com', 'mobileso.bz.mgtv.com',
+                            'cache.video.iqiyi.com', 'vv.video.qq.com')
+    if all('DOMAIN,' + host in local_direct_priority for host in mainland_video_hosts):
+        for host in mainland_video_hosts:
+            require(route(host=host, personal=False) == ('DIRECT', 'direct-priority-domain'),
+                    f'Mainland video API must precede international aggregate rules: {host}')
+        # These are exact-host exceptions, not site-wide or subtree overrides.
+        for host in ('probe.api.mgtv.com', 'probe.vv.video.qq.com'):
+            require(route(host=host, personal=False) == (proxy, 'proxy-domain'),
+                    f'Exact video exception must not cover child hosts: {host}')
+        for host in ('probe.mobileso.bz.mgtv.com', 'probe.cache.video.iqiyi.com'):
+            require(route(host=host, personal=False) == ('DIRECT', 'direct-domain'),
+                    f'Unselected video subdomain must retain ordinary routing: {host}')
+        for host in ('iq.com', 'intl.iqiyi.com', 'intl-rcd.iqiyi.com', 'intl-subscription.iqiyi.com',
+                     'inter.iqiyi.com', 'tw.iqiyi.com', 'wetv.vip', 'play.wetv.vip', 'wetvinfo.com',
+                     'wetv.qq.com', 'iflix.com', 'cctvtxyh5c.liveplay.myqcloud.com'):
+            require(route(host=host, personal=False) == (proxy, 'proxy-domain'),
+                    f'Unselected international/video host must retain proxy routing: {host}')
+        for host in ('as.mgtv.com', 'log.mgtv.com', 'ad.m.iqiyi.com', 'msga.cupid.iqiyi.com',
+                     'l.qq.com', 'htrace.wetvinfo.com'):
+            require(route(host=host, personal=False)[0] == 'REJECT',
+                    f'Mainland video exception must preserve filtering: {host}')
+        print('PASS mainland video routing: 4 exact hosts direct; child hosts, international domains and filtering preserved.', flush=True)
+
+    mainland_cloud_entry = next((entry for entry in local_entries
+                                 if entry['name'] == 'Alibaba mainland DNS and OSS'), None)
+    if mainland_cloud_entry:
+        cloud_probes = 0
+        # Validate effective routing of every adopted endpoint and its bucket
+        # subdomains, including entries compacted with earlier AI exceptions.
+        for rule in mainland_cloud_entry['rules']:
+            kind, host = rule.split(',')
+            probes = (host, 'probe.' + host) if kind == 'DOMAIN-SUFFIX' else (host,)
+            for target in probes:
+                require(route(host=target, personal=False) == ('DIRECT', 'direct-priority-domain'),
+                        f'Mainland cloud endpoint must precede NaSDDNS proxy: {target}')
+                cloud_probes += 1
+        for host in ('probe.alidns.aliyuncs.com', 'oss-cn-hongkong.aliyuncs.com',
+                     'probe.oss-cn-hongkong.aliyuncs.com', 'cn-hongkong.oss.aliyuncs.com',
+                     'oss-ap-southeast-1.aliyuncs.com', 'oss-us-west-1.aliyuncs.com',
+                     'oss-accelerate.aliyuncs.com', 'oss-cn-hangzhou-internal.aliyuncs.com',
+                     'oss-cn-hzfinance.aliyuncs.com', 'cn-hangzhou-finance.oss.aliyuncs.com',
+                     'oss-cn-north-2-gov-1.aliyuncs.com', 'ecs.cn-hangzhou.aliyuncs.com'):
+            require(route(host=host, personal=False) == (proxy, 'proxy-domain'),
+                    f'Unselected cloud service/region must retain proxy routing: {host}')
+        for host in ('alime-pic.oss-cn-hangzhou.aliyuncs.com', 'tmea116.oss-cn-beijing.aliyuncs.com'):
+            require(route(host=host, personal=False)[0] == 'REJECT',
+                    f'Mainland OSS exception must preserve bucket filtering: {host}')
+        print(f'PASS mainland cloud routing: {cloud_probes} endpoint/bucket probes; other regions, services and filtering preserved.', flush=True)
+
     # A synthetic independent oracle catches apex/subdomain/suffix-boundary
     # mistakes in the verifier itself without relying on live source domains.
     fixture = Domains({'exact.example'}, {'suffix.example', 'cn'})
