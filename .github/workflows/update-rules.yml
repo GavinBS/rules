@@ -109,8 +109,8 @@ jobs:
       - name: Verify local supplement audit and metadata independently
         run: python3 -B tests/test_local_supplement_validation.py
 
-      - name: Verify URL and IP rule queries
-        run: python3 -B tests/test_query_rules.py
+      - name: Verify service routing validation
+        run: python3 -B tests/test_service_routing_validation.py
 
       - name: Build and validate before publishing local artifacts
         # The publisher validates in isolation before touching the listed outputs.
@@ -129,6 +129,9 @@ jobs:
             --proxy-group PROXY \
             --apple-group Apple \
             --microsoft-group Microsoft
+
+      - name: Check routing against the new published shards
+        run: python3 -B tests/test_published_routing.py
 
       - name: Pin both successfully validated upstream revisions
         id: revision

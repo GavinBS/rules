@@ -139,6 +139,28 @@ class PublicationTests(unittest.TestCase):
             with self.subTest(mutation=mutation), self.assertRaises((ValueError, subprocess.CalledProcessError)):
                 publisher.verify_domain_shards(before, changed, shards, originals, base_url, 6 if mutation == 'rule-limit' else 7)
 
+    def test_shards_keep_overlapping_routes_in_order_and_exact_hosts_narrow(self):
+        self.domain_stage(count=4)
+        for name, values in (
+            ('reject-domain', ['+.blocked.example', 'other.example', '+.shared.example', 'exact.example']),
+            ('direct-domain', ['+.shared.example', 'first.example', '+.late.example', 'last.example']),
+        ):
+            path = self.stage / f'rules/{name}.yaml'
+            header = path.read_text().split('  - ', 1)[0]
+            path.write_text(header + ''.join('  - ' + json.dumps(value) + '\n' for value in values))
+        files, _ = self.collect(domain_max_rules=2)
+        publisher.apply_publication(self.output, files)
+        (self.output / 'rules/unmanaged.yaml').write_text('unrelated: true\n')
+        routing = verifier.RoutingChecks.read(self.output / 'stash.yaml')
+        self.assertEqual(list(routing.matches('api.shared.example', '192.0.2.1')), [
+            ('REJECT', 'reject-domain-002'), ('Custom Proxy', 'proxy-ipcidr'), ('DIRECT', 'direct-domain-001'),
+        ])
+        self.assertEqual(routing.route('api.blocked.example'), ('REJECT', 'reject-domain-001'))
+        self.assertEqual(routing.route('exact.example'), ('REJECT', 'reject-domain-002'))
+        self.assertEqual(routing.route('sub.exact.example'), (None, None))
+        self.assertEqual(routing.route('api.late.example'), ('DIRECT', 'direct-domain-002'))
+        self.assertEqual(routing.config['rules'][-1], 'MATCH,Custom Proxy')
+
     def test_shard_migration_and_shrink_cleanup_leave_unowned_files_alone(self):
         self.domain_stage()
         original, _ = self.collect(domain_max_rules=100000)

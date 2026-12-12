@@ -85,6 +85,18 @@ class Domains:
                 node = node.setdefault(label, {})
             node[None] = True
 
+    @classmethod
+    def from_payload(cls, name, values):
+        exact, suffixes = set(), set()
+        for value in values:
+            require('*' not in value and '?' not in value, f'Unexpected wildcard: {name}: {value}')
+            if value.startswith('+.'):
+                suffixes.add(value[2:])
+            else:
+                require(not value.startswith(('.', '+')), f'Unexpected domain form: {value}')
+                exact.add(value)
+        return cls(exact, suffixes)
+
     def covers_subtree(self, host):
         node = self.tree
         for label in reversed(host.split('.')):
@@ -116,6 +128,73 @@ def address_in_ranges(address, ranges):
     point = int(address)
     position = bisect_right(ranges, (point, 1 << 129)) - 1
     return position >= 0 and ranges[position][0] <= point <= ranges[position][1]
+
+
+class RoutingChecks:
+    """Exercise generated provider order with known hosts and IPs, without resolving DNS."""
+
+    def __init__(self, config, payloads, indexes):
+        self.config = config
+        self.payloads = payloads
+        self.indexes = indexes
+
+    @classmethod
+    def read(cls, config_path):
+        """Read a generated build or a published snapshot, including numbered providers."""
+        config = read_yaml_files([config_path])[config_path]
+        files = {p.stem: p for p in (config_path.parent / 'rules').glob('*.yaml')}
+        # Publication leaves unrelated, user-owned files in place.
+        documents = read_yaml_files(files[name] for name in config['rule-providers'])
+        payloads = {p.stem: string_list(doc['payload'], p.name) for p, doc in documents.items()}
+        indexes = {}
+        for name, provider in config['rule-providers'].items():
+            location = provider.get('url') or provider['path']
+            require(urlsplit(location).path.endswith(f'/{name}.yaml'), f'Unexpected provider path: {name}')
+            behavior = provider['behavior']
+            if behavior == 'domain':
+                indexes[name] = Domains.from_payload(name, payloads[name])
+            elif behavior == 'ipcidr':
+                networks = [ipaddress.ip_network(value) for value in payloads[name]]
+                indexes[name] = {version: merged_intervals(networks, version) for version in (4, 6)}
+            else:
+                require(behavior == 'classical', f'Unexpected provider behavior: {name}: {behavior}')
+        return cls(config, payloads, indexes)
+
+    @staticmethod
+    def classical_matches(rule, host, address):
+        kind, value = rule.split(',')[:2]
+        if kind == 'DOMAIN-KEYWORD':
+            return host is not None and value in host
+        if kind in ('IP-CIDR', 'IP-CIDR6'):
+            return address is not None and address in ipaddress.ip_network(value)
+        # Fixtures never supply process or ASN information.
+        require(kind in ('PROCESS-NAME', 'IP-ASN'), f'Unexpected classical rule: {rule}')
+        return False
+
+    def provider_matches(self, name, host=None, address=None):
+        behavior = self.config['rule-providers'][name]['behavior']
+        if behavior == 'domain':
+            return host is not None and self.indexes[name].matches(host)
+        if behavior == 'ipcidr':
+            return address is not None and address_in_ranges(address, self.indexes[name][address.version])
+        return any(self.classical_matches(rule, host, address) for rule in self.payloads[name])
+
+    def matches(self, host=None, address=None, personal=True):
+        address = ipaddress.ip_address(address) if address is not None else None
+        for rule in self.config['rules']:
+            parts = rule.split(',')
+            if parts[0] == 'MATCH':
+                break
+            if not personal and parts[:2] == ['RULE-SET', 'proxy-priority-domain']:
+                continue
+            if parts[0] == 'RULE-SET' and self.provider_matches(parts[1], host, address):
+                yield parts[2], parts[1]
+            if parts[0] == 'DOMAIN-SUFFIX' and host is not None:
+                if host == parts[1] or host.endswith('.' + parts[1]):
+                    yield parts[2], None
+
+    def route(self, host=None, address=None, personal=True):
+        return next(self.matches(host, address, personal), (None, None))
 
 
 def effective_group(entry):
@@ -595,15 +674,9 @@ def verify(args):
             if values:
                 require(report['providers'].get(name) == len(values), f'Report count mismatch: {name}')
             if behavior == 'domain':
-                exact, suffixes = set(), set()
-                for value in values:
-                    require('*' not in value and '?' not in value, f'Unexpected wildcard: {name}: {value}')
-                    if value.startswith('+.'):
-                        suffixes.add(value[2:])
-                    else:
-                        require(not value.startswith(('.', '+')), f'Unexpected domain form: {value}')
-                        exact.add(value)
-                before, after = Domains(original_exact, original_suffixes), Domains(exact, suffixes)
+                before = Domains(original_exact, original_suffixes)
+                after = Domains.from_payload(name, values)
+                exact, suffixes = after.exact, after.suffixes
                 for domain in suffixes:
                     labels = domain.split('.')
                     require(not any('.'.join(labels[index:]) in suffixes for index in range(1, len(labels))),
@@ -735,38 +808,8 @@ def verify(args):
         kind, network = rule.split(',')
         require(f'{kind},{network},{proxy}' in inline['rules'], 'PotatoChat incorrectly marked no-resolve')
 
-    def classical_matches(rule, host, address):
-        fields = rule.split(',')
-        kind, value = fields[:2]
-        if kind == 'DOMAIN-KEYWORD':
-            return host is not None and value in host
-        if kind in ('IP-CIDR', 'IP-CIDR6'):
-            return address is not None and address in ipaddress.ip_network(value)
-        # Fixtures do not supply a process/ASN or perform DNS resolution. Full
-        # preservation of these rules was checked structurally above.
-        require(kind in ('PROCESS-NAME', 'IP-ASN'), f'Unexpected classical rule: {rule}')
-        return False
-
-    def provider_matches(name, host=None, address=None):
-        behavior = name.rsplit('-', 1)[1]
-        if behavior == 'domain':
-            return host is not None and indexes[name].matches(host)
-        if behavior == 'ipcidr':
-            return address is not None and address_in_ranges(address, indexes[name][address.version])
-        return any(classical_matches(rule, host, address) for rule in bucket_payloads[name])
-
-    def route(host=None, address=None, personal=True):
-        address = ipaddress.ip_address(address) if address is not None else None
-        for rule in local['rules']:
-            parts = rule.split(',')
-            if not personal and parts[:2] == ['RULE-SET', 'proxy-priority-domain']:
-                continue
-            if parts[0] == 'RULE-SET' and provider_matches(parts[1], host, address):
-                return parts[2], parts[1]
-            if parts[0] == 'DOMAIN-SUFFIX' and host is not None:
-                if host == parts[1] or host.endswith('.' + parts[1]):
-                    return parts[2], None
-        return None, None  # No GeoIP database lookup is fabricated by this test.
+    routing = RoutingChecks(local, bucket_payloads, indexes)
+    route = routing.route
 
     def personally_overridden(host):
         return bool(host and 'proxy-priority-domain' in indexes and indexes['proxy-priority-domain'].matches(host))
@@ -785,7 +828,7 @@ def verify(args):
         require(route(host=host, personal=False)[0] == 'DIRECT', f'Original whitelist changed: {host}')
         expected = proxy if personally_overridden(host) else 'DIRECT'
         require(route(host=host)[0] == expected, f'Whitelist/personal priority differs: {host}')
-        if any(provider_matches(name, host=host) for name in actual_providers if name.startswith('reject-')):
+        if any(routing.provider_matches(name, host=host) for name in actual_providers if name.startswith('reject-')):
             conflict_count += 1
     require(conflict_count > 0, 'Whitelist conflict fixture no longer exercises rule precedence')
     require(route(host='5471782.fls.doubleclick.net')[0] == 'DIRECT', 'Known whitelist conflict fails')

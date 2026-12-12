@@ -18,7 +18,11 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import build_stash_rules as builder
-import query_rules as query
+
+if __package__:
+    from .test_stash_rules import RoutingChecks, read_yaml_files
+else:
+    from test_stash_rules import RoutingChecks, read_yaml_files
 
 
 class RepeatedBuildTests(unittest.TestCase):
@@ -163,8 +167,17 @@ class RepeatedBuildTests(unittest.TestCase):
             current = (self.output / 'rules' / name).read_bytes()
             self.assertEqual(current.replace(b'Custom Proxy', b'PROXY'), content)
         configs = [self.output / ('stash-routing' + suffix + '.yaml') for suffix in ('', '.inline', '.remote')]
-        for document in query._read_yaml(configs).values():
-            self.assertEqual(document['data']['rules'][0], 'RULE-SET,proxy-priority-domain,Custom Proxy')
+        for document in read_yaml_files(configs).values():
+            self.assertEqual(document['rules'][0], 'RULE-SET,proxy-priority-domain,Custom Proxy')
+        routing = RoutingChecks.read(self.output / 'stash-routing.yaml')
+        self.assertEqual(list(routing.matches('sub.priority.example')), [
+            ('Custom Proxy', 'proxy-priority-domain'), ('DIRECT', 'allow-domain'),
+            ('REJECT', 'reject-domain'), ('Custom Proxy', 'proxy-domain'),
+        ])
+        self.assertEqual(routing.route('sub.priority.example', personal=False), ('DIRECT', 'allow-domain'))
+        self.assertEqual(routing.route('sub.exact.example'), (None, None))
+        for boundary in ('notpriority.example', 'priority.example.invalid'):
+            self.assertEqual(routing.route(boundary), (None, None))
         priority = (self.output / 'rules/proxy-priority-domain.yaml').read_text()
         self.assertIn('  # Anthropic\n', priority)
         self.assertIn('  # Primary\n', priority)
@@ -218,10 +231,10 @@ class RepeatedBuildTests(unittest.TestCase):
         time_rules = ['DOMAIN-SUFFIX,time.apple.com,DIRECT', 'DOMAIN-SUFFIX,time.asia.apple.com,DIRECT']
         self.assertEqual(report['apple_time_direct_rules'], time_rules)
         configs = [self.output / ('stash-routing' + suffix + '.yaml') for suffix in ('', '.inline', '.remote')]
-        for document in query._read_yaml(configs).values():
-            self.assertNotIn('proxy-groups', document['data'])
-            self.assertIn('RULE-SET,apple-domain,Fruit Choice', document['data']['rules'])
-            rules = document['data']['rules']
+        for document in read_yaml_files(configs).values():
+            self.assertNotIn('proxy-groups', document)
+            self.assertIn('RULE-SET,apple-domain,Fruit Choice', document['rules'])
+            rules = document['rules']
             position = rules.index('RULE-SET,apple-domain,Fruit Choice')
             self.assertEqual(rules[position - 2:position], time_rules)
             self.assertEqual(rules[position - 3], 'RULE-SET,direct-priority-domain,DIRECT')
@@ -229,11 +242,10 @@ class RepeatedBuildTests(unittest.TestCase):
         self.assertEqual(report['apple_group'], 'Fruit Choice')
         self.assertEqual({name for name in report['providers'] if name.startswith('apple-')},
                          {'apple-domain', 'apple-ipcidr', 'apple-classical'})
-        proxy = query._read_yaml([self.output / 'rules/proxy-domain.yaml'])
-        self.assertEqual(set(next(iter(proxy.values()))['data']['payload']), {'+.other.example', '+.cdn.example'})
+        routing = RoutingChecks.read(self.output / 'stash-routing.yaml')
+        self.assertEqual(set(routing.payloads['proxy-domain']), {'+.other.example', '+.cdn.example'})
         self.assertFalse((self.output / 'rules/proxy-classical.yaml').exists())
         self.assertFalse((self.output / 'rules/direct-ipcidr.yaml').exists())
-        (self.output / 'stash.yaml').write_bytes((self.output / 'stash-routing.yaml').read_bytes())
         for host, address, expected in (
             ('apple.example', None, 'Fruit Choice'),
             ('api.apple.example', None, 'Fruit Choice'),
@@ -258,13 +270,11 @@ class RepeatedBuildTests(unittest.TestCase):
             ('nottime.asia.apple.com', None, 'Fruit Choice'),
         ):
             with self.subTest(host=host, address=address):
-                result = query.query(self.output, host, address)
-                self.assertEqual(result['first_match']['policy'], expected)
+                self.assertEqual(routing.route(host, address)[0], expected)
         for host in ('notapple.example', 'apple.example.invalid'):
-            result = query.query(self.output, host)
-            self.assertFalse(any(match['provider'].startswith('apple-') for match in result['matches']))
+            self.assertFalse(any(name and name.startswith('apple-') for _, name in routing.matches(host)))
         for host in ('time.apple.com.invalid', 'time.asia.apple.com.invalid'):
-            self.assertIsNone(query.query(self.output, host)['first_match'])
+            self.assertEqual(routing.route(host), (None, None))
 
     def test_removing_apple_classification_removes_references_and_managed_files(self):
         rules = ['DOMAIN-SUFFIX,apple.example', 'IP-CIDR,192.0.2.0/24,no-resolve',
@@ -277,11 +287,11 @@ class RepeatedBuildTests(unittest.TestCase):
         self.assertFalse(any(name.startswith('apple-') for name in report['providers']))
         self.assertEqual(list((self.output / 'rules').glob('apple-*.yaml')), [])
         configs = [self.output / ('stash-routing' + suffix + '.yaml') for suffix in ('', '.inline', '.remote')]
-        for document in query._read_yaml(configs).values():
-            self.assertNotIn('proxy-groups', document['data'])
-            self.assertFalse(any(rule.startswith('RULE-SET,apple-') for rule in document['data']['rules']))
+        for document in read_yaml_files(configs).values():
+            self.assertNotIn('proxy-groups', document)
+            self.assertFalse(any(rule.startswith('RULE-SET,apple-') for rule in document['rules']))
             for rule in ('DOMAIN-SUFFIX,time.apple.com,DIRECT', 'DOMAIN-SUFFIX,time.asia.apple.com,DIRECT'):
-                self.assertNotIn(rule, document['data']['rules'])
+                self.assertNotIn(rule, document['rules'])
         self.assertIn('+.apple.example', (self.output / 'rules/proxy-domain.yaml').read_text())
 
     def test_apple_time_exceptions_precede_normal_domains_when_apple_only_has_ip_rules(self):
@@ -294,8 +304,8 @@ class RepeatedBuildTests(unittest.TestCase):
         self.assertEqual({name for name in report['providers'] if name.startswith('apple-')}, {'apple-ipcidr'})
         self.assertTrue(all(name in report['providers'] for name in report['rule_order']))
         paths = [self.output / ('stash-routing' + suffix + '.yaml') for suffix in ('', '.inline', '.remote')]
-        for document in query._read_yaml(paths).values():
-            self.assertEqual(document['data']['rules'][:4],
+        for document in read_yaml_files(paths).values():
+            self.assertEqual(document['rules'][:4],
                              ['RULE-SET,direct-priority-domain,DIRECT'] + time_rules + ['RULE-SET,microsoft-domain,Microsoft'])
 
     def test_invalid_apple_policy_name_preserves_previous_build(self):
@@ -320,10 +330,10 @@ class RepeatedBuildTests(unittest.TestCase):
 
     def test_two_service_policy_references_preserve_domains_and_remove_only_normal_duplicates(self):
         apple = ['DOMAIN-SUFFIX,apple.example', 'DOMAIN-KEYWORD,testflight',
-                 'IP-CIDR,192.0.2.0/24,no-resolve']
+                 'IP-CIDR,192.0.2.0/24,no-resolve', 'IP-CIDR6,2001:db8:1::/48,no-resolve']
         microsoft = ['DOMAIN-SUFFIX,microsoft.example', 'DOMAIN-SUFFIX,github.example',
                      'DOMAIN-KEYWORD,microsoft', 'PROCESS-NAME,OneDrive',
-                     'IP-CIDR,198.51.100.0/24,no-resolve']
+                     'IP-CIDR,198.51.100.0/24,no-resolve', 'IP-CIDR6,2001:db8:2::/48,no-resolve']
         self.add_source('AppleService', 'apple', apple)
         self.add_source('MicrosoftService', 'microsoft', microsoft)
         self.add_source('Allow', 'allow', ['DOMAIN,safe.microsoft.example'])
@@ -333,30 +343,33 @@ class RepeatedBuildTests(unittest.TestCase):
         report = self.build('https://example.test/rules', proxy_group='Custom Proxy',
                             apple_group='Fruit', microsoft_group='Work')
         paths = [self.output / ('stash-routing' + suffix + '.yaml') for suffix in ('', '.inline', '.remote')]
-        for item in query._read_yaml(paths).values():
-            self.assertNotIn('proxy-groups', item['data'])
-            self.assertIn('RULE-SET,apple-domain,Fruit', item['data']['rules'])
-            self.assertIn('RULE-SET,microsoft-domain,Work', item['data']['rules'])
+        for item in read_yaml_files(paths).values():
+            self.assertNotIn('proxy-groups', item)
+            self.assertIn('RULE-SET,apple-domain,Fruit', item['rules'])
+            self.assertIn('RULE-SET,microsoft-domain,Work', item['rules'])
         self.assertEqual(report['microsoft_group'], 'Work')
         self.assertFalse((self.output / 'rules/proxy-classical.yaml').exists())
-        (self.output / 'stash.yaml').write_bytes((self.output / 'stash-routing.yaml').read_bytes())
+        routing = RoutingChecks.read(self.output / 'stash-routing.yaml')
         cases = [('microsoft.example', None, 'Work'), ('testflight.github.example', None, 'Work'),
                  ('microsoft.apple.example', None, 'Fruit'), ('my-microsoft.otherhost.example', None, 'Work'),
                  ('safe.microsoft.example', None, 'DIRECT'), ('ads.microsoft.example', None, 'REJECT'),
                  ('download.microsoft.example', None, 'DIRECT'),
                  ('other.example', '198.51.100.1', 'Custom Proxy'),
                  ('unknown.example', '198.51.100.1', 'Work'),
+                 (None, '2001:db8:1::7', 'Fruit'), (None, '2001:db8:2::7', 'Work'),
+                 ('other.example', '2001:db8:2::7', 'Custom Proxy'),
                  ('apple.example', '198.51.100.1', 'Fruit')]
         for host, address, expected in cases:
             with self.subTest(host=host, address=address):
-                self.assertEqual(query.query(self.output, host, address)['first_match']['policy'], expected)
+                self.assertEqual(routing.route(host, address)[0], expected)
         apple_files = {p.name: p.read_bytes() for p in (self.output / 'rules').glob('apple-*.yaml')}
         self.add_source('MicrosoftService', 'proxy', microsoft)
         self.build(proxy_group='Custom Proxy', apple_group='Fruit', microsoft_group='Work')
         self.assertEqual(list((self.output / 'rules').glob('microsoft-*.yaml')), [])
         for name, content in apple_files.items():
             self.assertEqual((self.output / 'rules' / name).read_bytes(), content)
-        config = next(iter(query._read_yaml([self.output / 'stash-routing.yaml']).values()))['data']
+        path = self.output / 'stash-routing.yaml'
+        config = read_yaml_files([path])[path]
         self.assertNotIn('proxy-groups', config)
         self.assertIn('RULE-SET,apple-domain,Fruit', config['rules'])
         self.assertFalse(any(rule.startswith('RULE-SET,microsoft-') for rule in config['rules']))
@@ -369,10 +382,10 @@ class RepeatedBuildTests(unittest.TestCase):
                 report = self.build('https://example.test/rules', apple_group=policy, microsoft_group=policy)
                 self.assertEqual((report['apple_group'], report['microsoft_group']), (policy, policy))
                 paths = [self.output / ('stash-routing' + suffix + '.yaml') for suffix in ('', '.inline', '.remote')]
-                for item in query._read_yaml(paths).values():
-                    self.assertNotIn('proxy-groups', item['data'])
-                    self.assertIn(f'RULE-SET,apple-domain,{policy}', item['data']['rules'])
-                    self.assertIn(f'RULE-SET,microsoft-domain,{policy}', item['data']['rules'])
+                for item in read_yaml_files(paths).values():
+                    self.assertNotIn('proxy-groups', item)
+                    self.assertIn(f'RULE-SET,apple-domain,{policy}', item['rules'])
+                    self.assertIn(f'RULE-SET,microsoft-domain,{policy}', item['rules'])
 
     def test_invalid_microsoft_policy_name_and_unreviewed_network_leave_outputs_unchanged(self):
         self.add_source('AppleService', 'apple', ['DOMAIN-SUFFIX,apple.example'])
