@@ -72,6 +72,27 @@ def string_list(value, context, allow_empty=False):
     return value
 
 
+def domain_syntax(value):
+    """Allow single labels and IP-like names, checking each ASCII label."""
+    return (len(value) <= 253 and re.fullmatch(r'[a-z0-9.-]+', value) is not None
+            and all(1 <= len(label) <= 63 and label[0] != '-' and label[-1] != '-'
+                    for label in value.split('.')))
+
+
+def asn_syntax(value):
+    return (value.isascii() and value.isdecimal() and not value.startswith('0')
+            and len(value) <= 10 and 1 <= int(value) <= 4294967295)
+
+
+def verify_primary_rule(rule):
+    fields = rule.split(',')
+    if fields[0] in ('DOMAIN', 'DOMAIN-SUFFIX'):
+        require(len(fields) == 2 and domain_syntax(fields[1]), f'Invalid primary domain: {rule}')
+    elif fields[0] == 'IP-ASN':
+        require(len(fields) >= 2 and fields[2:] in ([], ['no-resolve']) and asn_syntax(fields[1]),
+                f'Invalid primary IP-ASN: {rule}')
+
+
 class Domains:
     """Independent reverse-label trie, with explicit exact and subtree matches."""
 
@@ -90,10 +111,10 @@ class Domains:
         exact, suffixes = set(), set()
         for value in values:
             require('*' not in value and '?' not in value, f'Unexpected wildcard: {name}: {value}')
+            require(domain_syntax(value.removeprefix('+.')), f'Invalid domain: {name}: {value}')
             if value.startswith('+.'):
                 suffixes.add(value[2:])
             else:
-                require(not value.startswith(('.', '+')), f'Unexpected domain form: {value}')
                 exact.add(value)
         return cls(exact, suffixes)
 
@@ -185,10 +206,13 @@ class RoutingChecks:
             parts = rule.split(',')
             if parts[0] == 'MATCH':
                 break
-            if not personal and parts[:2] == ['RULE-SET', 'proxy-priority-domain']:
+            if (not personal and parts[0] == 'RULE-SET'
+                    and re.fullmatch(r'proxy-priority-domain(?:-[0-9]{3,})?', parts[1])):
                 continue
             if parts[0] == 'RULE-SET' and self.provider_matches(parts[1], host, address):
                 yield parts[2], parts[1]
+            if parts[0] == 'DOMAIN' and host == parts[1]:
+                yield parts[2], None
             if parts[0] == 'DOMAIN-SUFFIX' and host is not None:
                 if host == parts[1] or host.endswith('.' + parts[1]):
                     yield parts[2], None
@@ -201,6 +225,22 @@ def effective_group(entry):
     if entry['group'] == 'direct' and entry.get('priority_hint') == 'direct-priority':
         return 'direct-priority'
     return entry['group']
+
+
+def reviewed_primary_rules(entry, payload):
+    """Reconstruct the expected set before adding any other source's rules."""
+    rules = set(payload)
+    if 'keywords_as_suffixes' in entry:
+        reviewed = string_list(entry['keywords_as_suffixes'], 'keywords_as_suffixes')
+        require(entry['group'] == 'allow' and len(set(reviewed)) == len(reviewed),
+                'Keyword conversions require distinct allowlist entries')
+        for host in reviewed:
+            keyword = 'DOMAIN-KEYWORD,' + host
+            require('.' in host and domain_syntax(host) and keyword in rules,
+                    f'Invalid or missing reviewed keyword: {keyword}')
+            rules.remove(keyword)
+            rules.add('DOMAIN-SUFFIX,' + host)
+    return rules
 
 
 def read_local_supplement(path):
@@ -340,6 +380,15 @@ def verify_local_supplement_output(entries, bucket_payloads, report, service_rem
                     f'Local domain supplement leaked to non-domain annotations: {name}')
 
 
+def verify_ai_domain_conflicts(additions):
+    for group, other in (('direct-priority', 'proxy'), ('proxy', 'direct-priority')):
+        domains = Domains(suffixes={rule.split(',')[1] for rule in additions[group]
+                                    if rule.startswith('DOMAIN-SUFFIX,')})
+        for rule in additions[other]:
+            require(not domains.covers_subtree(rule.split(',')[1]),
+                    f'AI {group} suffix covers {other} rule: {rule}')
+
+
 def verify_ai_supplement(root, policy_path, documents, report, audit, raw):
     """Independently rebuild the reviewed AI domain contribution from both formats."""
     descriptor = os.open(policy_path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
@@ -429,6 +478,7 @@ def verify_ai_supplement(root, policy_path, documents, report, audit, raw):
             additions[decision].add(rule)
         decisions[rule] = decision
     require(set(decisions) == set(memberships), 'AI policy does not cover every upstream rule')
+    verify_ai_domain_conflicts(additions)
     for rule in ('DOMAIN,api.statsig.com', 'DOMAIN-SUFFIX,api.statsig.com',
                  'DOMAIN-SUFFIX,sentry.io', 'DOMAIN,storage.googleapis.com'):
         require(decisions.get(rule) == 'exclude', f'Shared/telemetry AI dependency must remain excluded: {rule}')
@@ -506,8 +556,9 @@ def verify_service_routing(policy_path, report, raw, service):
                     and not any(ord(char) < 32 for char in entry['reason']), f'Invalid shared {label} entry')
             rule = entry['rule']
             require(type(rule) is str, f'Invalid shared {label} rule')
-            valid = bool(re.fullmatch(r'DOMAIN(?:-SUFFIX)?,[a-z0-9-]+(?:\.[a-z0-9-]+)+', rule))
             fields = rule.split(',')
+            valid = (len(fields) == 2 and fields[0] in ('DOMAIN', 'DOMAIN-SUFFIX')
+                     and '.' in fields[1] and domain_syntax(fields[1]))
             if service == 'microsoft' and len(fields) >= 2:
                 if fields[0] == 'DOMAIN-KEYWORD':
                     valid = len(fields) == 2 and bool(re.fullmatch(r'[A-Za-z0-9._-]+', fields[1]))
@@ -516,8 +567,7 @@ def verify_service_routing(policy_path, report, raw, service):
                     valid = (fields[2:] == ['no-resolve']
                              and network.version == (4 if fields[0] == 'IP-CIDR' else 6))
                 elif fields[0] == 'IP-ASN':
-                    valid = (fields[2:] == ['no-resolve'] and bool(re.fullmatch(r'[1-9][0-9]*', fields[1]))
-                             and int(fields[1]) <= 4294967295)
+                    valid = fields[2:] == ['no-resolve'] and asn_syntax(fields[1])
             require(valid, f'Invalid shared {label} rule: {rule}')
             require(rule not in shared and rule in raw[service], f'Duplicate/stale shared {label} rule: {rule}')
             shared.add(rule)
@@ -531,7 +581,7 @@ def verify_service_routing(policy_path, report, raw, service):
     for rule in service_rules:
         fields = rule.split(',')
         if fields[0] in ('DOMAIN', 'DOMAIN-SUFFIX'):
-            require(len(fields) == 2 and re.fullmatch(r'[a-z0-9-]+(?:\.[a-z0-9-]+)*', fields[1]),
+            require(len(fields) == 2 and domain_syntax(fields[1]),
                     f'Invalid service domain syntax before coverage: {rule}')
         elif fields[0] in ('IP-CIDR', 'IP-CIDR6') and fields[2:] == ['no-resolve']:
             network = ipaddress.ip_network(fields[1], strict=True)
@@ -546,7 +596,7 @@ def verify_service_routing(policy_path, report, raw, service):
         fields = rule.split(',')
         kind, value = fields[:2]
         if kind in ('DOMAIN', 'DOMAIN-SUFFIX'):
-            require(len(fields) == 2 and re.fullmatch(r'[a-z0-9-]+(?:\.[a-z0-9-]+)*', value),
+            require(len(fields) == 2 and domain_syntax(value),
                     f'Invalid candidate domain syntax before coverage: {rule}')
         if kind == 'DOMAIN':
             return domains.matches(value)
@@ -589,6 +639,11 @@ def verify(args):
     entries = classification['entries']
     report = json.loads((output / 'report.json').read_text())
     proxy = report['proxy_group']
+    checkout = root.parent.parent if root.parts[-2:] == ('rule', 'Clash') else root
+    revision = 'unknown'
+    if (checkout / '.git').exists():
+        revision = subprocess.check_output(['git', '-C', str(checkout), 'rev-parse', 'HEAD'], text=True).strip()
+    require(report['source_commit'] == revision, 'Primary source revision differs')
     actual_directories = {p.parent.relative_to(root).as_posix() for p in root.rglob('*.yaml')}
     require(set(entries) == actual_directories - LEGACY, 'Classification does not cover the source directories')
     require(len(entries) == report['classified_sources'], 'Classified source count mismatch')
@@ -606,6 +661,8 @@ def verify(args):
     ai_root = args.ai_source.resolve()
     ai_paths = sorted((ai_root / 'data/providers').glob('*.yaml')) + sorted((ai_root / 'rules/clash').glob('*.yaml'))
     documents = read_yaml_files(source_paths + generated_paths + ai_paths)
+    audit = json.loads((output / 'source-audit.json').read_text())
+    primary_audit = {row['directory']: row for row in audit if row.get('repository') == 'blackmatrix7/ios_rule_script'}
     raw = {group: set() for group in GROUPS}
     source_payloads = {}
     total_count = 0
@@ -614,8 +671,16 @@ def verify(args):
         source_payloads[directory] = payload
         total_count += len(payload)
         group = effective_group(entry)
+        expected = dict(entry, directory=directory, effective_group=group, input_rule_count=len(payload),
+                        repository='blackmatrix7/ios_rule_script',
+                        sha256=hashlib.sha256((root / entry['source']).read_bytes()).hexdigest())
+        require(primary_audit.get(directory) == expected, f'Primary source audit differs: {directory}')
+        reviewed = reviewed_primary_rules(entry, payload)
         if group != 'exclude':
-            raw[group].update(payload)
+            raw[group].update(reviewed)
+    for rules in raw.values():
+        for rule in rules:
+            verify_primary_rule(rule)
     require(total_count == report['all_sources_rule_count'], 'Total source count mismatch')
     require(sum(effective_group(e) != 'exclude' for e in entries.values()) == report['included_sources'],
             'Included source count mismatch')
@@ -623,7 +688,6 @@ def verify(args):
 
     original_non_domains = {group: {rule for rule in rules if not rule.startswith(('DOMAIN,', 'DOMAIN-SUFFIX,'))}
                             for group, rules in raw.items()}
-    audit = json.loads((output / 'source-audit.json').read_text())
     local_entries = verify_local_supplement(args.local_supplement.absolute(), report, audit, raw)
     expected_audit_counts = {
         'blackmatrix7/ios_rule_script': len(entries),
@@ -715,7 +779,7 @@ def verify(args):
                 proof_networks += len(original_networks)
                 indexes[name] = ranges
             else:
-                require(set(values) == original_classical, f'Classical rules/options changed: {name}')
+                require(values == sorted(original_classical), f'Classical rules, order or options changed: {name}')
     actual_providers = {name for name, values in bucket_payloads.items() if values}
     require(not {'proxy-priority-classical', 'proxy-priority-ipcidr'} & actual_providers,
             'Personal proxy priority must remain domain-only')
@@ -834,11 +898,26 @@ def verify(args):
     require(route(host='5471782.fls.doubleclick.net')[0] == 'DIRECT', 'Known whitelist conflict fails')
     require(route(host='doubleclick.net')[0] == 'REJECT', 'Ad suffix apex not rejected')
     require(route(host='unlisted.doubleclick.net')[0] == 'REJECT', 'Ad suffix subdomain not rejected')
-    for host in ('icloud.com', 'api.icloud.com'):
-        require(route(host=host, personal=False) == ('DIRECT', 'allow-classical'),
-                f'Original iCloud keyword whitelist must precede Apple routing: {host}')
-        expected = (proxy, 'proxy-priority-domain') if personally_overridden(host) else ('DIRECT', 'allow-classical')
-        require(route(host=host) == expected, f'iCloud whitelist/personal priority differs: {host}')
+    # Test the entire intersection with the old substring matches, excluding
+    # the two intended domain trees. A personal rule may override the baseline.
+    suffixes = ('icloud.com', 'trip.com')
+    for suffix in suffixes:
+        for host in (suffix, 'api.' + suffix):
+            require(route(host, personal=False) == ('DIRECT', 'allow-domain'),
+                    f'Reviewed allowlist suffix lost: {host}')
+        for host in ('near-' + suffix, suffix + '.invalid'):
+            require(not any(name in ('allow-domain', 'allow-classical')
+                            for _, name in routing.matches(host, personal=False)),
+                    f'Allowlist suffix crossed a domain boundary: {host}')
+    for name, policy in (('reject-domain', 'REJECT'), ('proxy-domain', proxy)):
+        count = 0
+        for value in bucket_payloads[name]:
+            host = value.removeprefix('+.')
+            if any(suffix in host and host != suffix and not host.endswith('.' + suffix) for suffix in suffixes):
+                require(route(host, personal=False) == (policy, name), f'Allowlist shadows {name}: {host}')
+                count += 1
+        require(count > 0, f'No allowlist boundary probes for {name}')
+        print(f'PASS allowlist boundaries: {count} unrelated {name} entries retain their routes', flush=True)
 
     exceptions = ('ChinaDNS', 'SteamCN', 'Game/GameDownloadCN', 'Cloudflarecn', 'ClubhouseIP')
     exception_probes = 0
@@ -898,6 +977,17 @@ def verify(args):
         'api-iam.intercom.io': 'REJECT',
         'icloud.com': 'DIRECT',
         'api.icloud.com': 'DIRECT',
+        'trip.com': 'DIRECT',
+        'api.trip.com': 'DIRECT',
+        'login-icloud.com': 'REJECT',
+        'httpdns.huaweicloud.com': 'REJECT',
+        'admatcher.videostrip.com': 'REJECT',
+        'eu-west-101.myhuaweicloud.com': proxy,
+        'trae-api-sg.mchost.guru': proxy,
+        'probe.trae-api-sg.mchost.guru': proxy,
+        'mchost.guru': 'DIRECT',
+        'cn.mchost.guru': 'DIRECT',
+        'trae.cn': 'DIRECT',
     }
     if 'apple-classical' in actual_providers:
         representative_hosts.update({
@@ -910,6 +1000,8 @@ def verify(args):
             'microsoft.com': microsoft, 'www.microsoft.com': microsoft,
             'github.com': microsoft, 'testflight.github.com': microsoft,
             'bing.com': microsoft, 'onedrive.live.com': microsoft,
+            '1drv.ms': microsoft, 'onedrive.com': microsoft,
+            '51drv.com': 'DIRECT', 'hellogithub.com': 'DIRECT', 'firestonedrivestore.com': proxy,
             'c.office.com': 'DIRECT', 'dl.delivery.mp.microsoft.com': 'DIRECT',
             'telemetry.microsoft.com': 'REJECT', 'vortex.data.microsoft.com': 'REJECT',
         })

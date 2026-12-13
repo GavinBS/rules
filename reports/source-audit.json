@@ -6111,9 +6111,13 @@
     ],
     "group": "allow",
     "input_rule_count": 267,
+    "keywords_as_suffixes": [
+      "icloud.com",
+      "trip.com"
+    ],
     "priority_hint": "before-reject",
     "provider_name": "Direct",
-    "reason": "The README identifies an allowlist for entries that filtering should not block; evaluate it before filtering.",
+    "reason": "Evaluate this allowlist before filtering. Restrict the two reviewed keywords to their domain trees to avoid bypassing filtering and proxy rules for unrelated names such as login-icloud.com and videostrip.com.",
     "repository": "blackmatrix7/ios_rule_script",
     "sha256": "059ab2909b5c55fde7d7cb7b0c171dea2566c6e8d0d9e0bed5947db5452dfbdc",
     "source": "Direct/Direct_No_Resolve.yaml"
@@ -13964,10 +13968,10 @@
     "source": "rules/clash/bolt.yaml"
   },
   {
-    "adopted_count": 21,
+    "adopted_count": 20,
     "decision_counts": {
-      "direct-priority": 21,
-      "exclude": 0,
+      "direct-priority": 20,
+      "exclude": 1,
       "proxy": 0
     },
     "metadata_sha256": "f2b57cd9ccb72575caba73efca92f071b153965a615270afc7fa2876b645cf92",
@@ -13978,7 +13982,7 @@
     "rule_count": 21,
     "scope": "cn",
     "sha256": "e1b1c8362790e8b1693a34c87853fc296159e8346884edb0b34d5e2b063138e6",
-    "skipped_count": 0,
+    "skipped_count": 1,
     "source": "rules/clash/bytedance-ai-cn.yaml"
   },
   {

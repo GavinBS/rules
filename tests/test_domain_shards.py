@@ -13,7 +13,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from domain_shards import DEFAULT_MAX_RULES, split_annotation_sections, split_domain_file
+from domain_shards import DEFAULT_MAX_RULES, shard_capacity_warnings, split_annotation_sections, split_domain_file
 
 
 def generated(sections, name='direct-domain'):
@@ -37,6 +37,28 @@ def yaml_payloads(parts):
 
 
 class DomainShardTests(unittest.TestCase):
+    def test_capacity_warning_covers_unsplit_domains_from_eighty_five_percent(self):
+        providers = {'allow-domain': 29_749, 'apple-domain': 29_750, 'proxy-domain': 30_562,
+                     'direct-classical': 35_000, 'proxy-ipcidr': 50_000}
+        warnings = shard_capacity_warnings(providers, {})
+        self.assertEqual(len(warnings), 2)
+        self.assertIn('apple-domain has 29750/35000 rules (5250 remaining)', warnings[0])
+        self.assertIn('proxy-domain has 30562/35000 rules (4438 remaining)', warnings[1])
+        self.assertIn('1 over limit', shard_capacity_warnings({'proxy-domain': 35_001}, {})[0])
+
+    def test_capacity_warning_only_checks_final_shard_in_publication_order(self):
+        shards = {'direct-domain': ['direct-domain-001', 'direct-domain-002'],
+                  'reject-domain': ['reject-domain-999', 'reject-domain-1000']}
+        providers = {'direct-domain-001': 20, 'direct-domain-002': 16,
+                     'reject-domain-999': 20, 'reject-domain-1000': 17}
+        warnings = shard_capacity_warnings(providers, shards, max_rules=20)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn('reject-domain-1000 has 17/20 rules (3 remaining)', warnings[0])
+        providers['reject-domain-1000'] = 20
+        self.assertIn('0 remaining', shard_capacity_warnings(providers, shards, max_rules=20)[0])
+        providers['reject-domain-1000'] = 1
+        self.assertEqual(shard_capacity_warnings(providers, shards, max_rules=20), [])
+
     def test_small_files_remain_byte_identical_including_comments(self):
         content = generated([(['Example'], ['+.example.com'])])
         self.assertEqual(DEFAULT_MAX_RULES, 35_000)

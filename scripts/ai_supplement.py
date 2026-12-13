@@ -222,6 +222,19 @@ def _json_object(pairs):
     return value
 
 
+def _check_domain_conflicts(decisions):
+    """An adopted suffix covers its apex and descendants in either policy."""
+    for rule, decision in decisions.items():
+        if decision == 'exclude':
+            continue
+        labels = rule.split(',', 1)[1].split('.')
+        for index in range(len(labels)):
+            suffix = 'DOMAIN-SUFFIX,' + '.'.join(labels[index:])
+            other = decisions.get(suffix)
+            _require(other in (None, 'exclude', decision),
+                     f'cross-policy conflict: {other}/{suffix} covers {decision}/{rule}')
+
+
 def load_ai_supplement(source: Path, policy: Path) -> dict:
     """Return reviewed raw rules, source attribution, and reproducible audit data."""
     source, policy = Path(source), Path(policy)
@@ -286,6 +299,7 @@ def load_ai_supplement(source: Path, policy: Path) -> dict:
     _require(set(decisions) == set(ownership),
              f'rule inventory drift: added={sorted(set(ownership) - set(decisions))}, '
              f'removed={sorted(set(decisions) - set(ownership))}; review config/ai-supplement.json')
+    _check_domain_conflicts(decisions)
     raw = {group: set() for group in DECISIONS if group != 'exclude'}
     sources = {group: {} for group in raw}
     audit = []

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import hashlib
 import io
 import ipaddress
 import json
@@ -20,9 +21,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import build_stash_rules as builder
 
 if __package__:
-    from .test_stash_rules import RoutingChecks, read_yaml_files
+    from .test_stash_rules import (Domains, RoutingChecks, read_yaml_files,
+                                   reviewed_primary_rules, verify_primary_rule)
 else:
-    from test_stash_rules import RoutingChecks, read_yaml_files
+    from test_stash_rules import (Domains, RoutingChecks, read_yaml_files,
+                                  reviewed_primary_rules, verify_primary_rule)
 
 
 class RepeatedBuildTests(unittest.TestCase):
@@ -66,6 +69,48 @@ class RepeatedBuildTests(unittest.TestCase):
                 ('symlink', os.readlink(p)) if p.is_symlink() else ('file', p.read_bytes())
             for p in self.output.rglob('*') if p.is_file() or p.is_symlink()
         }
+
+    def test_plain_snapshot_does_not_inherit_enclosing_checkout_revision(self):
+        with patch.object(builder.subprocess, 'check_output', return_value='a' * 40 + '\n') as git:
+            self.assertEqual(builder.source_commit(self.source), 'unknown')
+            (self.root / '.git').mkdir()
+            self.assertEqual(builder.source_commit(self.root / 'upstream' / 'snapshot'), 'unknown')
+            git.assert_not_called()
+            # A linked worktree uses a .git file in place of a directory.
+            (self.source.parent.parent / '.git').write_text('gitdir: fixture\n')
+            self.assertEqual(builder.source_commit(self.source), 'a' * 40)
+
+    def test_domain_and_asn_boundaries_in_both_parsers(self):
+        domains = ('a', '192.0.2.1', 'a-b.example', 'a' * 63 + '.example')
+        for kind in ('DOMAIN', 'DOMAIN-SUFFIX'):
+            for host in domains:
+                rule = kind + ',' + host
+                with self.subTest(rule=rule):
+                    verify_primary_rule(rule)
+                    rendered = ('+.' if kind == 'DOMAIN-SUFFIX' else '') + host
+                    self.assertEqual(builder.split_rules([rule])[0]['domain'], [rendered])
+                    self.assertTrue(Domains.from_payload('fixture', [rendered]).matches(host))
+            for host in ('-bad.example', 'bad-.example', 'a.-b.c', 'a.b-.c', 'a..b', 'a' * 64 + '.example'):
+                rule = kind + ',' + host
+                with self.subTest(rule=rule):
+                    with self.assertRaises(ValueError):
+                        builder.split_rules([rule])
+                    with self.assertRaises(AssertionError):
+                        verify_primary_rule(rule)
+                    with self.assertRaises(AssertionError):
+                        Domains.from_payload('fixture', [('+.' if kind == 'DOMAIN-SUFFIX' else '') + host])
+        for option in ('', ',no-resolve'):
+            for value in ('1', '4294967295'):
+                rule = 'IP-ASN,' + value + option
+                verify_primary_rule(rule)
+                self.assertEqual(builder.split_rules([rule])[0]['classical'], [rule])
+            for value in ('0', '-1', '+1', '01', '1.5', 'AS123', '１２', '4294967296', '9' * 100):
+                rule = 'IP-ASN,' + value + option
+                with self.subTest(rule=rule):
+                    with self.assertRaisesRegex(ValueError, 'IP-ASN'):
+                        builder.split_rules([rule])
+                    with self.assertRaisesRegex(AssertionError, 'IP-ASN'):
+                        verify_primary_rule(rule)
 
     def test_second_build_removes_a_bucket_that_became_empty(self):
         self.build()
@@ -212,6 +257,42 @@ class RepeatedBuildTests(unittest.TestCase):
         classification = json.loads(self.classification.read_text())
         classification['entries'][name] = {'source': relative, 'group': group, 'reason': 'Routing fixture'}
         self.classification.write_text(json.dumps(classification))
+
+    def test_reviewed_allow_keyword_becomes_an_audited_suffix_only_in_its_source(self):
+        keyword = 'DOMAIN-KEYWORD,service.example'
+        self.add_source('Allow', 'allow', [keyword, 'DOMAIN-KEYWORD,unrelated'])
+        self.add_source('Reject', 'reject', ['DOMAIN-SUFFIX,notservice.example'])
+        self.set_rules(keyword, 'DOMAIN,other-service.example')
+        classification = json.loads(self.classification.read_text())
+        entry = classification['entries']['Allow']
+        entry['keywords_as_suffixes'] = ['service.example']
+        self.classification.write_text(json.dumps(classification))
+        self.build()
+        routing = RoutingChecks.read(self.output / 'stash-routing.yaml')
+        self.assertEqual(routing.payloads['allow-classical'], ['DOMAIN-KEYWORD,unrelated'])
+        self.assertEqual(routing.payloads['proxy-classical'], [keyword])
+        self.assertEqual(routing.payloads['allow-domain'], ['+.service.example'])
+        self.assertEqual(routing.route('api.service.example'), ('DIRECT', 'allow-domain'))
+        self.assertEqual(routing.route('notservice.example'), ('REJECT', 'reject-domain'))
+        self.assertEqual(routing.route('other-service.example'), ('PROXY', 'proxy-domain'))
+        self.assertEqual(routing.route('service.example.invalid'), ('PROXY', 'proxy-classical'))
+        audit = json.loads((self.output / 'source-audit.json').read_text())
+        record = next(row for row in audit if row['directory'] == 'Allow')
+        self.assertEqual(record['keywords_as_suffixes'], ['service.example'])
+        self.assertEqual(record['sha256'], hashlib.sha256((self.source / entry['source']).read_bytes()).hexdigest())
+        self.assertEqual(record['input_rule_count'], 2)
+
+    def test_keyword_review_rejects_stale_or_malformed_conversions(self):
+        payload = ['DOMAIN-KEYWORD,service.example']
+        for group, domains in (('proxy', ['service.example']), ('allow', ['missing.example']),
+                               ('allow', ['service.example'] * 2), ('allow', 'service.example'),
+                               ('allow', ['example']), ('allow', ['-bad.example']), ('allow', [])):
+            entry = {'group': group, 'keywords_as_suffixes': domains}
+            with self.subTest(entry=entry):
+                with self.assertRaises(ValueError):
+                    builder.narrow_allow_keywords('Fixture', entry, payload)
+                with self.assertRaises(AssertionError):
+                    reviewed_primary_rules(entry, payload)
 
     def test_apple_policy_references_preserve_exceptions_and_domain_before_ip_order(self):
         apple = ['DOMAIN-SUFFIX,apple.example', 'DOMAIN-SUFFIX,apple.com', 'DOMAIN-KEYWORD,apple-edge',
@@ -408,6 +489,8 @@ class RepeatedBuildTests(unittest.TestCase):
         self.build()
         before = self.snapshot()
         for rule in ('DOMAIN,*.microsoft.example', 'DOMAIN-SUFFIX,*.microsoft.example',
+                     'DOMAIN,-bad.microsoft.example', 'DOMAIN-SUFFIX,bad-.microsoft.example',
+                     'DOMAIN,' + 'x' * 64 + '.microsoft.example',
                      'IP-CIDR6,198.51.100.0/24,no-resolve'):
             self.set_rules(rule)
             with self.subTest(rule=rule), self.assertRaises(ValueError):

@@ -13,6 +13,8 @@ from pathlib import Path
 import re
 import stat
 
+from rule_syntax import valid_asn, valid_domain
+
 
 def _require(condition, message):
     if not condition:
@@ -28,17 +30,17 @@ def _object(pairs):
 
 
 def _valid_shared_rule(rule, service):
-    if re.fullmatch(r'DOMAIN(?:-SUFFIX)?,[a-z0-9-]+(?:\.[a-z0-9-]+)+', rule):
-        return True
+    parts = rule.split(',')
+    if len(parts) == 2 and parts[0] in ('DOMAIN', 'DOMAIN-SUFFIX'):
+        return '.' in parts[1] and valid_domain(parts[1])
     if service != 'microsoft':
         return False
-    parts = rule.split(',')
     if len(parts) == 2 and parts[0] == 'DOMAIN-KEYWORD':
         return bool(re.fullmatch(r'[A-Za-z0-9._-]+', parts[1]))
     if len(parts) != 3 or parts[2] != 'no-resolve':
         return False
     if parts[0] == 'IP-ASN':
-        return bool(re.fullmatch(r'[1-9][0-9]*', parts[1])) and int(parts[1]) <= 4294967295
+        return valid_asn(parts[1])
     if parts[0] in ('IP-CIDR', 'IP-CIDR6'):
         try:
             network = ipaddress.ip_network(parts[1], strict=True)
@@ -90,7 +92,7 @@ def _union(sources):
 
 
 def _checked_domain(value):
-    _require(re.fullmatch(r'[a-z0-9-]+(?:\.[a-z0-9-]+)*', value),
+    _require(valid_domain(value),
              f'invalid domain syntax before service extraction: {value}')
     return value
 

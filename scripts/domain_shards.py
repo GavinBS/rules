@@ -8,6 +8,7 @@ import json
 import re
 
 DEFAULT_MAX_RULES = 35_000
+SHARD_WARNING_PERCENT = 85
 _NAME = re.compile(r'[a-z][a-z0-9-]*-domain\Z')
 _SECTION_COUNT = re.compile(rb'  # ([1-9][0-9]*) rules\n\Z')
 
@@ -15,6 +16,25 @@ _SECTION_COUNT = re.compile(rb'  # ([1-9][0-9]*) rules\n\Z')
 def _require(condition, message):
     if not condition:
         raise ValueError('Domain shards: ' + message)
+
+
+def shard_capacity_warnings(providers: dict[str, int], shards: dict[str, list[str]],
+                            max_rules: int = DEFAULT_MAX_RULES) -> list[str]:
+    """Check unnumbered domain files and the last part of each split provider."""
+    _require(type(max_rules) is int and max_rules > 0, 'rule limit must be a positive integer')
+    candidates = {name for name in providers if _NAME.fullmatch(name)}
+    # Earlier parts are full by design. Use publication order even above part 999.
+    candidates.update(parts[-1] for parts in shards.values())
+    warnings = []
+    for name in sorted(candidates):
+        count = providers[name]
+        if count * 100 < max_rules * SHARD_WARNING_PERCENT:
+            continue
+        remaining = max_rules - count
+        status = f'{remaining} remaining' if remaining >= 0 else f'{-remaining} over limit'
+        warnings.append(f'WARNING domain shard capacity: {name} has {count}/{max_rules} rules ({status}). '
+                        'Review sharding and client upgrades in docs/upgrading.md.')
+    return warnings
 
 
 def _read_generated(name, content):

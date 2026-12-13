@@ -30,6 +30,18 @@
       "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
     },
     {
+      "rule": "DOMAIN-KEYWORD,1drv",
+      "reason": "Keep the upstream keyword after ordinary domains so 51drv.com stays direct. Microsoft suffix rules still cover 1drv.com and 1drv.ms."
+    },
+    {
+      "rule": "DOMAIN-KEYWORD,github",
+      "reason": "Keep the upstream keyword after ordinary domains so hellogithub.com stays direct. Explicit GitHub domains retain the Microsoft selector."
+    },
+    {
+      "rule": "DOMAIN-KEYWORD,onedrive",
+      "reason": "Keep the upstream keyword after ordinary domains so firestonedrivestore.com uses its proxy rule. Explicit OneDrive domains retain the Microsoft selector."
+    },
+    {
       "rule": "DOMAIN-KEYWORD,openaicom-api",
       "reason": "OpenAI/ChatGPT rules also included in Copilot sources; retain ordinary routing so the Microsoft selector does not control other AI services."
     },

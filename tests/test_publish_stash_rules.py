@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 import errno
 import importlib.util
@@ -52,7 +52,8 @@ class PublicationTests(unittest.TestCase):
         (self.stage / 'UPSTREAM-LICENSE.txt').write_text('upstream license\n')
 
     def collect(self, **options):
-        return publisher.assemble_publication(self.stage, self.output, 'GavinBS/rules', 'main', 'PASS\n', **options)
+        with redirect_stderr(io.StringIO()) as self.publication_stderr:
+            return publisher.assemble_publication(self.stage, self.output, 'GavinBS/rules', 'main', 'PASS\n', **options)
 
     def domain_stage(self, count=40):
         names = ('reject-domain', 'direct-domain')
@@ -109,6 +110,18 @@ class PublicationTests(unittest.TestCase):
         (self.stage / 'report.json').write_text(json.dumps(self.report))
         self.assertEqual(self.collect(domain_max_rules=7)[0], files)
 
+    def test_unsharded_domain_capacity_warning_reaches_console_and_validation_report(self):
+        self.report['providers']['proxy-domain'] = 9
+        self.report['provider_count'] = 2
+        self.write_stage()
+        (self.stage / 'rules/proxy-domain.yaml').write_text(
+            'payload:\n' + ''.join(f'  - "+.proxy-{i}.example"\n' for i in range(9)))
+        files, report = self.collect(domain_max_rules=10)
+        self.assertNotIn('provider_shards', report)
+        warning = self.publication_stderr.getvalue()
+        self.assertIn('WARNING domain shard capacity: proxy-domain has 9/10 rules', warning)
+        self.assertEqual(files['reports/validation.txt'], b'PASS\n' + warning.encode())
+
     def test_independent_shard_verifier_rejects_payload_and_config_mutations(self):
         base_url = self.domain_stage()
         files, report = self.collect(domain_max_rules=7)
@@ -149,9 +162,16 @@ class PublicationTests(unittest.TestCase):
             header = path.read_text().split('  - ', 1)[0]
             path.write_text(header + ''.join('  - ' + json.dumps(value) + '\n' for value in values))
         files, _ = self.collect(domain_max_rules=2)
+        self.assertIn('direct-domain-002 has 2/2 rules', self.publication_stderr.getvalue())
+        self.assertNotIn('direct-domain-001', self.publication_stderr.getvalue())
         publisher.apply_publication(self.output, files)
         (self.output / 'rules/unmanaged.yaml').write_text('unrelated: true\n')
         routing = verifier.RoutingChecks.read(self.output / 'stash.yaml')
+        self.assertEqual(list(routing.matches('time.example', '192.0.2.1')), [
+            ('DIRECT', None), ('Custom Proxy', 'proxy-ipcidr'),
+        ])
+        for host in ('child.time.example', 'nottime.example', 'time.example.invalid'):
+            self.assertEqual(routing.route(host), (None, None))
         self.assertEqual(list(routing.matches('api.shared.example', '192.0.2.1')), [
             ('REJECT', 'reject-domain-002'), ('Custom Proxy', 'proxy-ipcidr'), ('DIRECT', 'direct-domain-001'),
         ])
@@ -178,6 +198,36 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(publisher.apply_publication(self.output, smaller, check=True)['removed'], expected)
         publisher.apply_publication(self.output, smaller)
         self.assertEqual(sentinel.read_text(), 'user-owned file\n')
+
+    def test_edited_stale_shard_blocks_all_changes_before_publication(self):
+        self.domain_stage(count=4)
+        split, _ = self.collect(domain_max_rules=2)
+        publisher.apply_publication(self.output, split)
+        smaller, _ = self.collect(domain_max_rules=4)
+        stale = self.output / 'rules/reject-domain-002.yaml'
+        stale.write_bytes(b'local edits\n')
+
+        def snapshot():
+            return {path: path.read_bytes() for path in self.output.rglob('*') if path.is_file()}
+
+        before = snapshot()
+        for check in (True, False):
+            with self.subTest(check=check):
+                with self.assertRaisesRegex(ValueError, 'reject-domain-002.yaml.*SHA-256'):
+                    publisher.apply_publication(self.output, smaller, check=check)
+                self.assertEqual(snapshot(), before)
+
+    def test_stale_file_hash_is_rechecked_after_writes(self):
+        files, _ = self.collect()
+        publisher.apply_publication(self.output, files)
+        stale = self.output / 'rules/proxy-ipcidr.yaml'
+        smaller = dict(files)
+        del smaller['rules/proxy-ipcidr.yaml']
+        smaller['stash.yaml'] = b'new config\n'
+        with patch.object(publisher, 'atomic_write', side_effect=lambda *_: stale.write_bytes(b'edited\n')):
+            with self.assertRaisesRegex(ValueError, 'proxy-ipcidr.yaml.*SHA-256'):
+                publisher.apply_publication(self.output, smaller)
+        self.assertEqual(stale.read_bytes(), b'edited\n')
 
     def test_numbered_publication_paths_are_limited_to_two_domain_buckets(self):
         for name in ('direct-domain-001', 'reject-domain-099', 'direct-domain-1000'):
@@ -509,6 +559,26 @@ class PublicationTests(unittest.TestCase):
             publisher.apply_publication(self.output, files)
         self.assertEqual(list(outside.iterdir()), [])
 
+    def test_symlink_output_root_is_rejected_before_build_or_resolution(self):
+        target = self.root / 'destination'
+        self.output.symlink_to(target, target_is_directory=True)
+        for exists in (False, True):
+            if exists:
+                target.mkdir()
+            for supplied in (self.output, Path(os.path.relpath(self.output, Path.cwd()))):
+                with self.subTest(exists=exists, supplied=supplied):
+                    with patch.object(sys, 'argv', [str(SCRIPT), '--output', str(supplied)]), \
+                            patch.object(publisher.subprocess, 'run') as run, redirect_stderr(io.StringIO()) as stderr:
+                        with self.assertRaises(SystemExit) as failure:
+                            publisher.main()
+                    self.assertEqual(failure.exception.code, 1)
+                    self.assertIn('symlink as publication output root', stderr.getvalue())
+                    run.assert_not_called()
+                    with self.assertRaisesRegex(ValueError, 'symlink as publication output root'):
+                        publisher.apply_publication(supplied, {'stash.yaml': b'new config\n'})
+                    self.assertEqual(target.exists(), exists)
+                    self.assertFalse((target / 'stash.yaml').exists())
+
     def test_failed_validation_does_not_publish(self):
         self.output.mkdir()
         marker = self.output / 'stash.yaml'
@@ -623,6 +693,7 @@ class PublicationTests(unittest.TestCase):
         local = self.root / 'local.json'
         local.write_text('{"schema_version": 1, "entries": []}\n')
         self.report.update({
+            'source_commit': 'unknown',
             'classified_sources': 1, 'all_sources_rule_count': 1, 'included_sources': 1,
             'proxy_group': 'PROXY', 'ai_supplement': {'provider_count': 1},
             'local_supplement': {
@@ -632,7 +703,10 @@ class PublicationTests(unittest.TestCase):
         })
         (self.stage / 'report.json').write_text(json.dumps(self.report))
         (self.stage / 'source-audit.json').write_text(json.dumps([
-            {'repository': 'blackmatrix7/ios_rule_script'}, {'repository': 'VPSDance/ai-proxy-rules'},
+            {'repository': 'blackmatrix7/ios_rule_script', 'directory': 'Service',
+             'group': 'proxy', 'effective_group': 'proxy', 'source': rule.relative_to(source).as_posix(),
+             'input_rule_count': 1, 'sha256': publisher.hashlib.sha256(rule.read_bytes()).hexdigest()},
+            {'repository': 'VPSDance/ai-proxy-rules'},
         ]))
         return argparse.Namespace(repository='Example/rules', branch='main', source=source,
                                   output=self.output, classification=classification,

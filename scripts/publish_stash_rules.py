@@ -20,7 +20,7 @@ import sys
 import tempfile
 from urllib.parse import quote
 
-from domain_shards import DEFAULT_MAX_RULES, split_annotation_sections, split_domain_file
+from domain_shards import DEFAULT_MAX_RULES, shard_capacity_warnings, split_annotation_sections, split_domain_file
 
 WORKSPACE = Path(__file__).resolve().parents[1]
 MANIFEST = 'reports/publish-manifest.json'
@@ -193,8 +193,14 @@ def raw_base_url(repository, branch):
     return f'https://raw.githubusercontent.com/{repository}/{quote(branch, safe="")}/rules'
 
 
+def check_output_root(output):
+    if output.is_symlink():
+        raise ValueError(f'Refusing a symlink as publication output root: {output}')
+
+
 def managed_path(output, relative):
     """Constrain writes/deletions to this command's known publication files."""
+    check_output_root(output)
     if relative not in FIXED_FILES and RULE_FILE.fullmatch(relative) is None:
         raise ValueError(f'Not a managed publication path: {relative!r}')
     parts = PurePosixPath(relative).parts
@@ -215,14 +221,12 @@ def managed_path(output, relative):
 def prior_managed_files(output):
     path = managed_path(output, MANIFEST)
     if not path.exists():
-        return set()
+        return {}
     manifest = json.loads(path.read_text())
-    if manifest.get('schema_version') != 1 or not isinstance(manifest.get('files'), dict):
+    if (not isinstance(manifest, dict) or manifest.get('schema_version') != 1
+            or not isinstance(manifest.get('files'), dict)):
         raise ValueError('Unrecognized publication manifest; inspect it before rebuilding')
-    paths = set(manifest['files']) | {MANIFEST}
-    for relative in paths:
-        managed_path(output, relative)
-    return paths
+    return manifest['files']
 
 
 def verify_remote_config(stage, base_url):
@@ -270,6 +274,9 @@ def assemble_publication(stage, output, repository, branch, validation, domain_m
         files['LICENSES/ai-proxy-rules-MIT.txt'] = (stage / 'LICENSES/ai-proxy-rules-MIT.txt').read_bytes()
     report['publication'] = {'repository': repository, 'branch': branch, 'rules_base_url': base_url}
     shard_publication(files, report, base_url, domain_max_rules)
+    for warning in shard_capacity_warnings(report['providers'], report.get('provider_shards', {}), domain_max_rules):
+        print(warning, file=sys.stderr)
+        files['reports/validation.txt'] += (warning + '\n').encode('utf-8')
     files['README.md'] = config_readme(files['stash.yaml'])
     for relative in files:
         managed_path(output, relative)
@@ -311,20 +318,30 @@ def atomic_write(path, content):
             os.unlink(temporary)
 
 
+def verified_stale_path(output, relative, expected_hash):
+    path = managed_path(output, relative)
+    if hashlib.sha256(path.read_bytes()).hexdigest() != expected_hash:
+        raise ValueError(f'Refusing to delete {relative}: SHA-256 differs from {MANIFEST}')
+    return path
+
+
 def apply_publication(output, files, check=False):
     previous = prior_managed_files(output)
     # Validate every target and stale path before writing even the first file.
-    paths = {relative: managed_path(output, relative) for relative in set(files) | previous}
+    paths = {relative: managed_path(output, relative) for relative in files.keys() | previous.keys()}
     changed = sorted(relative for relative, data in files.items()
                      if not paths[relative].is_file() or paths[relative].read_bytes() != data)
-    removed = sorted(relative for relative in previous - set(files) if paths[relative].exists())
+    removed = sorted(relative for relative in previous.keys() - files.keys() if paths[relative].exists())
+    for relative in removed:
+        verified_stale_path(output, relative, previous[relative])
     if not check:
         # The manifest is the last write. A subsequent git commit snapshots the
         # complete publication; no remote branch is touched by this script.
         for relative in [r for r in changed if r != MANIFEST]:
             atomic_write(paths[relative], files[relative])
+        # A stale shard might have been edited while writing the new files.
         for relative in removed:
-            paths[relative].unlink()
+            verified_stale_path(output, relative, previous[relative]).unlink()
         if MANIFEST in changed:
             atomic_write(paths[MANIFEST], files[MANIFEST])
     return {'changed': changed, 'removed': removed, 'check': check}
@@ -333,6 +350,7 @@ def apply_publication(output, files, check=False):
 def publish(args):
     base_url = raw_base_url(args.repository, args.branch)
     source = args.source.resolve()
+    check_output_root(args.output)
     output = args.output.resolve()
     classification = args.classification.resolve()
     # TemporaryDirectory is new on every run: disappeared provider buckets can

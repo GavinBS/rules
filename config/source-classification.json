@@ -4612,7 +4612,11 @@
       "group": "allow",
       "priority_hint": "before-reject",
       "basis": "documented_exception",
-      "reason": "The README identifies an allowlist for entries that filtering should not block; evaluate it before filtering.",
+      "reason": "Evaluate this allowlist before filtering. Restrict the two reviewed keywords to their domain trees to avoid bypassing filtering and proxy rules for unrelated names such as login-icloud.com and videostrip.com.",
+      "keywords_as_suffixes": [
+        "icloud.com",
+        "trip.com"
+      ],
       "evidence": [
         "README.md:📵Advertising",
         "Direct/README.md"

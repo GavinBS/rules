@@ -1,6 +1,6 @@
 # direct-classical | 28 rules
 # Policy: DIRECT; earlier configuration rules take precedence.
-# Classical entries retain their order and options.
+# Classical rules are deduplicated and sorted lexicographically with options preserved.
 # Generated from reviewed inputs; source sections do not imply exclusive ownership.
 # Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
 payload:

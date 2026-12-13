@@ -1,16 +1,16 @@
 {
   "ai_supplement": {
-    "adopted_unique_count": 303,
+    "adopted_unique_count": 302,
     "decision_counts": {
-      "direct-priority": 67,
-      "exclude": 115,
+      "direct-priority": 66,
+      "exclude": 116,
       "proxy": 236
     },
     "policy_reviewed_commit": "90a2e0b38aae31065c5c48ca2c90502176473ec2",
-    "policy_sha256": "f4efbe334c93bc88595bb78844f0602d31c2bf6cddbf7c53f54a90abe7180c02",
+    "policy_sha256": "570f412cfe4ff8b5b44127e2c2c831f637af221cc3b5b7649758b29cf676b2c5",
     "provider_count": 102,
     "repository": "VPSDance/ai-proxy-rules",
-    "skipped_unique_count": 115,
+    "skipped_unique_count": 116,
     "source_commit": "90a2e0b38aae31065c5c48ca2c90502176473ec2",
     "unique_rule_count": 418
   },
@@ -19,7 +19,7 @@
   "annotation_sections": {
     "allow-classical": [
       {
-        "entries": 72,
+        "entries": 70,
         "merged": false,
         "sources": [
           "Direct"
@@ -43,7 +43,7 @@
         ]
       },
       {
-        "entries": 191,
+        "entries": 193,
         "merged": false,
         "sources": [
           "Direct"
@@ -2539,7 +2539,7 @@
         ]
       },
       {
-        "entries": 21,
+        "entries": 20,
         "merged": false,
         "sources": [
           "AI / ByteDance AI (China)"
@@ -2700,26 +2700,11 @@
         "entries": 1,
         "merged": false,
         "sources": [
-          "Microsoft",
-          "OneDrive"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "GitHub"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
           "Microsoft"
         ]
       },
       {
-        "entries": 4,
+        "entries": 3,
         "merged": false,
         "sources": [
           "Microsoft",
@@ -2768,7 +2753,22 @@
         ]
       },
       {
-        "entries": 3,
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "ProxyLite"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Microsoft",
+          "OneDrive"
+        ]
+      },
+      {
+        "entries": 2,
         "merged": false,
         "sources": [
           "ProxyLite"
@@ -2946,6 +2946,13 @@
         ]
       },
       {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "GitHub"
+        ]
+      },
+      {
         "entries": 2,
         "merged": false,
         "sources": [
@@ -3076,6 +3083,14 @@
         "merged": false,
         "sources": [
           "Olevod"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Microsoft",
+          "OneDrive"
         ]
       },
       {
@@ -8420,8 +8435,8 @@
   ],
   "by_group_before_compaction": {
     "allow": {
-      "classical": 72,
-      "domain": 464,
+      "classical": 70,
+      "domain": 466,
       "ipcidr": 18
     },
     "apple": {
@@ -8436,16 +8451,16 @@
     },
     "direct-priority": {
       "classical": 0,
-      "domain": 149,
+      "domain": 148,
       "ipcidr": 85
     },
     "microsoft": {
-      "classical": 7,
+      "classical": 4,
       "domain": 709,
       "ipcidr": 0
     },
     "proxy": {
-      "classical": 148,
+      "classical": 151,
       "domain": 37305,
       "ipcidr": 7078
     },
@@ -8464,9 +8479,9 @@
     "allow": 558,
     "apple": 3016,
     "direct": 400027,
-    "direct-priority": 239,
-    "microsoft": 737,
-    "proxy": 64469,
+    "direct-priority": 238,
+    "microsoft": 732,
+    "proxy": 64478,
     "proxy-priority": 117,
     "reject": 438440
   },
@@ -8541,10 +8556,11 @@
       ]
     },
     {
-      "exact_rule_overlap": 2,
+      "exact_rule_overlap": 3,
       "examples": [
         "DOMAIN,itunes.apple.com",
-        "DOMAIN-KEYWORD,buy.itunes.apple.com"
+        "DOMAIN-KEYWORD,buy.itunes.apple.com",
+        "DOMAIN-SUFFIX,icloud.com"
       ],
       "groups": [
         "allow",
@@ -8569,7 +8585,7 @@
       ]
     },
     {
-      "exact_rule_overlap": 48,
+      "exact_rule_overlap": 49,
       "examples": [
         "DOMAIN,analytics.strava.com",
         "DOMAIN,origin-a.akamaihd.net",
@@ -8651,7 +8667,7 @@
       ]
     },
     {
-      "exact_rule_overlap": 47,
+      "exact_rule_overlap": 46,
       "examples": [
         "DOMAIN-SUFFIX,biliapi.com",
         "DOMAIN-SUFFIX,biliapi.net",
@@ -8702,13 +8718,13 @@
     "STUN",
     "ZhihuAds"
   ],
-  "generated_at": "2026-12-01T08:25:08+08:00",
-  "included_exact_unique_rules_across_groups": 514318,
-  "included_rule_count_with_source_overlap": 907603,
+  "generated_at": "2026-12-13T19:09:33+08:00",
+  "included_exact_unique_rules_across_groups": 514316,
+  "included_rule_count_with_source_overlap": 907606,
   "included_sources": 672,
   "included_unique_rule_types": {
     "DOMAIN": 31315,
-    "DOMAIN-KEYWORD": 423,
+    "DOMAIN-KEYWORD": 421,
     "DOMAIN-SUFFIX": 453390,
     "IP-ASN": 9,
     "IP-CIDR": 22422,
@@ -8736,10 +8752,10 @@
   "microsoft_group": "Microsoft",
   "microsoft_routing": {
     "policy_file": "microsoft-routing.json",
-    "policy_sha256": "9da21ad29f25372dd746672710976e614ba0b3261aee2ed10916c13aa6abb4d6",
+    "policy_sha256": "64b5f010136b1b0840873204f581a69316c85ff1f599e26c4c8383d56ceb1725",
     "removed_from_normal": {
       "direct": 76,
-      "proxy": 489
+      "proxy": 487
     },
     "shared_rules": [
       "DOMAIN,api.statsig.com",
@@ -8749,6 +8765,9 @@
       "DOMAIN,openaicomproductionae4b.blob.core.windows.net",
       "DOMAIN,production-openaicom-storage.azureedge.net",
       "DOMAIN,static.cloudflareinsights.com",
+      "DOMAIN-KEYWORD,1drv",
+      "DOMAIN-KEYWORD,github",
+      "DOMAIN-KEYWORD,onedrive",
       "DOMAIN-KEYWORD,openaicom-api",
       "DOMAIN-SUFFIX,akadns.net",
       "DOMAIN-SUFFIX,algolia.net",
@@ -8796,7 +8815,8 @@
   },
   "notes": [
     "Counts include cross-policy overlap; no cross-policy suffix or CIDR merging is performed.",
-    "Source annotations regroup the globally compacted payload without restoring redundant entries; classical order is preserved.",
+    "Source annotations preserve the lexicographic order of deduplicated classical rules within each provider.",
+    "Source audit entries with keywords_as_suffixes restrict the listed allowlist keywords to their domain trees before compaction.",
     "An IP section names sources covering its whole range, or marks cross-source merging; partial overlap is not sole attribution.",
     "Exclusion means not appending that module separately; stable aggregate files can contain overlapping or inherited rules.",
     "PotatoChat resolving IP rules remain classical; all ipcidr providers are referenced with no-resolve.",
@@ -8812,14 +8832,14 @@
     "allow": 554,
     "apple": 1759,
     "direct": 135786,
-    "direct-priority": 234,
-    "microsoft": 716,
-    "proxy": 44531,
+    "direct-priority": 233,
+    "microsoft": 713,
+    "proxy": 44534,
     "proxy-priority": 117,
     "reject": 332072
   },
   "provider_count": 32,
-  "provider_entries_after_compaction": 480685,
+  "provider_entries_after_compaction": 480684,
   "provider_shards": {
     "direct-domain": [
       "direct-domain-001",
@@ -8841,8 +8861,8 @@
     ]
   },
   "providers": {
-    "allow-classical": 72,
-    "allow-domain": 464,
+    "allow-classical": 70,
+    "allow-domain": 466,
     "allow-ipcidr": 18,
     "apple-classical": 20,
     "apple-domain": 1573,
@@ -8853,11 +8873,11 @@
     "direct-domain-003": 35000,
     "direct-domain-004": 5687,
     "direct-ipcidr": 12477,
-    "direct-priority-domain": 145,
+    "direct-priority-domain": 144,
     "direct-priority-ipcidr": 85,
-    "microsoft-classical": 7,
+    "microsoft-classical": 4,
     "microsoft-domain": 679,
-    "proxy-classical": 148,
+    "proxy-classical": 151,
     "proxy-domain": 30562,
     "proxy-ipcidr": 4323,
     "proxy-priority-domain": 117,

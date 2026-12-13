@@ -18,13 +18,13 @@ import itertools
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
 import tempfile
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from rule_annotations import annotate_bucket, render_sections
+from rule_syntax import valid_asn, valid_domain
 from ai_supplement import load_ai_supplement
 from local_supplement import load_local_supplement
 from service_routing import apply_apple_routing, apply_microsoft_routing
@@ -176,6 +176,22 @@ def suffix_matches(host, suffixes):
     return any('.'.join(labels[i:]) in suffixes for i in range(len(labels)))
 
 
+def narrow_allow_keywords(directory, entry, payload):
+    """Apply only source-specific, reviewed keyword-to-suffix conversions."""
+    if 'keywords_as_suffixes' not in entry:
+        return payload
+    domains = entry['keywords_as_suffixes']
+    if (entry['group'] != 'allow' or not isinstance(domains, list) or not domains
+            or not all(isinstance(d, str) and '.' in d and valid_domain(d) for d in domains)
+            or len(set(domains)) != len(domains)):
+        raise ValueError(f'Invalid keywords_as_suffixes in {directory}')
+    replacements = {'DOMAIN-KEYWORD,' + d: 'DOMAIN-SUFFIX,' + d for d in domains}
+    missing = replacements.keys() - set(payload)
+    if missing:
+        raise ValueError(f'Stale allow keyword review in {directory}: {sorted(missing)}')
+    return [replacements.get(rule, rule) for rule in payload]
+
+
 def compact_domains(exact, suffixes):
     """Remove only semantically redundant entries within this policy bucket."""
     minimal = set()
@@ -213,7 +229,7 @@ def split_rules(rules):
         if option not in (None, 'no-resolve'):
             raise ValueError(f'Unexpected option: {rule}')
         if kind in ('DOMAIN', 'DOMAIN-SUFFIX'):
-            if option or not re.fullmatch(r'[a-z0-9-]+(?:\.[a-z0-9-]+)*', value):
+            if option or not valid_domain(value):
                 raise ValueError(f'Review new domain syntax before conversion: {rule}')
             # Single-label domains and strings resembling IPs remain DOMAIN rules.
             (exact if kind == 'DOMAIN' else suffixes).add(value)
@@ -229,6 +245,8 @@ def split_rules(rules):
         elif kind in ('DOMAIN-KEYWORD', 'PROCESS-NAME', 'IP-ASN'):
             if option and kind != 'IP-ASN':
                 raise ValueError(f'Unexpected no-resolve: {rule}')
+            if kind == 'IP-ASN' and not valid_asn(value):
+                raise ValueError(f'Invalid IP-ASN: {rule}')
             classical.add(rule)
         else:
             raise ValueError(f'Unsupported rule kind: {rule}')
@@ -351,9 +369,15 @@ def render_config(buckets, proxy_group, base_url=None, inline=False,
 
 
 def source_commit(root):
+    # A plain rule/Clash snapshot can live inside the publishing repository.
+    # Do not let git walk up to the enclosing checkout and report its HEAD.
+    checkout = root.parent.parent if root.parts[-2:] == ('rule', 'Clash') else root
+    if not (checkout / '.git').exists():
+        return 'unknown'
     try:
-        return subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True, stderr=subprocess.DEVNULL).strip()
-    except subprocess.CalledProcessError:
+        return subprocess.check_output(['git', '-C', str(checkout), 'rev-parse', 'HEAD'], text=True,
+                                       stderr=subprocess.DEVNULL).strip()
+    except (OSError, subprocess.CalledProcessError):
         return 'unknown'
 
 
@@ -395,7 +419,8 @@ def render_readme(report, classification):
         'Each policy is compacted separately. Exact domains remain exact; +.name includes the domain and its subdomains.',
         'Domain and CIDR compaction preserves coverage. Cross-policy overlap is resolved by rule order.',
         'Source sections identify contributing lists, not exclusive service ownership; aggregate sections use a representative source.',
-        'Classical entries retain their order and options. Each ipcidr reference uses no-resolve; resolving PotatoChat IP entries remain classical.',
+        'Each classical provider deduplicates and sorts rule strings lexicographically, retaining options.',
+        'Each ipcidr reference uses no-resolve. Resolving PotatoChat IP entries remain classical.',
         'Service entries are separated from ordinary policy buckets; reviewed shared infrastructure remains in ordinary routing.',
         'Excluding one source does not remove entries supplied by other aggregate lists.',
         '',
@@ -490,6 +515,7 @@ def build(args):
                       repository='blackmatrix7/ios_rule_script')
         record['sha256'] = hashlib.sha256((root / meta['source']).read_bytes()).hexdigest()
         audit.append(record)
+        payload = narrow_allow_keywords(directory, meta, payload)
         if group == 'exclude':
             continue
         raw[group].update(payload)
@@ -561,7 +587,7 @@ def build(args):
             elif behavior == 'ipcidr':
                 text += '# IP ranges; keep no-resolve on the RULE-SET reference.\n'
             else:
-                text += '# Classical entries retain their order and options.\n'
+                text += '# Classical rules are deduplicated and sorted lexicographically with options preserved.\n'
             text += '# Generated from reviewed inputs; source sections do not imply exclusive ownership.\n'
             if group == 'proxy-priority':
                 text += PRIORITY_ATTRIBUTION + '\n'
@@ -617,7 +643,8 @@ def build(args):
         'rule_order': [f'{g}-{b}' for g, b in ordered_buckets(buckets)],
         'notes': [
             'Counts include cross-policy overlap; no cross-policy suffix or CIDR merging is performed.',
-            'Source annotations regroup the globally compacted payload without restoring redundant entries; classical order is preserved.',
+            'Source annotations preserve the lexicographic order of deduplicated classical rules within each provider.',
+            'Source audit entries with keywords_as_suffixes restrict the listed allowlist keywords to their domain trees before compaction.',
             'An IP section names sources covering its whole range, or marks cross-source merging; partial overlap is not sole attribution.',
             'Exclusion means not appending that module separately; stable aggregate files can contain overlapping or inherited rules.',
             'PotatoChat resolving IP rules remain classical; all ipcidr providers are referenced with no-resolve.',

@@ -4062,8 +4062,8 @@
       "providers": [
         "bytedance-ai-cn"
       ],
-      "decision": "direct-priority",
-      "reason": "Identified upstream as a China-based AI service; direct routing follows filtering and precedes ordinary routing to avoid broader cloud-domain matches."
+      "decision": "exclude",
+      "reason": "Priority direct would override the Singapore Trae API at trae-api-sg.mchost.guru. Ordinary direct rules cover the shared parent after the API proxy rule."
     },
     {
       "rule": "DOMAIN-SUFFIX,mcprev.cn",
@@ -4481,7 +4481,7 @@
         "kiro"
       ],
       "decision": "proxy",
-      "reason": "Reviewed Amazon Q Developer、Kiro service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+      "reason": "Amazon Q Developer and Kiro share this service domain. Route it through the proxy after applying the filtering rules."
     },
     {
       "rule": "DOMAIN-SUFFIX,q.us-east-1.amazonaws.com",
@@ -4490,7 +4490,7 @@
         "kiro"
       ],
       "decision": "proxy",
-      "reason": "Reviewed Amazon Q Developer、Kiro service domain or dedicated resource host; add a domain route while preserving earlier filtering rules."
+      "reason": "Amazon Q Developer and Kiro share this service domain. Route it through the proxy after applying the filtering rules."
     },
     {
       "rule": "DOMAIN-SUFFIX,qianwen.aliyun.com",

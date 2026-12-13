@@ -1,4 +1,4 @@
-# allow-domain | 464 rules
+# allow-domain | 466 rules
 # Policy: DIRECT; earlier configuration rules take precedence.
 # +.name includes the domain and its subdomains; plain names match exactly.
 # Generated from reviewed inputs; source sections do not imply exclusive ownership.
@@ -161,7 +161,7 @@ payload:
   - "log.mmstat.com"
 
   # Direct
-  # 191 rules
+  # 193 rules
   - "+.52pt.site"
   - "+.acg.rip"
   - "+.acm.org"
@@ -241,6 +241,7 @@ payload:
   - "+.hudbt.hust.edu.cn"
   - "+.i234.me"
   - "+.icetorrent.org"
+  - "+.icloud.com"
   - "+.ieee.org"
   - "+.j99.info"
   - "+.jiasule.com"
@@ -293,6 +294,7 @@ payload:
   - "+.tjupt.org"
   - "+.totheglory.im"
   - "+.tracking-protection.cdn.mozilla.net"
+  - "+.trip.com"
   - "+.trontv.com"
   - "+.uhdbits.org"
   - "+.upaiyun.com"

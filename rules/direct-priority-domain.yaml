@@ -1,4 +1,4 @@
-# direct-priority-domain | 145 rules
+# direct-priority-domain | 144 rules
 # Policy: DIRECT; earlier configuration rules take precedence.
 # +.name includes the domain and its subdomains; plain names match exactly.
 # Generated from reviewed inputs; source sections do not imply exclusive ownership.
@@ -26,7 +26,7 @@ payload:
   - "yiyan.baidu.com"
 
   # AI / ByteDance AI (China)
-  # 21 rules
+  # 20 rules
   - "+.coze.cn"
   - "+.cozeapp.net"
   - "+.cozebaas.cn"
@@ -41,7 +41,6 @@ payload:
   - "+.marscode.com.cn"
   - "+.mcbaas.work"
   - "+.mcdemo.show"
-  - "+.mchost.guru"
   - "+.mcprev.cn"
   - "+.tcwqqdy.guru"
   - "+.trae.cn"

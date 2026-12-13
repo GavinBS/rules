@@ -1,6 +1,6 @@
-# proxy-classical | 148 rules
+# proxy-classical | 151 rules
 # Policy: PROXY; earlier configuration rules take precedence.
-# Classical entries retain their order and options.
+# Classical rules are deduplicated and sorted lexicographically with options preserved.
 # Generated from reviewed inputs; source sections do not imply exclusive ownership.
 # Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
 payload:
@@ -10,8 +10,17 @@ payload:
 
   # ProxyLite (aggregate)
   # Remaining entries from a broader collection.
-  # 3 rules
+  # 1 rules
   - "DOMAIN-KEYWORD,.pinterest."
+
+  # Microsoft / OneDrive (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "DOMAIN-KEYWORD,1drv"
+
+  # ProxyLite (aggregate)
+  # Remaining entries from a broader collection.
+  # 2 rules
   - "DOMAIN-KEYWORD,1e100"
   - "DOMAIN-KEYWORD,abema"
 
@@ -126,6 +135,10 @@ payload:
   # 1 rules
   - "DOMAIN-KEYWORD,generativelanguage"
 
+  # GitHub
+  # 1 rules
+  - "DOMAIN-KEYWORD,github"
+
   # Google
   # 2 rules
   - "DOMAIN-KEYWORD,gmail"
@@ -205,6 +218,11 @@ payload:
   # Olevod
   # 1 rules
   - "DOMAIN-KEYWORD,olevod"
+
+  # Microsoft / OneDrive (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "DOMAIN-KEYWORD,onedrive"
 
   # OpenAI
   # 1 rules

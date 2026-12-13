@@ -1,11 +1,11 @@
-# allow-classical | 72 rules
+# allow-classical | 70 rules
 # Policy: DIRECT; earlier configuration rules take precedence.
-# Classical entries retain their order and options.
+# Classical rules are deduplicated and sorted lexicographically with options preserved.
 # Generated from reviewed inputs; source sections do not imply exclusive ownership.
 # Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
 payload:
   # Direct
-  # 72 rules
+  # 70 rules
   - "DOMAIN-KEYWORD,amp-api.podcasts.apple.com"
   - "DOMAIN-KEYWORD,anti-ad.net"
   - "DOMAIN-KEYWORD,api-adservices.apple.com"
@@ -23,7 +23,6 @@ payload:
   - "DOMAIN-KEYWORD,ess.apple.com"
   - "DOMAIN-KEYWORD,gsa.apple.com"
   - "DOMAIN-KEYWORD,humb.apple.com"
-  - "DOMAIN-KEYWORD,icloud.com"
   - "DOMAIN-KEYWORD,ls.apple.com"
   - "DOMAIN-KEYWORD,o.lencr.org"
   - "DOMAIN-KEYWORD,pkulaw"
@@ -31,7 +30,6 @@ payload:
   - "DOMAIN-KEYWORD,readcube"
   - "DOMAIN-KEYWORD,sciencedirect"
   - "DOMAIN-KEYWORD,ssl.apple.com"
-  - "DOMAIN-KEYWORD,trip.com"
   - "DOMAIN-KEYWORD,ttcdn-tos.kkimg.cc"
   - "DOMAIN-KEYWORD,vip.ffzy-online"
   - "DOMAIN-KEYWORD,vip.ffzy-play"

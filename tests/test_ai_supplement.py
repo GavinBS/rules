@@ -15,6 +15,11 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from ai_supplement import load_ai_supplement
 
+if __package__:
+    from .test_stash_rules import verify_ai_domain_conflicts
+else:
+    from test_stash_rules import verify_ai_domain_conflicts
+
 
 REPOSITORY = 'VPSDance/ai-proxy-rules'
 WORKSPACE = Path(__file__).resolve().parents[1]
@@ -85,6 +90,16 @@ class AISupplementTests(unittest.TestCase):
     def load(self):
         return load_ai_supplement(self.source, self.policy_path)
 
+    def set_domestic_rule(self, rule):
+        kind, host = rule.split(',')
+        field = 'domainSuffix' if kind == 'DOMAIN-SUFFIX' else 'domain'
+        self.providers['domestic']['groups'][0]['rules'] = {field: [host]}
+        self.payloads['domestic'] = [rule]
+        self.policy['providers']['domestic']['groups']['Core'] = [rule]
+        self.policy['rules'][-1]['rule'] = rule
+        self.write_sources()
+        self.write_policy()
+
     def test_loads_only_reviewed_domains_with_exact_source_audit(self):
         result = self.load()
         self.assertEqual(result['raw'], {
@@ -123,6 +138,44 @@ class AISupplementTests(unittest.TestCase):
         self.write_policy()
         with self.assertRaisesRegex(ValueError, 'domestic domain'):
             self.load()
+
+    def test_priority_direct_suffix_cannot_cover_proxy_subtree(self):
+        rule = 'DOMAIN-SUFFIX,trae-api-sg.mchost.guru'
+        self.providers['overseas']['groups'][0]['rules']['domainSuffix'].append('trae-api-sg.mchost.guru')
+        self.payloads['overseas'].append(rule)
+        self.policy['providers']['overseas']['groups']['Core'].append(rule)
+        self.policy['rules'].insert(0, {'rule': rule, 'providers': ['overseas'],
+                                        'decision': 'proxy', 'reason': 'Singapore API.'})
+        self.set_domestic_rule('DOMAIN-SUFFIX,mchost.guru')
+        with self.assertRaisesRegex(ValueError, 'direct-priority/DOMAIN-SUFFIX,mchost.guru covers proxy/' + rule):
+            self.load()
+        self.policy['rules'][-1]['decision'] = 'exclude'
+        self.write_policy()
+        self.assertIn(rule, self.load()['raw']['proxy'])
+
+    def test_cross_policy_conflicts_include_exact_hosts_and_both_directions(self):
+        for rule in ('DOMAIN-SUFFIX,hosting.example', 'DOMAIN-SUFFIX,api.hosting.example',
+                     'DOMAIN,overseas.example', 'DOMAIN,api.overseas.example',
+                     'DOMAIN-SUFFIX,api.cn.overseas.example'):
+            with self.subTest(rule=rule):
+                self.set_domestic_rule(rule)
+                with self.assertRaisesRegex(ValueError, 'cross-policy conflict'):
+                    self.load()
+
+    def test_exact_parent_and_partial_labels_do_not_overlap(self):
+        for rule in ('DOMAIN,hosting.example', 'DOMAIN-SUFFIX,notoverseas.example'):
+            with self.subTest(rule=rule):
+                self.set_domestic_rule(rule)
+                self.assertIn(rule, self.load()['raw']['direct-priority'])
+
+    def test_independent_checker_rejects_cross_policy_coverage_in_both_directions(self):
+        for parent, child in (('proxy', 'direct-priority'), ('direct-priority', 'proxy')):
+            for rule in ('DOMAIN,shared.example', 'DOMAIN,api.shared.example',
+                         'DOMAIN-SUFFIX,api.shared.example'):
+                with self.subTest(parent=parent, rule=rule), self.assertRaisesRegex(AssertionError, 'suffix covers'):
+                    verify_ai_domain_conflicts({parent: {'DOMAIN-SUFFIX,shared.example'}, child: {rule}})
+            verify_ai_domain_conflicts({parent: {'DOMAIN,shared.example', 'DOMAIN-SUFFIX,unrelated.example'},
+                                        child: {'DOMAIN-SUFFIX,api.shared.example', 'DOMAIN,notunrelated.example'}})
 
     def test_new_rule_fails_with_provider_and_added_rule_detail(self):
         self.providers['overseas']['groups'][0]['rules']['domainSuffix'].append('new.example')
@@ -272,14 +325,16 @@ class AISupplementTests(unittest.TestCase):
         policy = json.loads((WORKSPACE / 'config/ai-supplement.json').read_text())
         decisions = {entry['rule']: entry['decision'] for entry in policy['rules']}
         for rule in ('DOMAIN-SUFFIX,llamameta.net', 'DOMAIN-SUFFIX,metaaiusercontent.com',
-                     'DOMAIN-SUFFIX,qoder.com', 'DOMAIN-SUFFIX,claude.ai'):
+                     'DOMAIN-SUFFIX,qoder.com', 'DOMAIN-SUFFIX,claude.ai',
+                     'DOMAIN-SUFFIX,trae-api-sg.mchost.guru'):
             self.assertEqual(decisions[rule], 'proxy')
         for rule in ('DOMAIN,dashscope.aliyuncs.com', 'DOMAIN-SUFFIX,deepseek.com',
-                     'DOMAIN-SUFFIX,coze.cn'):
+                     'DOMAIN-SUFFIX,coze.cn', 'DOMAIN-SUFFIX,trae.cn'):
             self.assertEqual(decisions[rule], 'direct-priority')
         for rule in ('DOMAIN-SUFFIX,auth0.com', 'DOMAIN,storage.googleapis.com',
                      'DOMAIN,api.cloudflare.com', 'DOMAIN-SUFFIX,awsapps.com',
-                     'DOMAIN-SUFFIX,byteoversea.com', 'DOMAIN-KEYWORD,sentry'):
+                     'DOMAIN-SUFFIX,byteoversea.com', 'DOMAIN-KEYWORD,sentry',
+                     'DOMAIN-SUFFIX,mchost.guru'):
             self.assertEqual(decisions[rule], 'exclude')
         for rule, decision in decisions.items():
             if rule.split(',', 1)[0] not in ('DOMAIN', 'DOMAIN-SUFFIX'):
