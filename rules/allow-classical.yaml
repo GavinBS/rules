@@ -1,44 +1,21 @@
-# allow-classical | 70 rules
+# allow-classical | 47 rules
 # Policy: DIRECT; earlier configuration rules take precedence.
 # Classical rules are deduplicated and sorted lexicographically with options preserved.
 # Generated from reviewed inputs; source sections do not imply exclusive ownership.
 # Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
 payload:
   # Direct
-  # 70 rules
-  - "DOMAIN-KEYWORD,amp-api.podcasts.apple.com"
-  - "DOMAIN-KEYWORD,anti-ad.net"
-  - "DOMAIN-KEYWORD,api-adservices.apple.com"
-  - "DOMAIN-KEYWORD,api.smoot.apple.cn"
-  - "DOMAIN-KEYWORD,api.smoot.apple.com"
-  - "DOMAIN-KEYWORD,aw-s.tripcdn.com"
-  - "DOMAIN-KEYWORD,ax1x.com"
-  - "DOMAIN-KEYWORD,bfzycdn.com"
-  - "DOMAIN-KEYWORD,buy.itunes.apple.com"
-  - "DOMAIN-KEYWORD,cnki.net"
-  - "DOMAIN-KEYWORD,ctc.qzs.qzone.qq.com"
+  # 47 rules
   - "DOMAIN-KEYWORD,deepdyve"
   - "DOMAIN-KEYWORD,els-cdn"
-  - "DOMAIN-KEYWORD,elsevier"
-  - "DOMAIN-KEYWORD,ess.apple.com"
-  - "DOMAIN-KEYWORD,gsa.apple.com"
-  - "DOMAIN-KEYWORD,humb.apple.com"
-  - "DOMAIN-KEYWORD,ls.apple.com"
-  - "DOMAIN-KEYWORD,o.lencr.org"
   - "DOMAIN-KEYWORD,pkulaw"
-  - "DOMAIN-KEYWORD,push.apple.com"
   - "DOMAIN-KEYWORD,readcube"
-  - "DOMAIN-KEYWORD,sciencedirect"
-  - "DOMAIN-KEYWORD,ssl.apple.com"
-  - "DOMAIN-KEYWORD,ttcdn-tos.kkimg.cc"
   - "DOMAIN-KEYWORD,vip.ffzy-online"
   - "DOMAIN-KEYWORD,vip.ffzy-play"
   - "DOMAIN-KEYWORD,vip.kuaikan-cdn"
   - "DOMAIN-KEYWORD,vip.lz-cdn"
   - "DOMAIN-KEYWORD,wanfangdata"
   - "DOMAIN-KEYWORD,wb_ad"
-  - "DOMAIN-KEYWORD,weather-adge.apple.com"
-  - "DOMAIN-KEYWORD,weather-edge.apple.com"
   - "DOMAIN-KEYWORD,westlawchina"
   - "PROCESS-NAME,BaiduNetdisk_mac"
   - "PROCESS-NAME,BitComet"

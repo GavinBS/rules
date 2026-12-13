@@ -19,7 +19,7 @@
   "annotation_sections": {
     "allow-classical": [
       {
-        "entries": 70,
+        "entries": 47,
         "merged": false,
         "sources": [
           "Direct"
@@ -43,7 +43,7 @@
         ]
       },
       {
-        "entries": 193,
+        "entries": 218,
         "merged": false,
         "sources": [
           "Direct"
@@ -1675,13 +1675,6 @@
         "entries": 6,
         "merged": false,
         "sources": [
-          "NTPService"
-        ]
-      },
-      {
-        "entries": 6,
-        "merged": false,
-        "sources": [
           "OnePlus"
         ]
       },
@@ -2307,7 +2300,7 @@
         ]
       },
       {
-        "entries": 27222,
+        "entries": 27228,
         "merged": false,
         "sources": [
           "ChinaMaxNoIP"
@@ -2334,7 +2327,7 @@
     ],
     "direct-domain-004": [
       {
-        "entries": 3654,
+        "entries": 3649,
         "merged": false,
         "sources": [
           "ChinaMaxNoIP"
@@ -2662,6 +2655,13 @@
         "merged": false,
         "sources": [
           "Local supplement / Mainland video API routing"
+        ]
+      },
+      {
+        "entries": 82,
+        "merged": false,
+        "sources": [
+          "NTPService"
         ]
       },
       {
@@ -8420,7 +8420,7 @@
     "policy_file": "apple-routing.json",
     "policy_sha256": "5a3af9dd09234d23c7b7d13d56300c5daa6bd6873a35a89947cbc96ff8b71900",
     "removed_from_normal": {
-      "direct": 206,
+      "direct": 197,
       "proxy": 1506
     },
     "shared_rules": [
@@ -8435,8 +8435,8 @@
   ],
   "by_group_before_compaction": {
     "allow": {
-      "classical": 70,
-      "domain": 466,
+      "classical": 47,
+      "domain": 492,
       "ipcidr": 18
     },
     "apple": {
@@ -8446,12 +8446,12 @@
     },
     "direct": {
       "classical": 28,
-      "domain": 114216,
+      "domain": 114144,
       "ipcidr": 21542
     },
     "direct-priority": {
       "classical": 0,
-      "domain": 148,
+      "domain": 230,
       "ipcidr": 85
     },
     "microsoft": {
@@ -8476,10 +8476,10 @@
     }
   },
   "by_group_input_count": {
-    "allow": 558,
+    "allow": 561,
     "apple": 3016,
-    "direct": 400027,
-    "direct-priority": 238,
+    "direct": 399955,
+    "direct-priority": 320,
     "microsoft": 732,
     "proxy": 64478,
     "proxy-priority": 117,
@@ -8541,13 +8541,14 @@
       ]
     },
     {
-      "exact_rule_overlap": 6,
+      "exact_rule_overlap": 7,
       "examples": [
         "DOMAIN,ad.10010.com",
         "DOMAIN,awin1.com",
         "DOMAIN,logentries.com",
         "DOMAIN,secureimage.securedataimages.com",
         "DOMAIN,tracking.miui.com",
+        "DOMAIN-SUFFIX,api-adservices.apple.com",
         "DOMAIN-SUFFIX,weather-analytics-events.apple.com"
       ],
       "groups": [
@@ -8556,10 +8557,9 @@
       ]
     },
     {
-      "exact_rule_overlap": 3,
+      "exact_rule_overlap": 2,
       "examples": [
         "DOMAIN,itunes.apple.com",
-        "DOMAIN-KEYWORD,buy.itunes.apple.com",
         "DOMAIN-SUFFIX,icloud.com"
       ],
       "groups": [
@@ -8568,7 +8568,7 @@
       ]
     },
     {
-      "exact_rule_overlap": 47,
+      "exact_rule_overlap": 53,
       "examples": [
         "DOMAIN,alt1-mtalk.google.com",
         "DOMAIN,alt2-mtalk.google.com",
@@ -8585,7 +8585,7 @@
       ]
     },
     {
-      "exact_rule_overlap": 49,
+      "exact_rule_overlap": 51,
       "examples": [
         "DOMAIN,analytics.strava.com",
         "DOMAIN,origin-a.akamaihd.net",
@@ -8650,7 +8650,7 @@
       ]
     },
     {
-      "exact_rule_overlap": 22,
+      "exact_rule_overlap": 23,
       "examples": [
         "DOMAIN,cache.video.iqiyi.com",
         "DOMAIN,mobileso.bz.mgtv.com",
@@ -8684,7 +8684,7 @@
       ]
     },
     {
-      "exact_rule_overlap": 664,
+      "exact_rule_overlap": 663,
       "examples": [
         "DOMAIN,156zy.suyunbo.tv",
         "DOMAIN,1hdru-hls-otcnet.cdnvideo.ru",
@@ -8718,14 +8718,14 @@
     "STUN",
     "ZhihuAds"
   ],
-  "generated_at": "2026-12-13T19:09:33+08:00",
-  "included_exact_unique_rules_across_groups": 514316,
-  "included_rule_count_with_source_overlap": 907606,
+  "generated_at": "2026-12-13T20:42:26+08:00",
+  "included_exact_unique_rules_across_groups": 514323,
+  "included_rule_count_with_source_overlap": 907619,
   "included_sources": 672,
   "included_unique_rule_types": {
     "DOMAIN": 31315,
-    "DOMAIN-KEYWORD": 421,
-    "DOMAIN-SUFFIX": 453390,
+    "DOMAIN-KEYWORD": 399,
+    "DOMAIN-SUFFIX": 453419,
     "IP-ASN": 9,
     "IP-CIDR": 22422,
     "IP-CIDR6": 6644,
@@ -8754,7 +8754,7 @@
     "policy_file": "microsoft-routing.json",
     "policy_sha256": "64b5f010136b1b0840873204f581a69316c85ff1f599e26c4c8383d56ceb1725",
     "removed_from_normal": {
-      "direct": 76,
+      "direct": 75,
       "proxy": 487
     },
     "shared_rules": [
@@ -8816,7 +8816,7 @@
   "notes": [
     "Counts include cross-policy overlap; no cross-policy suffix or CIDR merging is performed.",
     "Source annotations preserve the lexicographic order of deduplicated classical rules within each provider.",
-    "Source audit entries with keywords_as_suffixes restrict the listed allowlist keywords to their domain trees before compaction.",
+    "Allowlist keywords in keywords_as_suffixes and keyword_replacements become domain suffixes before compaction. reviewed_keywords lists retained substring matches.",
     "An IP section names sources covering its whole range, or marks cross-source merging; partial overlap is not sole attribution.",
     "Exclusion means not appending that module separately; stable aggregate files can contain overlapping or inherited rules.",
     "PotatoChat resolving IP rules remain classical; all ipcidr providers are referenced with no-resolve.",
@@ -8829,17 +8829,17 @@
     "Large direct/reject domain sets are published in numbered files; ordered payloads and routing precedence are unchanged."
   ],
   "policy_bucket_rules_before_compaction": {
-    "allow": 554,
+    "allow": 557,
     "apple": 1759,
-    "direct": 135786,
-    "direct-priority": 233,
+    "direct": 135714,
+    "direct-priority": 315,
     "microsoft": 713,
     "proxy": 44534,
     "proxy-priority": 117,
     "reject": 332072
   },
   "provider_count": 32,
-  "provider_entries_after_compaction": 480684,
+  "provider_entries_after_compaction": 480763,
   "provider_shards": {
     "direct-domain": [
       "direct-domain-001",
@@ -8861,8 +8861,8 @@
     ]
   },
   "providers": {
-    "allow-classical": 70,
-    "allow-domain": 466,
+    "allow-classical": 47,
+    "allow-domain": 491,
     "allow-ipcidr": 18,
     "apple-classical": 20,
     "apple-domain": 1573,
@@ -8871,9 +8871,9 @@
     "direct-domain-001": 35000,
     "direct-domain-002": 35000,
     "direct-domain-003": 35000,
-    "direct-domain-004": 5687,
+    "direct-domain-004": 5682,
     "direct-ipcidr": 12477,
-    "direct-priority-domain": 144,
+    "direct-priority-domain": 226,
     "direct-priority-ipcidr": 85,
     "microsoft-classical": 4,
     "microsoft-domain": 679,

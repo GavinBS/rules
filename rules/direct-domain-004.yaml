@@ -1,4 +1,4 @@
-# direct-domain-004 | 5687 rules
+# direct-domain-004 | 5682 rules
 # Policy: DIRECT; earlier configuration rules take precedence.
 # +.name includes the domain and its subdomains; plain names match exactly.
 # Generated from reviewed inputs; source sections do not imply exclusive ownership.
@@ -6,12 +6,7 @@
 payload:
   # ChinaMaxNoIP (aggregate)
   # Remaining entries from a broader collection.
-  # 3654 rules
-  - "+.zhangjiee.com"
-  - "+.zhangjinyue.com"
-  - "+.zhangjunbk.com"
-  - "+.zhangkai.red"
-  - "+.zhangketong.com"
+  # 3649 rules
   - "+.zhangkongapp.com"
   - "+.zhangleglobal.com"
   - "+.zhanglinfeng09.com"

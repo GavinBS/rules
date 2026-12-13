@@ -177,19 +177,49 @@ def suffix_matches(host, suffixes):
 
 
 def narrow_allow_keywords(directory, entry, payload):
-    """Apply only source-specific, reviewed keyword-to-suffix conversions."""
-    if 'keywords_as_suffixes' not in entry:
+    """Expand reviewed source keywords in place and validate retained substrings."""
+    if not any(field in entry for field in ('keywords_as_suffixes', 'keyword_replacements', 'reviewed_keywords')):
         return payload
-    domains = entry['keywords_as_suffixes']
-    if (entry['group'] != 'allow' or not isinstance(domains, list) or not domains
-            or not all(isinstance(d, str) and '.' in d and valid_domain(d) for d in domains)
-            or len(set(domains)) != len(domains)):
+    if entry['group'] != 'allow':
+        raise ValueError(f'Keyword reviews require an allow source: {directory}')
+
+    def valid_domains(values):
+        return (isinstance(values, list) and values
+                and all(isinstance(d, str) and '.' in d and valid_domain(d) for d in values)
+                and len(set(values)) == len(values))
+
+    def valid_keyword(value):
+        return isinstance(value, str) and value and value == value.strip() and ',' not in value
+
+    domains = entry.get('keywords_as_suffixes', [])
+    if 'keywords_as_suffixes' in entry and not valid_domains(domains):
         raise ValueError(f'Invalid keywords_as_suffixes in {directory}')
-    replacements = {'DOMAIN-KEYWORD,' + d: 'DOMAIN-SUFFIX,' + d for d in domains}
-    missing = replacements.keys() - set(payload)
+    replacements = entry.get('keyword_replacements', {})
+    if 'keyword_replacements' in entry and (
+            not isinstance(replacements, dict) or not replacements
+            or not all(valid_keyword(k) and valid_domains(v) for k, v in replacements.items())):
+        raise ValueError(f'Invalid keyword_replacements in {directory}')
+    retained = entry.get('reviewed_keywords', [])
+    if 'reviewed_keywords' in entry and (
+            not isinstance(retained, list) or not retained or not all(map(valid_keyword, retained))
+            or len(set(retained)) != len(retained)):
+        raise ValueError(f'Invalid reviewed_keywords in {directory}')
+
+    reviewed = set(domains) | replacements.keys() | set(retained)
+    if len(reviewed) != len(domains) + len(replacements) + len(retained):
+        raise ValueError(f'Overlapping allow keyword reviews in {directory}')
+    keywords = {rule.removeprefix('DOMAIN-KEYWORD,') for rule in payload if rule.startswith('DOMAIN-KEYWORD,')}
+    missing = reviewed - keywords
     if missing:
         raise ValueError(f'Stale allow keyword review in {directory}: {sorted(missing)}')
-    return [replacements.get(rule, rule) for rule in payload]
+    if 'reviewed_keywords' in entry and keywords - reviewed:
+        raise ValueError(f'Unreviewed allow keywords in {directory}: {sorted(keywords - reviewed)}')
+
+    targets = {d: [d] for d in domains}
+    targets.update(replacements)
+    expansions = {'DOMAIN-KEYWORD,' + key: ['DOMAIN-SUFFIX,' + d for d in values]
+                  for key, values in targets.items()}
+    return [item for rule in payload for item in expansions.get(rule, (rule,))]
 
 
 def compact_domains(exact, suffixes):
@@ -644,7 +674,7 @@ def build(args):
         'notes': [
             'Counts include cross-policy overlap; no cross-policy suffix or CIDR merging is performed.',
             'Source annotations preserve the lexicographic order of deduplicated classical rules within each provider.',
-            'Source audit entries with keywords_as_suffixes restrict the listed allowlist keywords to their domain trees before compaction.',
+            'Allowlist keywords in keywords_as_suffixes and keyword_replacements become domain suffixes before compaction. reviewed_keywords lists retained substring matches.',
             'An IP section names sources covering its whole range, or marks cross-source merging; partial overlap is not sole attribution.',
             'Exclusion means not appending that module separately; stable aggregate files can contain overlapping or inherited rules.',
             'PotatoChat resolving IP rules remain classical; all ipcidr providers are referenced with no-resolve.',

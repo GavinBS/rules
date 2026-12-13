@@ -7,11 +7,6 @@ payload:
   # ChinaMaxNoIP (aggregate)
   # Remaining entries from a broader collection.
   # 35000 rules
-  - "+.njbdhb.com"
-  - "+.njbestway.com"
-  - "+.njbhec.com"
-  - "+.njbhhb.net"
-  - "+.njbiaochen.com"
   - "+.njbmkj.com"
   - "+.njbnw.com"
   - "+.njbpvi.org"
@@ -35007,3 +35002,8 @@ payload:
   - "+.zhanghongliang.com"
   - "+.zhanghuang.com"
   - "+.zhangjet.com"
+  - "+.zhangjiee.com"
+  - "+.zhangjinyue.com"
+  - "+.zhangjunbk.com"
+  - "+.zhangkai.red"
+  - "+.zhangketong.com"

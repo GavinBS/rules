@@ -4612,10 +4612,55 @@
       "group": "allow",
       "priority_hint": "before-reject",
       "basis": "documented_exception",
-      "reason": "Evaluate this allowlist before filtering. Restrict the two reviewed keywords to their domain trees to avoid bypassing filtering and proxy rules for unrelated names such as login-icloud.com and videostrip.com.",
+      "reason": "Evaluate this allowlist before filtering. Limit 23 domain keywords to their own domain trees and Elsevier and ScienceDirect to five reviewed domain trees. Retain substring matching only for the 11 reviewed keywords.",
       "keywords_as_suffixes": [
+        "amp-api.podcasts.apple.com",
+        "anti-ad.net",
+        "api-adservices.apple.com",
+        "api.smoot.apple.cn",
+        "api.smoot.apple.com",
+        "aw-s.tripcdn.com",
+        "ax1x.com",
+        "bfzycdn.com",
+        "buy.itunes.apple.com",
+        "cnki.net",
+        "ctc.qzs.qzone.qq.com",
+        "ess.apple.com",
+        "gsa.apple.com",
+        "humb.apple.com",
         "icloud.com",
-        "trip.com"
+        "ls.apple.com",
+        "o.lencr.org",
+        "push.apple.com",
+        "ssl.apple.com",
+        "trip.com",
+        "ttcdn-tos.kkimg.cc",
+        "weather-adge.apple.com",
+        "weather-edge.apple.com"
+      ],
+      "keyword_replacements": {
+        "elsevier": [
+          "elsevier.com",
+          "elsevier.io",
+          "elsevier-ae.com"
+        ],
+        "sciencedirect": [
+          "sciencedirect.com",
+          "sciencedirectassets.com"
+        ]
+      },
+      "reviewed_keywords": [
+        "deepdyve",
+        "els-cdn",
+        "pkulaw",
+        "readcube",
+        "vip.ffzy-online",
+        "vip.ffzy-play",
+        "vip.kuaikan-cdn",
+        "vip.lz-cdn",
+        "wanfangdata",
+        "wb_ad",
+        "westlawchina"
       ],
       "evidence": [
         "README.md:📵Advertising",
@@ -7428,9 +7473,9 @@
     },
     "NTPService": {
       "group": "direct",
-      "priority_hint": "normal",
+      "priority_hint": "direct-priority",
       "basis": "explicit_default",
-      "reason": "Time synchronization in the root Other category; use direct routing by explicit default to avoid a dependency on the default connection.",
+      "reason": "Evaluate NTP time synchronization in direct-priority before proxy-domain and service providers so time sync never depends on proxy availability.",
       "evidence": [
         "README.md:🖥️Other",
         "NTPService/README.md"

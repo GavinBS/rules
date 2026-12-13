@@ -5149,15 +5149,6 @@ payload:
   - "+.sinogslb.net"
   - "+.speedin.shop"
 
-  # NTPService
-  # 6 rules
-  - "+.pool.ntp.org"
-  - "+.time.nist.gov"
-  - "+.time1.google.com"
-  - "+.time2.google.com"
-  - "+.time3.google.com"
-  - "+.time4.google.com"
-
   # OnePlus
   # 6 rules
   - "+.h2os.com"
@@ -8607,7 +8598,7 @@ payload:
 
   # ChinaMaxNoIP (aggregate)
   # Remaining entries from a broader collection.
-  # 27222 rules
+  # 27228 rules
   - "+.0.zone"
   - "+.00.net"
   - "+.000.link"
@@ -29400,6 +29391,7 @@ payload:
   - "+.cn-zhongrui.com"
   - "+.cn.eset.com"
   - "+.cn.net"
+  - "+.cn.pool.ntp.org"
   - "+.cn.sc.com"
   - "+.cn0-6.com"
   - "+.cn006.com"
@@ -35830,3 +35822,8 @@ payload:
   - "+.dunzhiwang.com"
   - "+.duoao.com"
   - "+.duobakeji.com"
+  - "+.duocaish.com"
+  - "+.duocaitou.com"
+  - "+.duocengban.org"
+  - "+.duochang.cc"
+  - "+.duodaa.com"

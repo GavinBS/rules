@@ -7,11 +7,6 @@ payload:
   # ChinaMaxNoIP (aggregate)
   # Remaining entries from a broader collection.
   # 35000 rules
-  - "+.duocaish.com"
-  - "+.duocaitou.com"
-  - "+.duocengban.org"
-  - "+.duochang.cc"
-  - "+.duodaa.com"
   - "+.duodanke.com"
   - "+.duodele.com"
   - "+.duodian.com"
@@ -35007,3 +35002,8 @@ payload:
   - "+.njavc.com"
   - "+.njbaisou.com"
   - "+.njbaoxun.com"
+  - "+.njbdhb.com"
+  - "+.njbestway.com"
+  - "+.njbhec.com"
+  - "+.njbhhb.net"
+  - "+.njbiaochen.com"

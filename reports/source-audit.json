@@ -6111,14 +6111,59 @@
     ],
     "group": "allow",
     "input_rule_count": 267,
+    "keyword_replacements": {
+      "elsevier": [
+        "elsevier.com",
+        "elsevier.io",
+        "elsevier-ae.com"
+      ],
+      "sciencedirect": [
+        "sciencedirect.com",
+        "sciencedirectassets.com"
+      ]
+    },
     "keywords_as_suffixes": [
+      "amp-api.podcasts.apple.com",
+      "anti-ad.net",
+      "api-adservices.apple.com",
+      "api.smoot.apple.cn",
+      "api.smoot.apple.com",
+      "aw-s.tripcdn.com",
+      "ax1x.com",
+      "bfzycdn.com",
+      "buy.itunes.apple.com",
+      "cnki.net",
+      "ctc.qzs.qzone.qq.com",
+      "ess.apple.com",
+      "gsa.apple.com",
+      "humb.apple.com",
       "icloud.com",
-      "trip.com"
+      "ls.apple.com",
+      "o.lencr.org",
+      "push.apple.com",
+      "ssl.apple.com",
+      "trip.com",
+      "ttcdn-tos.kkimg.cc",
+      "weather-adge.apple.com",
+      "weather-edge.apple.com"
     ],
     "priority_hint": "before-reject",
     "provider_name": "Direct",
-    "reason": "Evaluate this allowlist before filtering. Restrict the two reviewed keywords to their domain trees to avoid bypassing filtering and proxy rules for unrelated names such as login-icloud.com and videostrip.com.",
+    "reason": "Evaluate this allowlist before filtering. Limit 23 domain keywords to their own domain trees and Elsevier and ScienceDirect to five reviewed domain trees. Retain substring matching only for the 11 reviewed keywords.",
     "repository": "blackmatrix7/ios_rule_script",
+    "reviewed_keywords": [
+      "deepdyve",
+      "els-cdn",
+      "pkulaw",
+      "readcube",
+      "vip.ffzy-online",
+      "vip.ffzy-play",
+      "vip.kuaikan-cdn",
+      "vip.lz-cdn",
+      "wanfangdata",
+      "wb_ad",
+      "westlawchina"
+    ],
     "sha256": "059ab2909b5c55fde7d7cb7b0c171dea2566c6e8d0d9e0bed5947db5452dfbdc",
     "source": "Direct/Direct_No_Resolve.yaml"
   },
@@ -9857,16 +9902,16 @@
       "🖥️Other"
     ],
     "directory": "NTPService",
-    "effective_group": "direct",
+    "effective_group": "direct-priority",
     "evidence": [
       "README.md:🖥️Other",
       "NTPService/README.md"
     ],
     "group": "direct",
     "input_rule_count": 82,
-    "priority_hint": "normal",
+    "priority_hint": "direct-priority",
     "provider_name": "NTPService",
-    "reason": "Time synchronization in the root Other category; use direct routing by explicit default to avoid a dependency on the default connection.",
+    "reason": "Evaluate NTP time synchronization in direct-priority before proxy-domain and service providers so time sync never depends on proxy availability.",
     "repository": "blackmatrix7/ios_rule_script",
     "sha256": "55eb6df6e7d1c513cc4d1a98eacb2becdbaeb93c93960150afdd7b4032de9867",
     "source": "NTPService/NTPService_No_Resolve.yaml"

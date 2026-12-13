@@ -91,18 +91,45 @@ class PublishedRoutingTests(unittest.TestCase):
             with self.subTest(address=address):
                 self.assertEqual(self.routing.route(address=address), expected)
 
+    def test_ntp_precedes_proxy_and_service_domains(self):
+        cases = {host: ('DIRECT', 'direct-priority-domain') for host in (
+            'pool.ntp.org', '0.pool.ntp.org', 'time.nist.gov', 'probe.time.nist.gov',
+            'time1.google.com', 'time2.google.com', 'time3.google.com', 'time4.google.com',
+            'probe.time1.google.com', 'time.windows.com',
+        )}
+        cases['www.google.com'] = cases['www.nist.gov'] = (self.proxy, 'proxy-domain')
+        self.assert_host_routes(cases)
+
     def test_allow_domain_boundaries(self):
         self.assert_host_routes({
             'icloud.com': ('DIRECT', 'allow-domain'),
             'api.icloud.com': ('DIRECT', 'allow-domain'),
             'trip.com': ('DIRECT', 'allow-domain'),
             'www.trip.com': ('DIRECT', 'allow-domain'),
+            'cnki.net': ('DIRECT', 'allow-domain'),
+            'www.cnki.net': ('DIRECT', 'allow-domain'),
+            'x.cnki.net.doubleclick.net': ('REJECT', 'reject-domain'),
+            'elsevier.com': ('DIRECT', 'allow-domain'),
+            'www.elsevier.com': ('DIRECT', 'allow-domain'),
+            'elsevier.io': ('DIRECT', 'allow-domain'),
+            'elsevier-ae.com': ('DIRECT', 'allow-domain'),
+            'sciencedirect.com': ('DIRECT', 'allow-domain'),
+            'sciencedirectassets.com': ('DIRECT', 'allow-domain'),
+            'ads-elsevier.net': ('REJECT', 'reject-domain'),
+            'statistics.elsevier.nl': ('REJECT', 'reject-domain'),
+            'o.lencr.org': ('DIRECT', 'allow-domain'),
+            'ls.apple.com': ('DIRECT', 'allow-domain'),
             'login-icloud.com': ('REJECT', 'reject-domain'),
             'httpdns.huaweicloud.com': ('REJECT', 'reject-domain'),
             'admatcher.videostrip.com': ('REJECT', 'reject-domain'),
             'eu-west-101.myhuaweicloud.com': (self.proxy, 'proxy-domain'),
             'disneychannelroadtrip.com': (self.proxy, 'proxy-domain'),
         })
+        for host in ('near-o.lencr.org', 'o.lencr.org.invalid', 'near-sciencedirect.com',
+                     'elsevier.com.invalid'):
+            with self.subTest(host=host):
+                providers = {self.logical_match(match)[1] for match in self.routing.matches(host, personal=False)}
+                self.assertTrue(providers.isdisjoint({'allow-domain', 'allow-classical'}), providers)
 
     def test_ai_domain_supplement_preserves_routing_exceptions(self):
         cases = {
@@ -143,6 +170,8 @@ class PublishedRoutingTests(unittest.TestCase):
             'www.apple.com': (apple, 'apple-domain'),
             'metrics.apple.com': ('REJECT', 'reject-domain'),
             'itunes.apple.com': ('DIRECT', 'allow-domain'),
+            'gsp4-cn.ls.apple.com.edgekey.net': (apple, 'apple-domain'),
+            'ls.apple.com.edgesuite.net': (apple, 'apple-domain'),
             'apple-support.akadns.net': (apple, 'apple-classical'),
             'random.apple.com.edgekey.net': (apple, 'apple-classical'),
             'foo.akadns.net': (self.proxy, 'proxy-domain'),

@@ -282,17 +282,88 @@ class RepeatedBuildTests(unittest.TestCase):
         self.assertEqual(record['sha256'], hashlib.sha256((self.source / entry['source']).read_bytes()).hexdigest())
         self.assertEqual(record['input_rule_count'], 2)
 
+    def test_keyword_replacements_expand_in_order_and_preserve_source_audit(self):
+        payload = ['DOMAIN-KEYWORD,service.example', 'DOMAIN-KEYWORD,brand',
+                   'DOMAIN-KEYWORD,keep_me', 'DOMAIN,exact.example']
+        self.add_source('Allow', 'allow', payload)
+        self.add_source('Reject', 'reject', ['DOMAIN,ads-brand.example'])
+        self.set_rules('DOMAIN-KEYWORD,brand')
+        classification = json.loads(self.classification.read_text())
+        entry = classification['entries']['Allow']
+        entry.update(keywords_as_suffixes=['service.example'],
+                     keyword_replacements={'brand': ['brand.example', 'assets.example']},
+                     reviewed_keywords=['keep_me'])
+        self.classification.write_text(json.dumps(classification))
+        expected = ['DOMAIN-SUFFIX,service.example', 'DOMAIN-SUFFIX,brand.example',
+                    'DOMAIN-SUFFIX,assets.example', 'DOMAIN-KEYWORD,keep_me', 'DOMAIN,exact.example']
+        self.assertEqual(builder.narrow_allow_keywords('Allow', entry, payload), expected)
+        self.assertEqual(reviewed_primary_rules(entry, payload), set(expected))
+        report = self.build()
+        self.assertEqual(report['by_group_input_count']['allow'], len(expected))
+        audit = json.loads((self.output / 'source-audit.json').read_text())
+        record = next(row for row in audit if row['directory'] == 'Allow')
+        self.assertEqual(record['input_rule_count'], len(payload))
+        for field in ('keywords_as_suffixes', 'keyword_replacements', 'reviewed_keywords'):
+            self.assertEqual(record[field], entry[field])
+        routing = RoutingChecks.read(self.output / 'stash-routing.yaml')
+        for host in ('brand.example', 'api.brand.example', 'assets.example', 'api.assets.example'):
+            self.assertEqual(routing.route(host), ('DIRECT', 'allow-domain'))
+        self.assertEqual(routing.route('x-keep_me.example'), ('DIRECT', 'allow-classical'))
+        self.assertEqual(routing.route('ads-brand.example'), ('REJECT', 'reject-domain'))
+        self.assertEqual(routing.route('brand.example.invalid'), ('PROXY', 'proxy-classical'))
+        self.assertEqual(routing.route('near-assets.example'), (None, None))
+
+    def assert_invalid_review(self, entry, payload, message=None):
+        with self.subTest(entry=entry):
+            with self.assertRaisesRegex(ValueError, message or '.*'):
+                builder.narrow_allow_keywords('Fixture', entry, payload)
+            with self.assertRaisesRegex(AssertionError, message or '.*'):
+                reviewed_primary_rules(entry, payload)
+
     def test_keyword_review_rejects_stale_or_malformed_conversions(self):
         payload = ['DOMAIN-KEYWORD,service.example']
         for group, domains in (('proxy', ['service.example']), ('allow', ['missing.example']),
                                ('allow', ['service.example'] * 2), ('allow', 'service.example'),
                                ('allow', ['example']), ('allow', ['-bad.example']), ('allow', [])):
             entry = {'group': group, 'keywords_as_suffixes': domains}
-            with self.subTest(entry=entry):
-                with self.assertRaises(ValueError):
-                    builder.narrow_allow_keywords('Fixture', entry, payload)
-                with self.assertRaises(AssertionError):
-                    reviewed_primary_rules(entry, payload)
+            self.assert_invalid_review(entry, payload)
+
+    def test_keyword_replacements_reject_invalid_targets_and_stale_keys(self):
+        payload = ['DOMAIN-KEYWORD,brand']
+        for targets in (None, [], 'brand.example', [None], [[]], ['brand.example'] * 2,
+                        ['brand'], ['-bad.example'], ['brand.example', 'bad..example']):
+            self.assert_invalid_review({'group': 'allow', 'keyword_replacements': {'brand': targets}}, payload)
+        for replacements in (None, {}, [], ['brand'], {'missing': ['brand.example']}):
+            self.assert_invalid_review({'group': 'allow', 'keyword_replacements': replacements}, payload)
+
+    def test_keyword_reviews_reject_invalid_keys_and_non_allow_sources(self):
+        for key in ('', ' brand', 'brand ', 'bad,key', None, 42):
+            payload = ['DOMAIN-KEYWORD,' + str(key)]
+            self.assert_invalid_review({'group': 'allow', 'keyword_replacements': {key: ['a.test']}}, payload)
+            self.assert_invalid_review({'group': 'allow', 'reviewed_keywords': [key]}, payload)
+        payload = ['DOMAIN-KEYWORD,brand']
+        for reviewed in (None, [], 'brand', [[]], ['brand', 'brand'], ['missing']):
+            self.assert_invalid_review({'group': 'allow', 'reviewed_keywords': reviewed}, payload)
+        self.assert_invalid_review({'group': 'proxy', 'keyword_replacements': {'brand': ['a.test']}}, payload)
+        self.assert_invalid_review({'group': 'direct', 'reviewed_keywords': ['brand']}, payload)
+
+    def test_keyword_review_categories_are_disjoint(self):
+        payload = ['DOMAIN-KEYWORD,service.example']
+        suffix = {'keywords_as_suffixes': ['service.example']}
+        replacement = {'keyword_replacements': {'service.example': ['a.test']}}
+        retained = {'reviewed_keywords': ['service.example']}
+        for overlap in (suffix | replacement, suffix | retained, replacement | retained):
+            self.assert_invalid_review({'group': 'allow', **overlap}, payload)
+
+    def test_reviewed_keywords_require_full_source_coverage(self):
+        payload = ['DOMAIN-KEYWORD,brand', 'DOMAIN-KEYWORD,keep', 'DOMAIN-KEYWORD,new',
+                   'DOMAIN-KEYWORD,unknown']
+        entry = {'group': 'allow', 'keyword_replacements': {'brand': ['brand.example']}}
+        expected = ['DOMAIN-SUFFIX,brand.example', *payload[1:]]
+        self.assertEqual(builder.narrow_allow_keywords('Allow', entry, payload), expected)
+        self.assertEqual(reviewed_primary_rules(entry, payload), set(expected))
+        entry['reviewed_keywords'] = ['keep']
+        self.assert_invalid_review(entry, payload, 'Unreviewed.*new.*unknown')
 
     def test_apple_policy_references_preserve_exceptions_and_domain_before_ip_order(self):
         apple = ['DOMAIN-SUFFIX,apple.example', 'DOMAIN-SUFFIX,apple.com', 'DOMAIN-KEYWORD,apple-edge',

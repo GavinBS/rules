@@ -230,16 +230,39 @@ def effective_group(entry):
 def reviewed_primary_rules(entry, payload):
     """Reconstruct the expected set before adding any other source's rules."""
     rules = set(payload)
+
+    def consume(keyword):
+        require(entry['group'] == 'allow', 'Keyword reviews require an allow source')
+        require(type(keyword) is str and keyword and keyword.strip() == keyword and ',' not in keyword,
+                f'Invalid allow keyword: {keyword!r}')
+        rule = 'DOMAIN-KEYWORD,' + keyword
+        require(rule in rules, f'Missing or already reviewed keyword: {keyword}')
+        rules.remove(rule)
+
+    def suffixes(values, context):
+        hosts = string_list(values, context)
+        require(len(set(hosts)) == len(hosts), f'Duplicate domain in {context}')
+        for host in hosts:
+            require('.' in host and domain_syntax(host), f'Invalid reviewed suffix: {host}')
+        return hosts
+
     if 'keywords_as_suffixes' in entry:
-        reviewed = string_list(entry['keywords_as_suffixes'], 'keywords_as_suffixes')
-        require(entry['group'] == 'allow' and len(set(reviewed)) == len(reviewed),
-                'Keyword conversions require distinct allowlist entries')
-        for host in reviewed:
-            keyword = 'DOMAIN-KEYWORD,' + host
-            require('.' in host and domain_syntax(host) and keyword in rules,
-                    f'Invalid or missing reviewed keyword: {keyword}')
-            rules.remove(keyword)
+        for host in suffixes(entry['keywords_as_suffixes'], 'keywords_as_suffixes'):
+            consume(host)
             rules.add('DOMAIN-SUFFIX,' + host)
+    if 'keyword_replacements' in entry:
+        replacements = entry['keyword_replacements']
+        require(isinstance(replacements, dict) and replacements, 'Invalid keyword_replacements')
+        for keyword, values in replacements.items():
+            consume(keyword)
+            rules.update('DOMAIN-SUFFIX,' + host for host in suffixes(values, keyword))
+    if 'reviewed_keywords' in entry:
+        retained = string_list(entry['reviewed_keywords'], 'reviewed_keywords')
+        for keyword in retained:
+            consume(keyword)
+        remaining = sorted(r for r in rules if r.startswith('DOMAIN-KEYWORD,'))
+        require(not remaining, f'Unreviewed allow keywords: {remaining}')
+        rules.update('DOMAIN-KEYWORD,' + keyword for keyword in retained)
     return rules
 
 
@@ -665,6 +688,7 @@ def verify(args):
     primary_audit = {row['directory']: row for row in audit if row.get('repository') == 'blackmatrix7/ios_rule_script'}
     raw = {group: set() for group in GROUPS}
     source_payloads = {}
+    narrowed_keywords, narrowed_suffixes = set(), set()
     total_count = 0
     for directory, entry in entries.items():
         payload = string_list(documents[root / entry['source']]['payload'], directory)
@@ -676,6 +700,13 @@ def verify(args):
                         sha256=hashlib.sha256((root / entry['source']).read_bytes()).hexdigest())
         require(primary_audit.get(directory) == expected, f'Primary source audit differs: {directory}')
         reviewed = reviewed_primary_rules(entry, payload)
+        if group == 'allow':
+            require('reviewed_keywords' in entry or not any(r.startswith('DOMAIN-KEYWORD,') for r in reviewed),
+                    f'Allow source retains keywords without reviewed_keywords: {directory}')
+            domains = entry.get('keywords_as_suffixes', [])
+            replacements = entry.get('keyword_replacements', {})
+            narrowed_keywords.update(domains, replacements)
+            narrowed_suffixes.update(domains, *replacements.values())
         if group != 'exclude':
             raw[group].update(reviewed)
     for rules in raw.values():
@@ -898,10 +929,17 @@ def verify(args):
     require(route(host='5471782.fls.doubleclick.net')[0] == 'DIRECT', 'Known whitelist conflict fails')
     require(route(host='doubleclick.net')[0] == 'REJECT', 'Ad suffix apex not rejected')
     require(route(host='unlisted.doubleclick.net')[0] == 'REJECT', 'Ad suffix subdomain not rejected')
-    # Test the entire intersection with the old substring matches, excluding
-    # the two intended domain trees. A personal rule may override the baseline.
-    suffixes = ('icloud.com', 'trip.com')
-    for suffix in suffixes:
+    retained = [rule.split(',')[1] for rule in bucket_payloads['allow-classical']
+                if rule.startswith('DOMAIN-KEYWORD,')]
+    for value in bucket_payloads['reject-domain']:
+        host = value.removeprefix('+.')
+        for keyword in retained:
+            require(keyword not in host, f'Allow keyword {keyword!r} shadows reject-domain: {host}')
+    print(f'PASS allowlist review: {len(retained)} retained keywords shadow zero reject-domain entries', flush=True)
+
+    # Check both sides of every reviewed boundary, independent of personal rules.
+    narrowed = Domains(suffixes=narrowed_suffixes)
+    for suffix in sorted(narrowed_suffixes):
         for host in (suffix, 'api.' + suffix):
             require(route(host, personal=False) == ('DIRECT', 'allow-domain'),
                     f'Reviewed allowlist suffix lost: {host}')
@@ -909,17 +947,21 @@ def verify(args):
             require(not any(name in ('allow-domain', 'allow-classical')
                             for _, name in routing.matches(host, personal=False)),
                     f'Allowlist suffix crossed a domain boundary: {host}')
-    for name, policy in (('reject-domain', 'REJECT'), ('proxy-domain', proxy)):
+    for name, policy in (('reject-domain', 'REJECT'), ('proxy-domain', proxy), ('apple-domain', apple)):
         count = 0
         for value in bucket_payloads[name]:
             host = value.removeprefix('+.')
-            if any(suffix in host and host != suffix and not host.endswith('.' + suffix) for suffix in suffixes):
-                require(route(host, personal=False) == (policy, name), f'Allowlist shadows {name}: {host}')
-                count += 1
-        require(count > 0, f'No allowlist boundary probes for {name}')
+            if not any(keyword in host for keyword in narrowed_keywords) or narrowed.matches(host):
+                continue
+            if indexes['allow-domain'].matches(host) or any(keyword in host for keyword in retained):
+                continue
+            require(route(host, personal=False) == (policy, name), f'Allowlist shadows {name}: {host}')
+            count += 1
+        if name != 'apple-domain':
+            require(count > 0, f'No allowlist boundary probes for {name}')
         print(f'PASS allowlist boundaries: {count} unrelated {name} entries retain their routes', flush=True)
 
-    exceptions = ('ChinaDNS', 'SteamCN', 'Game/GameDownloadCN', 'Cloudflarecn', 'ClubhouseIP')
+    exceptions = ('ChinaDNS', 'SteamCN', 'Game/GameDownloadCN', 'Cloudflarecn', 'ClubhouseIP', 'NTPService')
     exception_probes = 0
     for directory in exceptions:
         require(effective_group(entries[directory]) == 'direct-priority', f'Missing priority exception: {directory}')
@@ -951,6 +993,13 @@ def verify(args):
         'store.steampowered.com': proxy,
         'api.openai.com': proxy,
         'github.com': proxy,
+        'pool.ntp.org': 'DIRECT',
+        '0.pool.ntp.org': 'DIRECT',
+        'time.nist.gov': 'DIRECT',
+        'time1.google.com': 'DIRECT',
+        'time4.google.com': 'DIRECT',
+        'time.windows.com': 'DIRECT',
+        'www.nist.gov': proxy,
         'www.google.com': proxy,
         'www.youtube.com': proxy,
         'www.baidu.com': 'DIRECT',
