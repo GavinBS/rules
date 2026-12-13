@@ -532,7 +532,9 @@ def render_readme(report, classification):
         'Requirements: Python 3.9+, Ruby/Psych and Git; no pip dependencies.',
         '  python3 scripts/build_stash_rules.py --proxy-group "Existing Policy"',
         '  python3 -B tests/test_stash_rules.py',
-        'Edit config/source-classification.json and supplement policies, then regenerate. Unreviewed source changes stop generation.',
+        'Edit config/source-classification.json and supplement policies, then regenerate.',
+        'Unclassified primary source directories and unreviewed AI supplement, service-routing, or allow-keyword changes stop generation.',
+        'Content updates inside already-classified primary sources require PR diff review.',
         'Checks cover YAML, per-policy coverage, rule order and local/inline equivalence. Stash runtime and live traffic have not been measured.',
     ]
     if report.get('ai_supplement'):

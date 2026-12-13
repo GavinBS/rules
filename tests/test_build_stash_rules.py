@@ -75,6 +75,14 @@ class RepeatedBuildTests(unittest.TestCase):
             for p in self.output.rglob('*') if p.is_file() or p.is_symlink()
         }
 
+    def test_usage_distinguishes_generation_stops_from_pr_review(self):
+        self.build()
+        usage = (self.output / 'USAGE.txt').read_text(encoding='utf-8')
+        self.assertIn('Unclassified primary source directories and unreviewed AI supplement, '
+                      'service-routing, or allow-keyword changes stop generation.', usage)
+        self.assertIn('Content updates inside already-classified primary sources require PR diff review.', usage)
+        self.assertNotIn('Unreviewed source changes stop generation.', usage)
+
     def test_plain_snapshot_does_not_inherit_enclosing_checkout_revision(self):
         with patch.object(builder.subprocess, 'check_output', return_value='a' * 40 + '\n') as git:
             self.assertEqual(builder.source_commit(self.source), 'unknown')

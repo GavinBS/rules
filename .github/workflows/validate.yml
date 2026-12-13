@@ -145,6 +145,9 @@ jobs:
       - name: Verify service routing validation
         run: python3 -B tests/test_service_routing_validation.py
 
+      - name: Verify rule review summaries and workflow safeguards
+        run: python3 -B tests/test_review_rule_diff.py
+
       - name: Rebuild, independently validate, and compare published files
         # --check builds in a temporary directory and leaves published files alone.
         # Both fixed SHAs make this independent of later upstream branch changes.
