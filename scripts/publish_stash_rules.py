@@ -329,8 +329,16 @@ def apply_publication(output, files, check=False):
     previous = prior_managed_files(output)
     # Validate every target and stale path before writing even the first file.
     paths = {relative: managed_path(output, relative) for relative in files.keys() | previous.keys()}
+    new_paths = files.keys() - previous.keys() - {MANIFEST}
+
+    def require_unclaimed(relative):
+        if paths[relative].exists():
+            raise ValueError(f'Refusing to overwrite unowned file {relative}: not tracked in {MANIFEST}')
+
+    for relative in sorted(new_paths):
+        require_unclaimed(relative)
     changed = sorted(relative for relative, data in files.items()
-                     if not paths[relative].is_file() or paths[relative].read_bytes() != data)
+                     if relative in new_paths or not paths[relative].is_file() or paths[relative].read_bytes() != data)
     removed = sorted(relative for relative in previous.keys() - files.keys() if paths[relative].exists())
     for relative in removed:
         verified_stale_path(output, relative, previous[relative])
@@ -338,6 +346,9 @@ def apply_publication(output, files, check=False):
         # The manifest is the last write. A subsequent git commit snapshots the
         # complete publication; no remote branch is touched by this script.
         for relative in [r for r in changed if r != MANIFEST]:
+            if relative in new_paths:
+                managed_path(output, relative)
+                require_unclaimed(relative)
             atomic_write(paths[relative], files[relative])
         # A stale shard might have been edited while writing the new files.
         for relative in removed:
@@ -349,17 +360,17 @@ def apply_publication(output, files, check=False):
 
 def publish(args):
     base_url = raw_base_url(args.repository, args.branch)
-    source = args.source.resolve()
+    source = args.source.absolute()
     check_output_root(args.output)
     output = args.output.resolve()
-    classification = args.classification.resolve()
+    classification = args.classification.absolute()
     # TemporaryDirectory is new on every run: disappeared provider buckets can
     # never survive accidentally from an earlier generated build.
     with tempfile.TemporaryDirectory(prefix='stash-publication-') as temporary:
         stage = Path(temporary) / 'build'
         common = ['--source', str(source), '--classification', str(classification), '--output', str(stage)]
         # Preserve final policy path components so readers can reject symlinks.
-        common.extend(['--ai-source', str(args.ai_source.resolve()), '--ai-policy', str(args.ai_policy.absolute())])
+        common.extend(['--ai-source', str(args.ai_source.absolute()), '--ai-policy', str(args.ai_policy.absolute())])
         common.extend(['--local-supplement', str(args.local_supplement.absolute())])
         common.extend(['--apple-policy', str(args.apple_policy.absolute()), '--apple-group', args.apple_group])
         common.extend(['--microsoft-policy', str(args.microsoft_policy.absolute()), '--microsoft-group', args.microsoft_group])

@@ -11,20 +11,23 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from contextlib import contextmanager
 from datetime import datetime
+import errno
 import hashlib
 import ipaddress
 import itertools
 import json
 import os
 from pathlib import Path
+import stat
 import subprocess
 import tempfile
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from rule_annotations import annotate_bucket, render_sections
-from rule_syntax import valid_asn, valid_domain
+from rule_syntax import valid_asn, valid_cidr, valid_domain, valid_domain_keyword, valid_process_name
 from ai_supplement import load_ai_supplement
 from local_supplement import load_local_supplement
 from service_routing import apply_apple_routing, apply_microsoft_routing
@@ -64,10 +67,8 @@ FIXED_OUTPUTS = {
 RUBY_READER = r'''
 require 'yaml'
 require 'json'
-root = ARGV.fetch(0)
-paths = JSON.parse(STDIN.read)
-paths.each do |rel|
-  data = YAML.safe_load(File.read(File.join(root, rel)))
+JSON.parse(STDIN.read).each do |rel, text|
+  data = YAML.safe_load(text)
   payload = data.fetch('payload')
   raise "Invalid payload: #{rel}" unless payload.is_a?(Array) && !payload.empty? && payload.all? { |r| r.is_a?(String) }
   STDOUT.puts(JSON.generate([rel, payload]))
@@ -153,22 +154,82 @@ def write_outputs(output, files):
             path.unlink()
 
 
-def selected_source(directory):
+@contextmanager
+def _directory_fd(root, relative=''):
+    path = Path(relative)
+    if path.is_absolute() or '..' in path.parts:
+        raise ValueError(f'Unsafe source directory: {relative}')
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    fd = os.open(root, flags)
+    try:
+        for part in path.parts:
+            child = os.open(part, flags, dir_fd=fd)
+            os.close(fd)
+            fd = child
+        yield fd
+    finally:
+        os.close(fd)
+
+
+def _read_regular_under(root, relative):
+    path = Path(relative)
+    if not path.name or path.name == '..':
+        raise ValueError(f'Unsafe source file: {relative}')
+    with _directory_fd(root, path.parent) as parent:
+        fd = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
+        try:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                raise ValueError(f'Expected a regular file: {root / path}')
+            stream = os.fdopen(fd, 'rb')
+        except BaseException:
+            os.close(fd)
+            raise
+        with stream:
+            return stream.read()
+
+
+def _read_regular_file(path):
+    return _read_regular_under(path.parent, path.name)
+
+
+def _source_inventory(root):
+    """Discover variants without following links, even in unclassified directories."""
+    files = set()
+    pending = [Path()]
+    while pending:
+        directory = pending.pop()
+        with _directory_fd(root, directory) as fd, os.scandir(fd) as entries:
+            for entry in entries:
+                path = directory / entry.name
+                if entry.is_symlink():
+                    raise OSError(errno.ELOOP, os.strerror(errno.ELOOP), root / path)
+                if entry.is_dir(follow_symlinks=False):
+                    pending.append(path)
+                elif entry.name.endswith('.yaml'):
+                    if not entry.is_file(follow_symlinks=False):
+                        raise ValueError(f'Expected a regular file: {root / path}')
+                    files.add(path)
+    return files
+
+
+def selected_source(directory, inventory):
     for suffix in ('_Classical_No_Resolve', '_No_Resolve', '_Classical', ''):
         candidate = directory / (directory.name + suffix + '.yaml')
-        if candidate.is_file():
+        if candidate in inventory:
             return candidate
     raise ValueError(f'No full classical source for {directory}')
 
 
 def load_payloads(root, sources):
-    # One subprocess, strict safe YAML parsing, no network or third-party installs.
+    # Parsing and audit hashes must describe the same bytes, even if a path changes.
+    bodies = {rel: _read_regular_under(root, rel) for rel in sources}
     result = subprocess.run(
-        ['ruby', '-e', RUBY_READER, str(root)], input=json.dumps(sources),
-        text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True,
+        ['ruby', '-e', RUBY_READER],
+        input=json.dumps({rel: body.decode('utf-8') for rel, body in bodies.items()}),
+        encoding='utf-8', capture_output=True, check=True,
     )
-    for line in result.stdout.splitlines():
-        yield json.loads(line)
+    parsed = dict(json.loads(line) for line in result.stdout.split('\n') if line)
+    return parsed, {rel: hashlib.sha256(body).hexdigest() for rel, body in bodies.items()}
 
 
 def suffix_matches(host, suffixes):
@@ -188,20 +249,17 @@ def narrow_allow_keywords(directory, entry, payload):
                 and all(isinstance(d, str) and '.' in d and valid_domain(d) for d in values)
                 and len(set(values)) == len(values))
 
-    def valid_keyword(value):
-        return isinstance(value, str) and value and value == value.strip() and ',' not in value
-
     domains = entry.get('keywords_as_suffixes', [])
     if 'keywords_as_suffixes' in entry and not valid_domains(domains):
         raise ValueError(f'Invalid keywords_as_suffixes in {directory}')
     replacements = entry.get('keyword_replacements', {})
     if 'keyword_replacements' in entry and (
             not isinstance(replacements, dict) or not replacements
-            or not all(valid_keyword(k) and valid_domains(v) for k, v in replacements.items())):
+            or not all(valid_domain_keyword(k) and valid_domains(v) for k, v in replacements.items())):
         raise ValueError(f'Invalid keyword_replacements in {directory}')
     retained = entry.get('reviewed_keywords', [])
     if 'reviewed_keywords' in entry and (
-            not isinstance(retained, list) or not retained or not all(map(valid_keyword, retained))
+            not isinstance(retained, list) or not retained or not all(map(valid_domain_keyword, retained))
             or len(set(retained)) != len(retained)):
         raise ValueError(f'Invalid reviewed_keywords in {directory}')
 
@@ -248,6 +306,11 @@ def compact_networks(networks):
     return rendered
 
 
+def _require_cidr(kind, value):
+    if not valid_cidr(value, 4 if kind == 'IP-CIDR' else 6):
+        raise ValueError(f'Invalid CIDR or IP family: {kind},{value}')
+
+
 def split_rules(rules):
     exact, suffixes, networks, classical = set(), set(), set(), set()
     for rule in rules:
@@ -264,17 +327,19 @@ def split_rules(rules):
             # Single-label domains and strings resembling IPs remain DOMAIN rules.
             (exact if kind == 'DOMAIN' else suffixes).add(value)
         elif kind in ('IP-CIDR', 'IP-CIDR6'):
-            network = ipaddress.ip_network(value, strict=True)
-            if network.version != (4 if kind == 'IP-CIDR' else 6):
-                raise ValueError(f'Wrong IP family: {rule}')
+            _require_cidr(kind, value)
             if option == 'no-resolve':
-                networks.add(network)
+                networks.add(ipaddress.ip_network(value, strict=True))
             else:
                 # PotatoChat has resolving IP rules. Keep their DNS behavior.
                 classical.add(rule)
         elif kind in ('DOMAIN-KEYWORD', 'PROCESS-NAME', 'IP-ASN'):
             if option and kind != 'IP-ASN':
                 raise ValueError(f'Unexpected no-resolve: {rule}')
+            if kind == 'DOMAIN-KEYWORD' and not valid_domain_keyword(value):
+                raise ValueError(f'Invalid DOMAIN-KEYWORD: {rule}')
+            if kind == 'PROCESS-NAME' and not valid_process_name(value):
+                raise ValueError(f'Invalid PROCESS-NAME: {rule}')
             if kind == 'IP-ASN' and not valid_asn(value):
                 raise ValueError(f'Invalid IP-ASN: {rule}')
             classical.add(rule)
@@ -494,7 +559,7 @@ def render_readme(report, classification):
 
 
 def build(args):
-    root = args.source.resolve()
+    root = args.source.absolute()
     if args.output.is_symlink():
         raise ValueError(f'Build output must not be a symlink: {args.output}')
     output = args.output.resolve()
@@ -512,19 +577,20 @@ def build(args):
         uri = urlsplit(args.base_url)
         if uri.scheme not in ('http', 'https') or not uri.netloc or uri.query or uri.fragment or uri.username:
             raise ValueError('--base-url must be an HTTP(S) directory URL without query, fragment, or credentials')
-    classification = json.loads(args.classification.read_text())
+    classification = json.loads(_read_regular_file(args.classification))
     entries = classification['entries']
-    actual = {p.parent.relative_to(root).as_posix() for p in root.rglob('*.yaml')}
+    inventory = _source_inventory(root)
+    actual = {p.parent.as_posix() for p in inventory}
     expected = actual - SKIPPED_LEGACY
     if set(entries) != expected:
         raise ValueError(f'Classification drift: missing={sorted(expected-set(entries))}, stale={sorted(set(entries)-expected)}')
     paths = []
     for directory, meta in entries.items():
-        chosen = selected_source(root / directory).relative_to(root).as_posix()
+        chosen = selected_source(Path(directory), inventory).as_posix()
         if meta['source'] != chosen:
             raise ValueError(f'Source variant changed; review {directory}: {chosen}')
         paths.append(chosen)
-    parsed = dict(load_payloads(root, paths))
+    parsed, digests = load_payloads(root, paths)
     raw = {g: set() for g in GROUPS}
     sources = {g: {} for g in GROUPS}
     group_raw_counts = Counter()
@@ -543,7 +609,7 @@ def build(args):
         all_rules.update(payload)
         record = dict(directory=directory, **meta, effective_group=group, input_rule_count=len(payload),
                       repository='blackmatrix7/ios_rule_script')
-        record['sha256'] = hashlib.sha256((root / meta['source']).read_bytes()).hexdigest()
+        record['sha256'] = digests[meta['source']]
         audit.append(record)
         payload = narrow_allow_keywords(directory, meta, payload)
         if group == 'exclude':
@@ -578,6 +644,12 @@ def build(args):
                 sources[group][name] = payload
                 group_raw_counts[group] += len(payload)
         audit.extend(local['audit'])
+    # Service coverage can remove a malformed host-only CIDR before split_rules sees it.
+    for group in ('proxy', 'direct'):
+        for rule in raw[group]:
+            if rule.startswith(('IP-CIDR,', 'IP-CIDR6,')) and rule.endswith(',no-resolve'):
+                kind, value, *_ = rule.split(',')
+                _require_cidr(kind, value)
     apple_routing = apply_apple_routing(raw, sources, getattr(args, 'apple_policy', None))
     microsoft_routing = apply_microsoft_routing(raw, sources, getattr(args, 'microsoft_policy', None))
     group_raw_counts = Counter({group: sum(len(values) for values in sources[group].values())
@@ -689,21 +761,17 @@ def build(args):
         report['source_commits'] = {'blackmatrix7/ios_rule_script': report['source_commit'],
                                     'VPSDance/ai-proxy-rules': ai['summary']['source_commit']}
         report['notes'].append('classified_sources, included_sources and all_sources_* count the primary upstream; ai_supplement describes the reviewed AI source. Bucket counts include all enabled sources.')
-        ai_license = ai_source / 'LICENSE'
-        if ai_license.is_symlink():
-            raise ValueError('AI upstream LICENSE must not be a symlink')
-        files['LICENSES/ai-proxy-rules-MIT.txt'] = ai_license.read_bytes()
+        files['LICENSES/ai-proxy-rules-MIT.txt'] = _read_regular_under(ai_source, 'LICENSE')
     if local is not None:
         report['local_supplement'] = local['summary']
         report['notes'].append('local_supplement describes independently maintained domain additions. Personal proxy-priority domains precede allow/reject; other additions join existing policy buckets. No upstream dependency is added.')
     files['report.json'] = (json.dumps(report, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
     files['source-audit.json'] = (json.dumps(audit, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
     files['USAGE.txt'] = render_readme(report, classification).encode('utf-8')
-    license_file = root.parents[1] / 'LICENSE'
-    if license_file.is_symlink():
-        raise ValueError('Primary upstream LICENSE must not be a symlink')
-    if license_file.is_file():
-        files['UPSTREAM-LICENSE.txt'] = license_file.read_bytes()
+    try:
+        files['UPSTREAM-LICENSE.txt'] = _read_regular_under(root.parents[1], 'LICENSE')
+    except FileNotFoundError:
+        pass  # A standalone primary snapshot may omit the upstream license.
     write_outputs(output, files)
     print(json.dumps({k: report[k] for k in ('included_sources', 'excluded_sources', 'provider_count', 'providers', 'provider_entries_after_compaction')}, ensure_ascii=False, indent=2))
     return report

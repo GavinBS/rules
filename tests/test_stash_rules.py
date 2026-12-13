@@ -12,7 +12,9 @@ from __future__ import annotations
 import argparse
 from bisect import bisect_right
 from collections import Counter
+from contextlib import contextmanager
 from datetime import date
+import errno
 import hashlib
 import ipaddress
 import json
@@ -35,8 +37,7 @@ LEGACY = {
 RUBY_READER = r'''
 require 'yaml'
 require 'json'
-JSON.parse(STDIN.read).each do |path|
-  text = File.read(path)
+JSON.parse(STDIN.read).each do |path, text|
   tree = Psych.parse(text)
   stack = [tree]
   until stack.empty?
@@ -58,12 +59,74 @@ def require(condition, message):
         raise AssertionError(message)
 
 
-def read_yaml_files(paths):
+@contextmanager
+def _directory_fd(root, relative):
+    path = Path(relative)
+    require(not path.is_absolute() and '..' not in path.parts, f'Unsafe directory: {relative}')
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    fd = os.open(root, flags)
+    try:
+        for component in path.parts:
+            child = os.open(component, flags, dir_fd=fd)
+            os.close(fd)
+            fd = child
+        yield fd
+    finally:
+        os.close(fd)
+
+
+def _yaml_inventory(root, directory='.', *, recursive=True):
+    """Enumerate relative paths without dereferencing links during discovery."""
+    pending = [Path(directory)]
+    files = set()
+    while pending:
+        parent = pending.pop()
+        with _directory_fd(root, parent) as fd:
+            for name in os.listdir(fd):
+                path = parent / name
+                mode = os.stat(name, dir_fd=fd, follow_symlinks=False).st_mode
+                if stat.S_ISLNK(mode):
+                    raise OSError(errno.ELOOP, os.strerror(errno.ELOOP), root / path)
+                if recursive and stat.S_ISDIR(mode):
+                    pending.append(path)
+                elif name.endswith('.yaml'):
+                    require(stat.S_ISREG(mode), f'Expected regular YAML file: {path}')
+                    files.add(path.as_posix())
+    return files
+
+
+def _read_regular_under(root, relative):
+    path = Path(relative)
+    require(path.name not in ('', '..'), f'Unsafe filename: {relative}')
+    with _directory_fd(root, path.parent) as parent:
+        fd = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
+        try:
+            require(stat.S_ISREG(os.fstat(fd).st_mode), f'Expected regular file: {path}')
+            stream = os.fdopen(fd, 'rb')
+        except BaseException:
+            os.close(fd)
+            raise
+        with stream:
+            return stream.read()
+
+
+def _parse_yaml(bodies):
     result = subprocess.run(
-        ['ruby', '-e', RUBY_READER], input=json.dumps([str(p) for p in paths]),
-        text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True,
+        ['ruby', '-e', RUBY_READER],
+        input=json.dumps({key: body.decode('utf-8') for key, body in bodies.items()}),
+        encoding='utf-8', capture_output=True, check=True,
     )
-    return {Path(path): data for path, data in map(json.loads, result.stdout.splitlines())}
+    return dict(json.loads(line) for line in result.stdout.split('\n') if line)
+
+
+def read_yaml_files(paths):
+    bodies = {str(p): _read_regular_under(p.parent, p.name) for p in map(Path, paths)}
+    return {Path(key): doc for key, doc in _parse_yaml(bodies).items()}
+
+
+def _read_yaml_tree(root, relatives):
+    bodies = {str(rel): _read_regular_under(root, rel) for rel in relatives}
+    return _parse_yaml(bodies), bodies
 
 
 def string_list(value, context, allow_empty=False):
@@ -84,6 +147,33 @@ def asn_syntax(value):
             and len(value) <= 10 and 1 <= int(value) <= 4294967295)
 
 
+def checked_cidr(value, version=None):
+    require(isinstance(value, str) and re.fullmatch(r'[0-9a-f:.]+/(?:0|[1-9][0-9]*)', value),
+            f'Invalid CIDR syntax: {value}')
+    try:
+        network = ipaddress.ip_network(value, strict=True)
+    except ValueError as error:
+        raise AssertionError(f'Invalid CIDR: {value}') from error
+    require(version is None or network.version == version, f'Wrong IP family: {value}')
+    address = network.network_address
+    if network.version == 6 and address.ipv4_mapped is not None:
+        high, low = divmod(int(address.ipv4_mapped), 65536)
+        forms = {f'::ffff:{high:x}:{low:x}', f'::ffff:{address.ipv4_mapped}'}
+        require(value.split('/')[0] in forms, f'Noncanonical mapped address: {value}')
+    else:
+        require(str(network) == value, f'Noncanonical CIDR: {value}')
+    return network
+
+
+def keyword_syntax(value):
+    return isinstance(value, str) and re.fullmatch(r'[a-zA-Z0-9._-]+', value) is not None
+
+
+def process_syntax(value):
+    return (isinstance(value, str) and bool(value) and value.strip() == value
+            and re.search(r'[,/\\\x00-\x1f\x7f-\x9f]', value) is None)
+
+
 def verify_primary_rule(rule):
     fields = rule.split(',')
     if fields[0] in ('DOMAIN', 'DOMAIN-SUFFIX'):
@@ -91,6 +181,15 @@ def verify_primary_rule(rule):
     elif fields[0] == 'IP-ASN':
         require(len(fields) >= 2 and fields[2:] in ([], ['no-resolve']) and asn_syntax(fields[1]),
                 f'Invalid primary IP-ASN: {rule}')
+    elif fields[0] in ('IP-CIDR', 'IP-CIDR6'):
+        require(len(fields) >= 2 and fields[2:] in ([], ['no-resolve']), f'Invalid IP options: {rule}')
+        checked_cidr(fields[1], 4 if fields[0] == 'IP-CIDR' else 6)
+    elif fields[0] == 'DOMAIN-KEYWORD':
+        require(len(fields) == 2 and keyword_syntax(fields[1]), f'Invalid DOMAIN-KEYWORD: {rule}')
+    elif fields[0] == 'PROCESS-NAME':
+        require(len(fields) == 2 and process_syntax(fields[1]), f'Invalid PROCESS-NAME: {rule}')
+    else:
+        raise AssertionError(f'Unsupported primary rule: {rule}')
 
 
 class Domains:
@@ -163,10 +262,11 @@ class RoutingChecks:
     def read(cls, config_path):
         """Read a generated build or a published snapshot, including numbered providers."""
         config = read_yaml_files([config_path])[config_path]
-        files = {p.stem: p for p in (config_path.parent / 'rules').glob('*.yaml')}
         # Publication leaves unrelated, user-owned files in place.
-        documents = read_yaml_files(files[name] for name in config['rule-providers'])
-        payloads = {p.stem: string_list(doc['payload'], p.name) for p, doc in documents.items()}
+        names = config['rule-providers']
+        require(all(Path(name).name == name for name in names), 'Unsafe provider name')
+        documents, _ = _read_yaml_tree(config_path.parent, (f'rules/{name}.yaml' for name in names))
+        payloads = {name: string_list(documents[f'rules/{name}.yaml']['payload'], name) for name in names}
         indexes = {}
         for name, provider in config['rule-providers'].items():
             location = provider.get('url') or provider['path']
@@ -175,10 +275,12 @@ class RoutingChecks:
             if behavior == 'domain':
                 indexes[name] = Domains.from_payload(name, payloads[name])
             elif behavior == 'ipcidr':
-                networks = [ipaddress.ip_network(value) for value in payloads[name]]
+                networks = [checked_cidr(value) for value in payloads[name]]
                 indexes[name] = {version: merged_intervals(networks, version) for version in (4, 6)}
             else:
                 require(behavior == 'classical', f'Unexpected provider behavior: {name}: {behavior}')
+                for rule in payloads[name]:
+                    verify_primary_rule(rule)
         return cls(config, payloads, indexes)
 
     @staticmethod
@@ -233,8 +335,7 @@ def reviewed_primary_rules(entry, payload):
 
     def consume(keyword):
         require(entry['group'] == 'allow', 'Keyword reviews require an allow source')
-        require(type(keyword) is str and keyword and keyword.strip() == keyword and ',' not in keyword,
-                f'Invalid allow keyword: {keyword!r}')
+        require(keyword_syntax(keyword), f'Invalid allow keyword: {keyword!r}')
         rule = 'DOMAIN-KEYWORD,' + keyword
         require(rule in rules, f'Missing or already reviewed keyword: {keyword}')
         rules.remove(rule)
@@ -412,7 +513,7 @@ def verify_ai_domain_conflicts(additions):
                     f'AI {group} suffix covers {other} rule: {rule}')
 
 
-def verify_ai_supplement(root, policy_path, documents, report, audit, raw):
+def verify_ai_supplement(root, policy_path, documents, bodies, report, audit, raw):
     """Independently rebuild the reviewed AI domain contribution from both formats."""
     descriptor = os.open(policy_path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(descriptor, 'rb') as stream:
@@ -421,15 +522,15 @@ def verify_ai_supplement(root, policy_path, documents, report, audit, raw):
     policy = json.loads(policy_content)
     repository = 'VPSDance/ai-proxy-rules'
     require(policy['schema_version'] == 1 and policy['repository'] == repository, 'Unknown AI policy schema/source')
-    metadata_paths = sorted((root / 'data/providers').glob('*.yaml'))
-    provider_ids = {path.stem for path in metadata_paths}
+    metadata_paths = sorted(key for key in documents if key.startswith('data/providers/'))
+    provider_ids = {Path(key).stem for key in metadata_paths}
     require(provider_ids and provider_ids == set(policy['providers']), 'AI provider metadata/classification drift')
     aggregates = {'all': (None, None), 'global': ('global', None), 'cn': ('cn', None)}
     for category in ('coding', 'model', 'media'):
         aggregates[category] = (None, category)
         for scope in ('global', 'cn'):
             aggregates[f'{scope}-{category}'] = (scope, category)
-    actual_ids = {path.stem for path in (root / 'rules/clash').glob('*.yaml')}
+    actual_ids = {Path(key).stem for key in documents if key.startswith('rules/clash/')}
     require(actual_ids == provider_ids | set(aggregates), 'AI Clash provider/aggregate file set differs')
     kinds = {'domain': 'DOMAIN', 'domainSuffix': 'DOMAIN-SUFFIX', 'domainKeyword': 'DOMAIN-KEYWORD',
              'domainRegex': 'DOMAIN-REGEX', 'ipCidr': 'IP-CIDR', 'ipCidr6': 'IP-CIDR6',
@@ -437,7 +538,7 @@ def verify_ai_supplement(root, policy_path, documents, report, audit, raw):
     memberships = {}
     provider_rules, scopes, categories = {}, {}, {}
     for metadata_path in metadata_paths:
-        provider = metadata_path.stem
+        provider = Path(metadata_path).stem
         metadata = documents[metadata_path]
         reviewed = policy['providers'][provider]
         require(metadata['provider'] == provider, f'AI metadata identity differs: {provider}')
@@ -464,7 +565,7 @@ def verify_ai_supplement(root, policy_path, documents, report, audit, raw):
         require(set(reviewed['groups']) == set(groups), f'AI metadata group names differ: {provider}')
         for name, values in groups.items():
             require(set(reviewed['groups'][name]) == values, f'AI reviewed metadata rules differ: {provider}: {name}')
-        path = root / 'rules/clash' / (provider + '.yaml')
+        path = f'rules/clash/{provider}.yaml'
         values = string_list(documents[path]['payload'], f'AI provider {provider}')
         require(len(values) == len(set(values)), f'Duplicate AI Clash rules: {provider}')
         require(set(values) == set().union(*groups.values()), f'AI Clash/metadata payload differs: {provider}')
@@ -472,7 +573,7 @@ def verify_ai_supplement(root, policy_path, documents, report, audit, raw):
         for rule in values:
             memberships.setdefault(rule, set()).add(provider)
     for aggregate, (scope, category) in aggregates.items():
-        values = string_list(documents[root / 'rules/clash' / (aggregate + '.yaml')]['payload'], f'AI {aggregate}')
+        values = string_list(documents[f'rules/clash/{aggregate}.yaml']['payload'], f'AI {aggregate}')
         expected = set().union(*(rules for provider, rules in provider_rules.items()
                                  if (scope is None or scopes[provider] == scope)
                                  and (category is None or category in categories[provider])))
@@ -531,7 +632,7 @@ def verify_ai_supplement(root, policy_path, documents, report, audit, raw):
         require(entry['source'] == expected_source and entry['metadata_source'] == expected_metadata,
                 f'AI source audit paths differ: {provider}')
         for path_field, hash_field in (('source', 'sha256'), ('metadata_source', 'metadata_sha256')):
-            require(entry[hash_field] == hashlib.sha256((root / entry[path_field]).read_bytes()).hexdigest(),
+            require(entry[hash_field] == hashlib.sha256(bodies[entry[path_field]]).hexdigest(),
                     f'AI source audit hash differs: {provider}: {path_field}')
         expected_counts = Counter(decisions[rule] for rule in provider_rules[provider])
         require(set(entry['decision_counts']) <= decisions_allowed
@@ -584,9 +685,9 @@ def verify_service_routing(policy_path, report, raw, service):
                      and '.' in fields[1] and domain_syntax(fields[1]))
             if service == 'microsoft' and len(fields) >= 2:
                 if fields[0] == 'DOMAIN-KEYWORD':
-                    valid = len(fields) == 2 and bool(re.fullmatch(r'[A-Za-z0-9._-]+', fields[1]))
+                    valid = len(fields) == 2 and keyword_syntax(fields[1])
                 elif fields[0] in ('IP-CIDR', 'IP-CIDR6'):
-                    network = ipaddress.ip_network(fields[1], strict=True)
+                    network = checked_cidr(fields[1])
                     valid = (fields[2:] == ['no-resolve']
                              and network.version == (4 if fields[0] == 'IP-CIDR' else 6))
                 elif fields[0] == 'IP-ASN':
@@ -607,7 +708,7 @@ def verify_service_routing(policy_path, report, raw, service):
             require(len(fields) == 2 and domain_syntax(fields[1]),
                     f'Invalid service domain syntax before coverage: {rule}')
         elif fields[0] in ('IP-CIDR', 'IP-CIDR6') and fields[2:] == ['no-resolve']:
-            network = ipaddress.ip_network(fields[1], strict=True)
+            network = checked_cidr(fields[1])
             require(network.version == (4 if fields[0] == 'IP-CIDR' else 6),
                     f'Wrong service IP family before coverage: {rule}')
             networks.append(network)
@@ -626,7 +727,7 @@ def verify_service_routing(policy_path, report, raw, service):
         if kind == 'DOMAIN-SUFFIX':
             return domains.covers_subtree(value)
         if kind in ('IP-CIDR', 'IP-CIDR6') and fields[2:] == ['no-resolve']:
-            network = ipaddress.ip_network(value, strict=True)
+            network = checked_cidr(value)
             require(network.version == (4 if kind == 'IP-CIDR' else 6),
                     f'Wrong candidate IP family before coverage: {rule}')
             start, end = int(network.network_address), int(network.broadcast_address)
@@ -656,48 +757,54 @@ def verify_apple_routing(policy_path, report, raw):
 
 
 def verify(args):
-    root = args.source.resolve()
-    output = args.output.resolve()
-    classification = json.loads(args.classification.read_text())
+    root = args.source.absolute()
+    output = args.output.absolute()
+    if output.is_symlink():
+        raise ValueError(f'Verification output must not be a symlink: {output}')
+    classification = json.loads(_read_regular_under(args.classification.parent, args.classification.name))
     entries = classification['entries']
-    report = json.loads((output / 'report.json').read_text())
+    report = json.loads(_read_regular_under(output, 'report.json'))
     proxy = report['proxy_group']
+    inventory = _yaml_inventory(root)
     checkout = root.parent.parent if root.parts[-2:] == ('rule', 'Clash') else root
     revision = 'unknown'
     if (checkout / '.git').exists():
         revision = subprocess.check_output(['git', '-C', str(checkout), 'rev-parse', 'HEAD'], text=True).strip()
     require(report['source_commit'] == revision, 'Primary source revision differs')
-    actual_directories = {p.parent.relative_to(root).as_posix() for p in root.rglob('*.yaml')}
+    actual_directories = {Path(p).parent.as_posix() for p in inventory}
     require(set(entries) == actual_directories - LEGACY, 'Classification does not cover the source directories')
     require(len(entries) == report['classified_sources'], 'Classified source count mismatch')
     require(Counter(e['group'] for e in entries.values()) == classification['counts'], 'Classification counts mismatch')
     source_paths = []
     for directory, entry in entries.items():
-        directory_path = root / directory
-        candidates = [directory_path / (directory_path.name + suffix + '.yaml')
+        directory_path = Path(directory)
+        candidates = [(directory_path / (directory_path.name + suffix + '.yaml')).as_posix()
                       for suffix in ('_Classical_No_Resolve', '_No_Resolve', '_Classical', '')]
-        selected = next(path for path in candidates if path.is_file())
-        require(selected == root / entry['source'], f'Wrong source variant: {directory}')
+        selected = next((path for path in candidates if path in inventory), None)
+        require(selected and selected == entry['source'], f'Wrong source variant: {directory}')
         require(effective_group(entry) in (*GROUPS, 'exclude'), f'Unknown group: {directory}')
         source_paths.append(selected)
-    generated_paths = sorted(output.rglob('*.yaml'))
-    ai_root = args.ai_source.resolve()
-    ai_paths = sorted((ai_root / 'data/providers').glob('*.yaml')) + sorted((ai_root / 'rules/clash').glob('*.yaml'))
-    documents = read_yaml_files(source_paths + generated_paths + ai_paths)
-    audit = json.loads((output / 'source-audit.json').read_text())
+    generated_paths = sorted(_yaml_inventory(output))
+    ai_root = args.ai_source.absolute()
+    ai_paths = (_yaml_inventory(ai_root, 'data/providers', recursive=False)
+                | _yaml_inventory(ai_root, 'rules/clash', recursive=False))
+    primary, primary_bytes = _read_yaml_tree(root, source_paths)
+    ai_documents, ai_bytes = _read_yaml_tree(ai_root, sorted(ai_paths))
+    documents = _read_yaml_tree(output, generated_paths)[0]
+    audit = json.loads(_read_regular_under(output, 'source-audit.json'))
     primary_audit = {row['directory']: row for row in audit if row.get('repository') == 'blackmatrix7/ios_rule_script'}
     raw = {group: set() for group in GROUPS}
     source_payloads = {}
     narrowed_keywords, narrowed_suffixes = set(), set()
     total_count = 0
     for directory, entry in entries.items():
-        payload = string_list(documents[root / entry['source']]['payload'], directory)
+        payload = string_list(primary[entry['source']]['payload'], directory)
         source_payloads[directory] = payload
         total_count += len(payload)
         group = effective_group(entry)
         expected = dict(entry, directory=directory, effective_group=group, input_rule_count=len(payload),
                         repository='blackmatrix7/ios_rule_script',
-                        sha256=hashlib.sha256((root / entry['source']).read_bytes()).hexdigest())
+                        sha256=hashlib.sha256(primary_bytes[entry['source']]).hexdigest())
         require(primary_audit.get(directory) == expected, f'Primary source audit differs: {directory}')
         reviewed = reviewed_primary_rules(entry, payload)
         if group == 'allow':
@@ -709,6 +816,7 @@ def verify(args):
             narrowed_suffixes.update(domains, *replacements.values())
         if group != 'exclude':
             raw[group].update(reviewed)
+    del primary_bytes
     for rules in raw.values():
         for rule in rules:
             verify_primary_rule(rule)
@@ -728,7 +836,7 @@ def verify(args):
         expected_audit_counts['local-supplement'] = len(local_entries)
     require(dict(Counter(entry.get('repository') for entry in audit)) == expected_audit_counts,
             'Source audit does not identify upstream and local sources')
-    verify_ai_supplement(ai_root, args.ai_policy.absolute(), documents, report, audit, raw)
+    verify_ai_supplement(ai_root, args.ai_policy.absolute(), ai_documents, ai_bytes, report, audit, raw)
     require(all({rule for rule in raw[group] if not rule.startswith(('DOMAIN,', 'DOMAIN-SUFFIX,'))} == values
                 for group, values in original_non_domains.items()), 'Supplement added non-domain behavior')
     apple_removed = verify_apple_routing(args.apple_policy.absolute(), report, raw)
@@ -754,15 +862,18 @@ def verify(args):
             elif kind == 'DOMAIN-SUFFIX':
                 require(len(fields) == 2, f'Domain suffix options unsupported: {rule}')
                 original_suffixes.add(value)
-            elif kind in ('IP-CIDR', 'IP-CIDR6') and fields[2:] == ['no-resolve']:
-                network = ipaddress.ip_network(value, strict=True)
-                require(network.version == (4 if kind == 'IP-CIDR' else 6), f'IP family mismatch: {rule}')
-                original_networks.append(network)
+            elif kind in ('IP-CIDR', 'IP-CIDR6'):
+                network = checked_cidr(value, 4 if kind == 'IP-CIDR' else 6)
+                if fields[2:] == ['no-resolve']:
+                    original_networks.append(network)
+                else:
+                    require(len(fields) == 2, f'Unexpected resolving CIDR option: {rule}')
+                    original_classical.add(rule)
             else:
                 original_classical.add(rule)
         for behavior in ('domain', 'ipcidr', 'classical'):
             name = f'{group}-{behavior}'
-            path = output / 'rules' / (name + '.yaml')
+            path = f'rules/{name}.yaml'
             values = string_list(documents[path]['payload'], name) if path in documents else []
             require(len(values) == len(set(values)), f'Duplicate payload entries: {name}')
             bucket_payloads[name] = values
@@ -796,7 +907,7 @@ def verify(args):
                 proof_domains += len(original_exact) + len(original_suffixes)
                 indexes[name] = after
             elif behavior == 'ipcidr':
-                networks = [ipaddress.ip_network(value, strict=True) for value in values]
+                networks = [checked_cidr(value) for value in values]
                 ranges = {}
                 for version in (4, 6):
                     before = merged_intervals(original_networks, version)
@@ -815,18 +926,18 @@ def verify(args):
     require(not {'proxy-priority-classical', 'proxy-priority-ipcidr'} & actual_providers,
             'Personal proxy priority must remain domain-only')
     require(set(report['providers']) == actual_providers, 'Unexpected provider in report')
-    require({p.stem for p in (output / 'rules').glob('*.yaml')} == actual_providers, 'Stale/missing rule files')
+    require({Path(p).stem for p in documents if Path(p).parent == Path('rules')} == actual_providers,
+            'Stale/missing rule files')
     require(sum(map(len, bucket_payloads.values())) == report['provider_entries_after_compaction'], 'Compacted total mismatch')
     verify_local_supplement_output(local_entries, bucket_payloads, report, service_removed)
     print(f'PASS semantic coverage: {proof_domains} domain rules and {proof_networks} IPv4/IPv6 ranges', flush=True)
 
-    local = documents[output / 'stash-routing.yaml']
-    inline = documents[output / 'stash-routing.inline.yaml']
+    local = documents['stash-routing.yaml']
+    inline = documents['stash-routing.inline.yaml']
     require(local['mode'] == inline['mode'] == 'rule', 'Wrong routing mode')
     for filename in ('stash-routing.yaml', 'stash-routing.inline.yaml', 'stash-routing.remote.yaml'):
-        path = output / filename
-        if path in documents:
-            require('proxy-groups' not in documents[path], f'Generated fragment must not define strategy groups: {filename}')
+        if filename in documents:
+            require('proxy-groups' not in documents[filename], f'Generated fragment must not define strategy groups: {filename}')
     for policy in (apple, microsoft):
         require(type(policy) is str and policy and policy.strip() == policy
                 and not any(ord(char) < 32 or ord(char) == 127 or char == ',' for char in policy)
@@ -883,7 +994,7 @@ def verify(args):
     fallback = ['GEOIP,CN,DIRECT', 'MATCH,' + proxy]
     require(string_list(local['rules'], 'local rules') == expected_rules + fallback, 'Local routing order/options changed')
     require(string_list(inline['rules'], 'inline rules') == expanded + fallback, 'Inline and local routing differ')
-    remote_path = output / 'stash-routing.remote.yaml'
+    remote_path = 'stash-routing.remote.yaml'
     if remote_path in documents:
         require(string_list(documents[remote_path]['rules'], 'remote rules') == expected_rules + fallback,
                 'Remote and local routing differ')

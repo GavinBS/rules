@@ -6,12 +6,14 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import errno
 import hashlib
 import io
 import ipaddress
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -21,11 +23,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import build_stash_rules as builder
 
 if __package__:
-    from .test_stash_rules import (Domains, RoutingChecks, read_yaml_files,
-                                   reviewed_primary_rules, verify_primary_rule)
+    from . import test_stash_rules as verifier
+    from .test_stash_rules import (Domains, RoutingChecks, _read_yaml_tree, read_yaml_files,
+                                   reviewed_primary_rules, verify, verify_primary_rule)
 else:
-    from test_stash_rules import (Domains, RoutingChecks, read_yaml_files,
-                                  reviewed_primary_rules, verify_primary_rule)
+    import test_stash_rules as verifier
+    from test_stash_rules import (Domains, RoutingChecks, _read_yaml_tree, read_yaml_files,
+                                  reviewed_primary_rules, verify, verify_primary_rule)
 
 
 class RepeatedBuildTests(unittest.TestCase):
@@ -54,12 +58,13 @@ class RepeatedBuildTests(unittest.TestCase):
 
     def build(self, base_url=None, local_supplement=None, proxy_group='PROXY',
               apple_group='Apple', apple_policy=None,
-              microsoft_group='Microsoft', microsoft_policy=None):
+              microsoft_group='Microsoft', microsoft_policy=None, ai_source=None):
         args = argparse.Namespace(source=self.source, classification=self.classification,
                                   output=self.output, proxy_group=proxy_group, base_url=base_url,
                                   local_supplement=local_supplement,
                                   apple_group=apple_group, apple_policy=apple_policy,
-                                  microsoft_group=microsoft_group, microsoft_policy=microsoft_policy)
+                                  microsoft_group=microsoft_group, microsoft_policy=microsoft_policy,
+                                  ai_source=ai_source, ai_policy=self.root / 'ai-policy.json')
         with contextlib.redirect_stdout(io.StringIO()):
             return builder.build(args)
 
@@ -79,6 +84,161 @@ class RepeatedBuildTests(unittest.TestCase):
             # A linked worktree uses a .git file in place of a directory.
             (self.source.parent.parent / '.git').write_text('gitdir: fixture\n')
             self.assertEqual(builder.source_commit(self.source), 'a' * 40)
+
+    def test_primary_file_and_parent_symlinks_are_rejected(self):
+        self.build()
+        before = self.snapshot()
+        for path in (self.source_file, self.source_file.parent):
+            with self.subTest(path=path):
+                outside = path.rename(self.root / path.name)
+                path.symlink_to(outside)
+                with self.assertRaises(OSError) as error:
+                    self.build()
+                self.assertEqual(error.exception.errno, errno.ELOOP)
+                for read in (builder._read_regular_under, lambda root, rel: _read_yaml_tree(root, [rel])):
+                    with self.assertRaises(OSError) as error:
+                        read(self.source, self.source_file.relative_to(self.source))
+                    self.assertIn(error.exception.errno, (errno.ELOOP, errno.ENOTDIR))
+                with self.assertRaises(OSError):
+                    read_yaml_files([self.source_file])
+                self.assertEqual(self.snapshot(), before)
+                path.unlink()
+                outside.rename(path)
+
+    def test_symlinked_classification_and_licenses_are_rejected(self):
+        self.build()
+        before = self.snapshot()
+        ai = self.root / 'ai'
+        ai.mkdir()
+        primary_license = self.source.parents[1] / 'LICENSE'
+        primary_license.write_text('license\n')
+        (ai / 'LICENSE').write_text('AI license\n')
+        supplement = {'summary': {'source_commit': 'unknown'}, 'raw': {}, 'audit': []}
+        for path in (self.classification, primary_license, ai / 'LICENSE'):
+            with self.subTest(path=path):
+                outside = path.rename(self.root / 'target')
+                path.symlink_to(outside)
+                with patch.object(builder, 'load_ai_supplement', return_value=supplement):
+                    with self.assertRaises(OSError) as error:
+                        self.build(ai_source=ai if path.parent == ai else None)
+                self.assertEqual(error.exception.errno, errno.ELOOP)
+                self.assertEqual(self.snapshot(), before)
+                path.unlink()
+                outside.rename(path)
+
+    def test_directory_rejection_closes_the_opened_descriptor(self):
+        for reader, expected in ((builder, ValueError), (verifier, AssertionError)):
+            with self.subTest(reader=reader.__name__):
+                with patch.object(os, 'fstat', wraps=os.fstat) as inspected:
+                    with self.assertRaisesRegex(expected, 'regular file'):
+                        reader._read_regular_under(self.source, 'Service')
+                inspected.assert_called_once()
+                with self.assertRaises(OSError) as error:
+                    os.fstat(inspected.call_args.args[0])
+                self.assertEqual(error.exception.errno, errno.EBADF)
+
+    def test_failed_fdopen_closes_the_opened_descriptor(self):
+        for reader in (builder, verifier):
+            with self.subTest(reader=reader.__name__):
+                with patch.object(os, 'fdopen', side_effect=OSError('fdopen failed')) as fdopen:
+                    with self.assertRaisesRegex(OSError, 'fdopen failed'):
+                        reader._read_regular_under(self.source, self.source_file.relative_to(self.source))
+                with self.assertRaises(OSError) as error:
+                    os.fstat(fdopen.call_args.args[0])
+                self.assertEqual(error.exception.errno, errno.EBADF)
+
+    def test_nonregular_inputs_and_unsafe_relatives_are_rejected(self):
+        fifo = self.root / 'pipe'
+        os.mkfifo(fifo)
+        with self.assertRaisesRegex(ValueError, 'regular file'):
+            builder._read_regular_file(fifo)
+        with self.assertRaisesRegex(AssertionError, 'regular file'):
+            read_yaml_files([fifo])
+        for path in (self.source_file, '../classification.json', 'Service/../Service/Service_No_Resolve.yaml'):
+            with self.subTest(path=path):
+                with self.assertRaises(ValueError):
+                    builder._read_regular_under(self.source, path)
+                with self.assertRaises(AssertionError):
+                    _read_yaml_tree(self.source, [path])
+
+    def test_parsing_and_hashing_use_one_snapshot_even_if_input_changes(self):
+        original = self.source_file.read_bytes().replace(b'\n', b'\r\n')
+        relative = self.source_file.relative_to(self.source).as_posix()
+        run = subprocess.run
+
+        def replace_before_parse(*args, **kwargs):
+            self.set_rules('DOMAIN,changed.example')
+            return run(*args, **kwargs)
+
+        with patch.object(subprocess, 'run', side_effect=replace_before_parse):
+            self.source_file.write_bytes(original)
+            self.build()
+            audit = json.loads((self.output / 'source-audit.json').read_bytes())
+            self.assertEqual(audit[0]['sha256'], hashlib.sha256(original).hexdigest())
+            self.assertIn('first.example', (self.output / 'rules/proxy-domain.yaml').read_text())
+            self.source_file.write_bytes(original)
+            documents, bodies = _read_yaml_tree(self.source, [relative])
+            self.assertEqual(bodies[relative], original)
+            self.assertEqual(documents[relative]['payload'], ['DOMAIN,first.example'])
+
+    def assert_invalid_rule(self, rule):
+        with self.subTest(rule=rule):
+            with self.assertRaises(ValueError):
+                builder.split_rules([rule])
+            with self.assertRaises(AssertionError):
+                verify_primary_rule(rule)
+
+    def test_keyword_and_process_syntax_in_both_parsers(self):
+        for rule in ('DOMAIN-KEYWORD,wb_ad', 'DOMAIN-KEYWORD,Host-1.example',
+                     'PROCESS-NAME,qbittorrent*', 'PROCESS-NAME,小米云服务.exe', 'PROCESS-NAME,My App'):
+            verify_primary_rule(rule)
+            self.assertEqual(builder.split_rules([rule])[0]['classical'], [rule])
+        for kind in ('DOMAIN-KEYWORD', 'PROCESS-NAME'):
+            for value in ('', ' ', ' leading', 'trailing ', 'a,b', 'a,no-resolve', 'a\tb', 'a\nb',
+                          'a\x00b', 'a\x1fb', 'a\x7fb', 'a\x85b', 'a\x9fb', 'a/b', 'a\\b'):
+                self.assert_invalid_rule(f'{kind},{value}')
+        for keyword in ('two words', '"quoted"', "a'b", 'a*', '测试'):
+            self.assert_invalid_rule('DOMAIN-KEYWORD,' + keyword)
+
+    def test_cidr_syntax_and_dns_options_in_both_parsers(self):
+        for option in ('', ',no-resolve'):
+            for rule in ('IP-CIDR,192.0.2.1', 'IP-CIDR6,2001:db8::1',
+                         'IP-CIDR,192.0.2.0/255.255.255.0', 'IP-CIDR,192.0.2.0/024',
+                         'IP-CIDR,192.0.2.1/24', 'IP-CIDR6,fe80::1%eth0/128',
+                         'IP-CIDR6,2001:db8::/032', 'IP-CIDR6,2001:DB8::/32',
+                         'IP-CIDR6,2001:0db8::/32', 'IP-CIDR,192.0.2.0/+24',
+                         'IP-CIDR,192.0.2.0/24 ', 'IP-CIDR,192.0.2.0/\t24', 'IP-CIDR,192.0.2.0/',
+                         'IP-CIDR,2001:db8::/32', 'IP-CIDR6,192.0.2.0/24'):
+                self.assert_invalid_rule(rule + option)
+            for rule in ('IP-CIDR,0.0.0.0/0', 'IP-CIDR,192.0.2.1/32', 'IP-CIDR6,2001:db8::/32',
+                         'IP-CIDR6,::ffff:192.0.2.0/120', 'IP-CIDR6,::ffff:c000:200/120'):
+                with self.subTest(rule=rule, option=option):
+                    verify_primary_rule(rule + option)
+                    result = builder.split_rules([rule + option])[0]
+                    self.assertEqual(result['classical'], [] if option else [rule])
+                    expected = rule.split(',')[1].replace('::ffff:c000:200', '::ffff:192.0.2.0')
+                    self.assertEqual(result['ipcidr'], [expected] if option else [])
+
+    def test_verifier_rejects_malformed_cidrs_even_with_matching_audit_hashes(self):
+        classification = json.loads(self.classification.read_text())
+        classification['counts'] = {'proxy': 1}
+        self.classification.write_text(json.dumps(classification))
+        self.build()
+        ai = self.root / 'ai'
+        (ai / 'data/providers').mkdir(parents=True)
+        (ai / 'rules/clash').mkdir(parents=True)
+        args = argparse.Namespace(source=self.source, output=self.output, ai_source=ai,
+                                  classification=self.classification)
+        audit_path = self.output / 'source-audit.json'
+        audit = json.loads(audit_path.read_bytes())
+        for network in ('IP-CIDR,192.0.2.1', 'IP-CIDR6,fe80::1%eth0/128'):
+            for option in ('', ',no-resolve'):
+                with self.subTest(network=network, option=option):
+                    self.set_rules(network + option)
+                    audit[0]['sha256'] = hashlib.sha256(self.source_file.read_bytes()).hexdigest()
+                    audit_path.write_text(json.dumps(audit))
+                    with self.assertRaisesRegex(AssertionError, 'Invalid CIDR syntax'):
+                        verify(args)
 
     def test_domain_and_asn_boundaries_in_both_parsers(self):
         domains = ('a', '192.0.2.1', 'a-b.example', 'a' * 63 + '.example')
@@ -562,7 +722,7 @@ class RepeatedBuildTests(unittest.TestCase):
         for rule in ('DOMAIN,*.microsoft.example', 'DOMAIN-SUFFIX,*.microsoft.example',
                      'DOMAIN,-bad.microsoft.example', 'DOMAIN-SUFFIX,bad-.microsoft.example',
                      'DOMAIN,' + 'x' * 64 + '.microsoft.example',
-                     'IP-CIDR6,198.51.100.0/24,no-resolve'):
+                     'IP-CIDR6,198.51.100.0/24,no-resolve', 'IP-CIDR,198.51.100.1,no-resolve'):
             self.set_rules(rule)
             with self.subTest(rule=rule), self.assertRaises(ValueError):
                 self.build()

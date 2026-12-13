@@ -217,6 +217,41 @@ class PublicationTests(unittest.TestCase):
                     publisher.apply_publication(self.output, smaller, check=check)
                 self.assertEqual(snapshot(), before)
 
+    def test_shard_growth_refuses_unowned_files_before_any_write(self):
+        self.domain_stage(count=4)
+        original, _ = self.collect(domain_max_rules=2)
+        publisher.apply_publication(self.output, original)
+        self.domain_stage(count=5)
+        expanded, _ = self.collect(domain_max_rules=2)
+        relative = 'rules/reject-domain-003.yaml'
+        self.assertNotIn(relative, original)
+
+        def snapshot():
+            return {p: p.read_bytes() for p in self.output.rglob('*') if p.is_file()}
+
+        for content in (b'private rules\n', expanded[relative]):
+            (self.output / relative).write_bytes(content)
+            before = snapshot()
+            for check in (True, False):
+                with self.subTest(check=check, identical=content == expanded[relative]):
+                    with patch.object(publisher, 'atomic_write') as write:
+                        with self.assertRaisesRegex(ValueError, f'unowned file {relative}: not tracked'):
+                            publisher.apply_publication(self.output, expanded, check=check)
+                        write.assert_not_called()
+                    self.assertEqual(snapshot(), before)
+
+    def test_new_path_is_rechecked_immediately_before_writing(self):
+        files, _ = self.collect()
+        publisher.apply_publication(self.output, files)
+        new = self.output / 'rules/reject-domain-011.yaml'
+        files['rules/reject-domain-011.yaml'] = b'new shard\n'
+        files['rules/proxy-ipcidr.yaml'] = b'updated existing provider\n'
+        with patch.object(publisher, 'atomic_write', side_effect=lambda path, data: new.write_bytes(b'mine\n')) as write:
+            with self.assertRaisesRegex(ValueError, 'unowned file rules/reject-domain-011.yaml'):
+                publisher.apply_publication(self.output, files)
+            write.assert_called_once_with(self.output / 'rules/proxy-ipcidr.yaml', b'updated existing provider\n')
+        self.assertEqual(new.read_bytes(), b'mine\n')
+
     def test_stale_file_hash_is_rechecked_after_writes(self):
         files, _ = self.collect()
         publisher.apply_publication(self.output, files)
@@ -685,7 +720,8 @@ class PublicationTests(unittest.TestCase):
             'counts': {'proxy': 1},
         }))
         ai_source = self.root / 'ai'
-        ai_source.mkdir()
+        (ai_source / 'data/providers').mkdir(parents=True)
+        (ai_source / 'rules/clash').mkdir(parents=True)
         target = self.root / 'ai-policy-target.json'
         target.write_text('not JSON: this content must not be followed through the link\n')
         policy = self.root / 'ai-policy.json'
@@ -714,6 +750,47 @@ class PublicationTests(unittest.TestCase):
                                   apple_policy=self.root / 'apple-routing.json', apple_group='Apple',
                                   microsoft_policy=self.root / 'microsoft-routing.json', microsoft_group='Microsoft',
                                   proxy_group='PROXY', check=False)
+
+    def test_classification_symlink_is_rejected_before_publication(self):
+        args = self.ai_policy_link_fixture()
+        args.ai_policy = args.ai_policy.resolve()
+        link = self.root / 'linked-classification.json'
+        link.symlink_to(args.classification)
+        self.output.mkdir()
+        marker = self.output / 'stash.yaml'
+        marker.write_bytes(b'keep old publication\n')
+        for supplied in (link, Path(os.path.relpath(link))):
+            with self.subTest(supplied=supplied):
+                args.classification = supplied
+                with self.assertRaises(subprocess.CalledProcessError) as failure:
+                    publisher.publish(args)
+                self.assertIn(os.strerror(errno.ELOOP), failure.exception.stderr)
+                self.assertIn(link.name, failure.exception.stderr)
+                self.assertEqual(marker.read_bytes(), b'keep old publication\n')
+                self.assertEqual(list(self.output.iterdir()), [marker])
+                with self.assertRaises(OSError) as error:
+                    verifier.verify(argparse.Namespace(**(vars(args) | {'output': self.stage})))
+                self.assertEqual(error.exception.errno, errno.ELOOP)
+
+    def test_verifier_rejects_symlinks_in_each_yaml_tree_including_aggregates(self):
+        args = self.ai_policy_link_fixture()
+        args.output = self.stage
+        args.ai_policy = args.ai_policy.resolve()
+        target = self.root / 'outside.yaml'
+        target.write_text('payload: []\n')
+        for path in (args.source / 'Service/Service_No_Resolve.yaml',
+                     self.stage / 'rules/proxy-ipcidr.yaml', args.ai_source / 'data/providers/example.yaml',
+                     args.ai_source / 'rules/clash/example.yaml', args.ai_source / 'rules/clash/all.yaml'):
+            with self.subTest(path=path):
+                previous = path.read_bytes() if path.exists() else None
+                path.unlink(missing_ok=True)
+                path.symlink_to(target)
+                with self.assertRaises(OSError) as error:
+                    verifier.verify(args)
+                self.assertEqual(error.exception.errno, errno.ELOOP)
+                path.unlink()
+                if previous is not None:
+                    path.write_bytes(previous)
 
     def test_ai_policy_symlink_is_rejected_by_real_builder_before_publication(self):
         args = self.ai_policy_link_fixture()
