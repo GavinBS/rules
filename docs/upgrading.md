@@ -1,22 +1,14 @@
-# Upgrade a Stash configuration when shard counts change
+# Upgrade to the 14 Stash business policies
 
-**Replace both `rule-providers` and `rules` when the list of provider files changes.** A provider refresh downloads only the files already named in your configuration. Existing URLs can still work while the client silently skips rules that moved to new files.
+Replace both `rule-providers` and `rules` from the same revision of [stash.yaml](../stash.yaml) or the [README snippet](../README.md). A provider refresh only updates URLs already listed in your configuration.
 
-The change from 50,000 to 35,000 rules per file affected two sets.
+1. Back up your configuration. Create the 14 business groups from the [policy guide](policy-groups.md), or adjust the new rule targets to use your existing group names. The default name for the general overseas group is `Proxy`. Stash supplies `DIRECT` and `REJECT`.
+2. Replace both configuration sections. This also retires the old AI priority `AND` rule. Personal AI and general overseas overrides now use `priority-ai-domain` and `priority-proxy-domain`.
+3. Replace all `direct-domain-*` references with the published `china-domain-*` parts. The old `direct-priority-*` and remaining `direct-*` files are retired. The new configuration assigns mainland DNS and Apple time services to built-in `DIRECT`, foreign China sites to their dedicated groups, and domestic traffic to `China`.
+4. Reload the configuration and refresh providers. Compare the shard names with `provider_shards` in the [publication report](../reports/report.json). For a local snapshot, update the configuration and the `rules/` directory together before [checking routes](query-rules.md).
 
-| Set | Old configuration | New configuration |
-| --- | --- | --- |
-| Reject | `reject-domain-001` through `-007` | `reject-domain-001` through `-010` |
-| Direct | `direct-domain-001` through `-003` | `direct-domain-001` through `-004` |
+## Domain shard capacity
 
-The old lists miss `reject-domain-008`, `reject-domain-009`, `reject-domain-010` and `direct-domain-004`. Even older configurations may still refer to the retired `reject-domain.yaml` and `direct-domain.yaml` URLs.
+The publisher splits `china-domain` and `reject-domain` at 35,000 rules per file. Numbered files keep their original rule position and payload order. Replace both configuration sections again if a part is added, removed, or renamed.
 
-1. Back up your configuration. Compare your provider names with `provider_shards` in the latest [publication report](../reports/report.json). Counts can grow or shrink again.
-2. Copy both sections from the same revision of [stash.yaml](../stash.yaml) or the [README snippet](../README.md). Keep the provider URLs and the order of all `RULE-SET` entries together. Remove obsolete references. Retain your other settings and check that the policy names match your existing groups.
-3. Reload the configuration and refresh providers. Verify that every listed part loads and has a corresponding `RULE-SET` with the expected policy. For a local snapshot, update `stash.yaml` and `rules/` together before [checking routes](query-rules.md).
-
-## Capacity warnings for maintainers
-
-Publication and `python3 scripts/publish_stash_rules.py --check` warn on stderr when a domain file reaches 85% of the limit (29,750 of 35,000 rules). Publication also records warnings in [validation.txt](../reports/validation.txt). Only the last part of a split set is checked because earlier parts are full by design.
-
-The publisher currently splits `direct-domain` and `reject-domain` automatically. For an unsplit set such as `proxy-domain`, the warning gives maintainers time to review the split logic, managed filenames and routing tests. A warning alone leaves names unchanged and does not fail validation. If the published list changes, announce the new part names and the upgrade steps above.
+Publication and `python3 -B scripts/publish_stash_rules.py --check` warn when an unsplit domain provider, or the final part of a split provider, reaches 29,750 rules (85% of the limit). See [validation.txt](../reports/validation.txt).

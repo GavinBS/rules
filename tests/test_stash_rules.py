@@ -28,8 +28,30 @@ from urllib.parse import urlsplit
 
 
 WORKSPACE = Path(__file__).resolve().parents[1]
-LOCAL_GROUPS = ('proxy-priority', 'allow', 'reject', 'direct-priority', 'proxy', 'direct')
-GROUPS = ('proxy-priority', 'allow', 'reject', 'direct-priority', 'apple', 'microsoft', 'proxy', 'direct')
+POLICIES = {
+    'ai': 'AI', 'video': 'Video', 'google': 'Google', 'apple': 'Apple', 'microsoft': 'Microsoft',
+    'meta': 'Meta', 'x': 'X', 'proxy': 'Proxy', 'apple-cn': 'AppleCN', 'microsoft-cn': 'MicrosoftCN',
+    'google-cn': 'GoogleCN', 'game-cn': 'GameCN', 'foreign-cn': 'ForeignCN', 'china': 'China',
+}
+REGIONAL = ('apple-cn', 'microsoft-cn', 'google-cn', 'game-cn', 'foreign-cn')
+SERVICES = ('video', 'ai', 'google', 'apple', 'microsoft', 'meta', 'x')
+PERSONAL = ('priority-ai', 'priority-proxy', 'priority-china')
+OVERSEAS = ('priority-ai', 'priority-proxy', *SERVICES, 'proxy')
+MAINLAND = {'cn', 'xn--fiqs8s', 'xn--fiqz9s'}
+LOCAL_GROUPS = (*PERSONAL, 'allow', 'reject', 'china-priority', *REGIONAL, *SERVICES, 'proxy', 'china')
+GROUPS = (*LOCAL_GROUPS, 'infra-direct')
+ORDER = (
+    'priority-ai-domain', 'priority-proxy-domain', 'priority-china-domain',
+    'allow-domain', 'allow-classical', 'allow-ipcidr',
+    'reject-domain', 'reject-classical', 'reject-ipcidr', 'infra-direct-domain', 'infra-direct-ipcidr',
+    'china-priority-domain', 'china-priority-ipcidr',
+    'apple-cn-domain', 'microsoft-cn-domain', 'google-cn-domain', 'game-cn-domain', 'foreign-cn-domain',
+    'video-domain', 'ai-domain', 'google-domain', 'apple-domain', 'microsoft-domain', 'meta-domain', 'x-domain',
+    'apple-classical', 'microsoft-classical', 'proxy-domain', 'china-domain',
+    'video-classical', 'ai-classical', 'google-classical', 'meta-classical', 'x-classical',
+    'proxy-classical', 'china-classical', 'apple-ipcidr', 'google-ipcidr', 'proxy-ipcidr', 'china-ipcidr',
+)
+APPLE_TIMES = {'DOMAIN-SUFFIX,time.apple.com', 'DOMAIN-SUFFIX,time.asia.apple.com'}
 LEGACY = {
     "Assassin'sCreed/Assassin'sCreed-Odyssey",
     "Assassin'sCreed/Assassin'sCreed-Origins",
@@ -192,6 +214,24 @@ def verify_primary_rule(rule):
         raise AssertionError(f'Unsupported primary rule: {rule}')
 
 
+def verify_compact_domains(name, domains):
+    for domain in domains.suffixes:
+        parent = domain.partition('.')[2]
+        require(not domains.covers_subtree(parent), f'Redundant child suffix: {name}: {domain}')
+    require(not any(domains.covers_subtree(domain) for domain in domains.exact),
+            f'Redundant exact domains: {name}')
+
+
+def verify_domain_scope(name, output, rules):
+    expected = Domains.from_payload(name, [
+        ('+.' if kind == 'DOMAIN-SUFFIX' else '') + host
+        for kind, host in (rule.split(',') for rule in rules)
+    ])
+    for left, right in ((output, expected), (expected, output)):
+        require(all(right.matches(host) for host in left.exact)
+                and all(right.covers_subtree(host) for host in left.suffixes), f'Unexpected domain coverage: {name}')
+
+
 class Domains:
     """Independent reverse-label trie, with explicit exact and subtree matches."""
 
@@ -286,6 +326,10 @@ class RoutingChecks:
     @staticmethod
     def classical_matches(rule, host, address):
         kind, value = rule.split(',')[:2]
+        if kind == 'DOMAIN':
+            return host == value
+        if kind == 'DOMAIN-SUFFIX':
+            return host is not None and (host == value or host.endswith('.' + value))
         if kind == 'DOMAIN-KEYWORD':
             return host is not None and value in host
         if kind in ('IP-CIDR', 'IP-CIDR6'):
@@ -308,8 +352,7 @@ class RoutingChecks:
             parts = rule.split(',')
             if parts[0] == 'MATCH':
                 break
-            if (not personal and parts[0] == 'RULE-SET'
-                    and re.fullmatch(r'proxy-priority-domain(?:-[0-9]{3,})?', parts[1])):
+            if not personal and parts[0] == 'RULE-SET' and parts[1].removesuffix('-domain') in PERSONAL:
                 continue
             if parts[0] == 'RULE-SET' and self.provider_matches(parts[1], host, address):
                 yield parts[2], parts[1]
@@ -323,15 +366,17 @@ class RoutingChecks:
         return next(self.matches(host, address, personal), (None, None))
 
 
-def effective_group(entry):
-    if entry['group'] == 'direct' and entry.get('priority_hint') == 'direct-priority':
-        return 'direct-priority'
-    return entry['group']
+def normalize_domain(rule):
+    parts = rule.split(',')
+    if len(parts) == 2 and parts[0] in ('DOMAIN', 'DOMAIN-SUFFIX'):
+        if parts[1].split('.')[-1] in ('中国', '中國'):
+            return parts[0] + ',' + parts[1].encode('idna').decode('ascii')
+    return rule
 
 
 def reviewed_primary_rules(entry, payload):
     """Reconstruct the expected set before adding any other source's rules."""
-    rules = set(payload)
+    rules = {normalize_domain(rule) for rule in payload}
 
     def consume(keyword):
         require(entry['group'] == 'allow', 'Keyword reviews require an allow source')
@@ -357,6 +402,15 @@ def reviewed_primary_rules(entry, payload):
         for keyword, values in replacements.items():
             consume(keyword)
             rules.update('DOMAIN-SUFFIX,' + host for host in suffixes(values, keyword))
+    routes = entry.get('keyword_routes', {})
+    require(type(routes) is dict, 'Invalid keyword_routes')
+    for keyword, decision in routes.items():
+        consume(keyword)
+        require(type(decision) is dict and set(decision) == {'group', 'suffixes'}
+                and decision['group'] in ('apple', 'apple-cn', 'china-priority'),
+                f'Invalid allow keyword reclassification: {keyword}')
+        require(all(keyword in host for host in suffixes(decision['suffixes'], keyword)),
+                f'Invalid routed suffix for {keyword}')
     if 'reviewed_keywords' in entry:
         retained = string_list(entry['reviewed_keywords'], 'reviewed_keywords')
         for keyword in retained:
@@ -419,7 +473,9 @@ def read_local_supplement(path):
             require(url.scheme == 'https' and url.username is None and url.password is None
                     and domain(url.hostname) and not url.netloc.endswith(':')
                     and (url.port is None or 1 <= url.port <= 65535), 'Invalid local reference URL')
-        for rule in string_list(entry['rules'], 'local supplement rules'):
+        string_list(entry['rules'], 'local supplement rules')
+        entry['rules'] = [normalize_domain(rule) for rule in entry['rules']]
+        for rule in entry['rules']:
             fields = rule.split(',')
             require(len(fields) == 2 and fields[0] in ('DOMAIN', 'DOMAIN-SUFFIX') and domain(fields[1]),
                     f'Invalid local supplement domain rule: {rule}')
@@ -465,7 +521,8 @@ def verify_local_supplement_output(entries, bucket_payloads, report, service_rem
     """Check coverage and source annotations, allowing legitimate compaction."""
     for group in LOCAL_GROUPS:
         name = group + '-domain'
-        values = bucket_payloads.get(name, [])
+        names = (name,)
+        values = [value for provider in names for value in bucket_payloads.get(provider, [])]
         domains = Domains({value for value in values if not value.startswith('+.')},
                           {value[2:] for value in values if value.startswith('+.')})
         expected_annotations = {}
@@ -485,7 +542,7 @@ def verify_local_supplement_output(entries, bucket_payloads, report, service_rem
                     expected_annotations[annotation].add(rendered)
         position = 0
         actual_annotations = {annotation: set() for annotation in expected_annotations}
-        sections = report['annotation_sections'].get(name, [])
+        sections = [section for provider in names for section in report['annotation_sections'].get(provider, [])]
         for section in sections:
             count = section['entries']
             require(type(count) is int and count > 0, f'Invalid annotation section count: {name}')
@@ -515,22 +572,18 @@ def verify_ai_domain_conflicts(additions):
 
 def verify_ai_supplement(root, policy_path, documents, bodies, report, audit, raw):
     """Independently rebuild the reviewed AI domain contribution from both formats."""
-    descriptor = os.open(policy_path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-    with os.fdopen(descriptor, 'rb') as stream:
-        require(stat.S_ISREG(os.fstat(stream.fileno()).st_mode), 'AI policy must be a regular file')
-        policy_content = stream.read()
-    policy = json.loads(policy_content)
+    policy, policy_digest = read_json_input(policy_path)
     repository = 'VPSDance/ai-proxy-rules'
     require(policy['schema_version'] == 1 and policy['repository'] == repository, 'Unknown AI policy schema/source')
     metadata_paths = sorted(key for key in documents if key.startswith('data/providers/'))
-    provider_ids = {Path(key).stem for key in metadata_paths}
+    provider_ids = {Path(path).stem for path in metadata_paths}
     require(provider_ids and provider_ids == set(policy['providers']), 'AI provider metadata/classification drift')
     aggregates = {'all': (None, None), 'global': ('global', None), 'cn': ('cn', None)}
     for category in ('coding', 'model', 'media'):
         aggregates[category] = (None, category)
         for scope in ('global', 'cn'):
             aggregates[f'{scope}-{category}'] = (scope, category)
-    actual_ids = {Path(key).stem for key in documents if key.startswith('rules/clash/')}
+    actual_ids = {Path(path).stem for path in documents if path.startswith('rules/clash/')}
     require(actual_ids == provider_ids | set(aggregates), 'AI Clash provider/aggregate file set differs')
     kinds = {'domain': 'DOMAIN', 'domainSuffix': 'DOMAIN-SUFFIX', 'domainKeyword': 'DOMAIN-KEYWORD',
              'domainRegex': 'DOMAIN-REGEX', 'ipCidr': 'IP-CIDR', 'ipCidr6': 'IP-CIDR6',
@@ -579,7 +632,7 @@ def verify_ai_supplement(root, policy_path, documents, bodies, report, audit, ra
                                  and (category is None or category in categories[provider])))
         require(len(values) == len(set(values)) and set(values) == expected, f'AI {aggregate} aggregate differs')
     decisions = {}
-    additions = {group: set() for group in GROUPS}
+    additions = {'proxy': set(), 'direct-priority': set()}
     for entry in policy['rules']:
         rule, decision = entry['rule'], entry['decision']
         require(rule not in decisions and rule in memberships, f'Duplicate/unknown reviewed AI rule: {rule}')
@@ -617,7 +670,7 @@ def verify_ai_supplement(root, policy_path, documents, bodies, report, audit, ra
                     for decision in decisions_allowed), 'AI report decision counts differ')
     require(summary['adopted_unique_count'] == sum(len(values) for values in additions.values()), 'AI adopted count differs')
     require(summary['skipped_unique_count'] == counts['exclude'], 'AI skipped count differs')
-    require(summary['policy_sha256'] == hashlib.sha256(policy_content).hexdigest(), 'AI policy hash differs')
+    require(summary['policy_sha256'] == policy_digest, 'AI policy hash differs')
     require(summary['policy_reviewed_commit'] == policy['reviewed_commit'], 'AI policy review revision differs')
     if (root / '.git').exists():
         revision = subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip()
@@ -644,16 +697,34 @@ def verify_ai_supplement(root, policy_path, documents, bodies, report, audit, ra
                 f'AI audit adopted count differs: {provider}')
         require(entry['scope'] == scopes[provider] and entry['name'] == policy['providers'][provider]['name'],
                 f'AI audit metadata differs: {provider}')
-    for group in GROUPS:
-        raw[group].update(additions[group])
+    raw['ai'].update(additions['proxy'])
+    raw['china-priority'].update(additions['direct-priority'])
     print(f'PASS independent AI policy and audit: {len(provider_ids)} providers, {len(decisions)} rules, '
           f'{sum(map(len, additions.values()))} adopted domains', flush=True)
+    return additions['proxy'], additions['direct-priority']
+
+
+def covered_by_scope(rule, rules, domains, ranges):
+    fields = rule.split(',')
+    kind, value = fields[:2]
+    if kind in ('DOMAIN', 'DOMAIN-SUFFIX'):
+        require(len(fields) == 2 and domain_syntax(value),
+                f'Invalid candidate domain syntax before coverage: {rule}')
+        return covers_rule(domains, rule)
+    if kind in ('IP-CIDR', 'IP-CIDR6') and fields[2:] == ['no-resolve']:
+        network = checked_cidr(value)
+        require(network.version == (4 if kind == 'IP-CIDR' else 6),
+                f'Wrong candidate IP family before coverage: {rule}')
+        start, end = int(network.network_address), int(network.broadcast_address)
+        position = bisect_right(ranges[network.version], (start, 1 << 129)) - 1
+        return position >= 0 and end <= ranges[network.version][position][1]
+    return rule in rules
 
 
 def verify_service_routing(policy_path, report, raw, service):
     """Independently rebuild one service's scope and normal-bucket removals."""
-    require(service in ('apple', 'microsoft'), 'Unknown independently verified service')
-    label = 'Apple' if service == 'apple' else 'Microsoft'
+    require(service in ('apple', 'microsoft', 'google'), 'Unknown independently verified service')
+    label = service.title()
     policy_content = None
     shared = set()
     if policy_path is not None:
@@ -677,20 +748,21 @@ def verify_service_routing(policy_path, report, raw, service):
             require(type(entry) is dict and set(entry) == {'rule', 'reason'}
                     and type(entry['reason']) is str and entry['reason']
                     and entry['reason'].strip() == entry['reason']
-                    and not any(ord(char) < 32 for char in entry['reason']), f'Invalid shared {label} entry')
+                    and not any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in entry['reason']),
+                    f'Invalid shared {label} entry')
             rule = entry['rule']
             require(type(rule) is str, f'Invalid shared {label} rule')
             fields = rule.split(',')
             valid = (len(fields) == 2 and fields[0] in ('DOMAIN', 'DOMAIN-SUFFIX')
                      and '.' in fields[1] and domain_syntax(fields[1]))
-            if service == 'microsoft' and len(fields) >= 2:
+            if service in ('google', 'microsoft') and len(fields) >= 2:
                 if fields[0] == 'DOMAIN-KEYWORD':
                     valid = len(fields) == 2 and keyword_syntax(fields[1])
-                elif fields[0] in ('IP-CIDR', 'IP-CIDR6'):
+                elif service == 'microsoft' and fields[0] in ('IP-CIDR', 'IP-CIDR6'):
                     network = checked_cidr(fields[1])
                     valid = (fields[2:] == ['no-resolve']
                              and network.version == (4 if fields[0] == 'IP-CIDR' else 6))
-                elif fields[0] == 'IP-ASN':
+                elif service == 'microsoft' and fields[0] == 'IP-ASN':
                     valid = fields[2:] == ['no-resolve'] and asn_syntax(fields[1])
             require(valid, f'Invalid shared {label} rule: {rule}')
             require(rule not in shared and rule in raw[service], f'Duplicate/stale shared {label} rule: {rule}')
@@ -717,32 +789,21 @@ def verify_service_routing(policy_path, report, raw, service):
     ranges = {version: merged_intervals(networks, version) for version in (4, 6)}
 
     def covered(rule):
-        fields = rule.split(',')
-        kind, value = fields[:2]
-        if kind in ('DOMAIN', 'DOMAIN-SUFFIX'):
-            require(len(fields) == 2 and domain_syntax(value),
-                    f'Invalid candidate domain syntax before coverage: {rule}')
-        if kind == 'DOMAIN':
-            return domains.matches(value)
-        if kind == 'DOMAIN-SUFFIX':
-            return domains.covers_subtree(value)
-        if kind in ('IP-CIDR', 'IP-CIDR6') and fields[2:] == ['no-resolve']:
-            network = checked_cidr(value)
-            require(network.version == (4 if kind == 'IP-CIDR' else 6),
-                    f'Wrong candidate IP family before coverage: {rule}')
-            start, end = int(network.network_address), int(network.broadcast_address)
-            position = bisect_right(ranges[network.version], (start, 1 << 129)) - 1
-            return position >= 0 and end <= ranges[network.version][position][1]
-        return rule in service_rules
+        return covered_by_scope(rule, service_rules, domains, ranges)
 
     require(not any(covered(rule) for rule in shared), f'Shared {label} rule remains inside the {label} scope')
-    normal = {'proxy': raw['proxy'] | shared, 'direct': set(raw['direct'])}
+    normal = {'proxy': raw['proxy'] | shared, 'china': set(raw['china'])}
     removed = {group: {rule for rule in rules if covered(rule)} for group, rules in normal.items()}
     expected = {'shared_rules': sorted(shared),
                 'removed_from_normal': {group: len(rules) for group, rules in removed.items()},
                 'policy_file': Path(policy_path).name if policy_path is not None else None,
                 'policy_sha256': hashlib.sha256(policy_content).hexdigest() if policy_content is not None else None}
-    require(report[service + '_routing'] == expected, f'{label} routing scope/removal report differs')
+    service_report = report.get(service + '_routing')
+    counts = service_report.get('removed_from_normal') if type(service_report) is dict else None
+    require(type(counts) is dict and set(counts) == {'proxy', 'china'}
+            and all(type(count) is int and count >= 0 for count in counts.values()),
+            f'{label} removed_from_normal must contain nonnegative integer proxy and china counts')
+    require(service_report == expected, f'{label} routing scope/removal report differs')
     # Commit the reconstructed buckets only after the policy and report agree.
     raw[service] = service_rules
     for group, rules in normal.items():
@@ -752,8 +813,309 @@ def verify_service_routing(policy_path, report, raw, service):
     return removed
 
 
-def verify_apple_routing(policy_path, report, raw):
-    return verify_service_routing(policy_path, report, raw, 'apple')
+def parse_json(content):
+    def distinct(pairs):
+        result = {}
+        for key, value in pairs:
+            require(key not in result, f'Duplicate JSON key: {key}')
+            result[key] = value
+        return result
+
+    return json.loads(content, object_pairs_hook=distinct)
+
+
+def read_json_input(path):
+    content = _read_regular_under(path.parent, path.name)
+    return parse_json(content), hashlib.sha256(content).hexdigest()
+
+
+def only_domains(rules):
+    return {rule for rule in rules if rule.startswith(('DOMAIN,', 'DOMAIN-SUFFIX,'))}
+
+
+def domain_index(rules):
+    return Domains(
+        (rule.split(',')[1] for rule in rules if rule.startswith('DOMAIN,')),
+        (rule.split(',')[1] for rule in rules if rule.startswith('DOMAIN-SUFFIX,')),
+    )
+
+
+def covers_rule(index, rule):
+    kind, _, host = rule.partition(',')
+    if kind == 'DOMAIN':
+        return index.matches(host)
+    return kind == 'DOMAIN-SUFFIX' and index.covers_subtree(host)
+
+
+def reconstruct_regional(raw, report, path, local_entries):
+    policy, digest = read_json_input(path)
+    decisions = {host: entry['group'] for entry in policy['mainland_domains'] for host in entry['domains']}
+    regional = {rule: entry['group'] for entry in policy['regional_rules'] for rule in entry['rules']}
+    require(len(decisions) == sum(len(entry['domains']) for entry in policy['mainland_domains'])
+            and len(regional) == sum(len(entry['rules']) for entry in policy['regional_rules']),
+            'Duplicate mainland review decision')
+    observed = {rule.split(',')[1] for group in OVERSEAS for rule in only_domains(raw[group])
+                if rule.split(',')[1].rsplit('.', 1)[-1] in MAINLAND}
+    require(observed == set(decisions), f'Mainland review differs from overseas inventory: {observed ^ decisions.keys()}')
+    require(set(regional) <= set.union(*raw.values()), 'Reviewed non-TLD regional rule is absent from inputs')
+    require(report['foreign_cn_routing'] == {'policy_file': path.name, 'policy_sha256': digest,
+                                             'mainland_domains': decisions, 'regional_rules': regional},
+            'Foreign CN review report differs')
+    expected = {group: set(raw[group]) for group in REGIONAL}
+    for group in expected:
+        expected[group] = {rule for rule in expected[group] if decisions.get(rule.split(',')[1], group) == group}
+    for group in (*OVERSEAS, 'china', *REGIONAL):
+        for rule in only_domains(raw[group]):
+            destination = regional.get(rule, decisions.get(rule.split(',')[1]))
+            if destination in expected:
+                expected[destination].add(rule)
+    local_scopes = {rule: entry['group'] for entry in local_entries if entry['group'] in REGIONAL
+                    for rule in entry['rules']}
+    for group in expected:
+        expected[group] = {rule for rule in expected[group] if local_scopes.get(rule, group) == group}
+    indexes = {group: domain_index(rules) for group, rules in expected.items()}
+    for group in (*OVERSEAS, 'china', *REGIONAL):
+        for rule in only_domains(raw[group]):
+            owners = [name for name, index in indexes.items() if covers_rule(index, rule)]
+            require(len(owners) <= 1, f'Multiple regional scopes cover {rule}')
+            destination = next(iter(owners), decisions.get(rule.split(',')[1], group))
+            if group != destination:
+                raw[group].remove(rule)
+                raw[destination].add(rule)
+    for group in expected:
+        require(raw[group] >= expected[group], f'Lost reviewed {group} rules')
+    return expected
+
+
+def verify_allow_boundaries(routing, domains, narrowed_keywords, narrowed_targets, targets):
+    retained = [rule.split(',')[1] for rule in routing.payloads.get('allow-classical', ())
+                if rule.startswith('DOMAIN-KEYWORD,')]
+    for value in routing.payloads.get('reject-domain', ()):
+        host = value.removeprefix('+.')
+        for keyword in retained:
+            require(keyword not in host, f'Allow keyword {keyword!r} shadows reject-domain: {host}')
+    print(f'PASS allowlist review: {len(retained)} retained keywords shadow zero reject-domain entries', flush=True)
+
+    narrowed = Domains(suffixes=narrowed_targets)
+    for suffix, group in sorted(narrowed_targets.items()):
+        for host in (suffix, 'api.' + suffix):
+            require(routing.route(host, personal=False) == (targets[group], f'{group}-domain'),
+                    f'Reviewed keyword suffix lost: {host}')
+        for host in ('near-' + suffix, suffix + '.invalid'):
+            require(not any(group in ('allow-domain', 'allow-classical')
+                            for _, group in routing.matches(host, personal=False)),
+                    f'Allowlist suffix crossed a domain boundary: {host}')
+    for group in ('reject', 'proxy', 'apple'):
+        name = f'{group}-domain'
+        count = 0
+        for value in routing.payloads.get(name, ()):
+            host = value.removeprefix('+.')
+            if not any(keyword in host for keyword in narrowed_keywords) or narrowed.matches(host):
+                continue
+            if domains['allow'].matches(host) or any(keyword in host for keyword in retained):
+                continue
+            # The 14-group layout can give a more specific provider precedence.
+            matches = routing.matches(host, personal=False)
+            first = next(matches, (None, None))
+            if first == (targets[group], name):
+                count += 1
+            else:
+                require(first[1] not in ('allow-domain', 'allow-classical'), f'Allowlist shadows {name}: {host}')
+        if narrowed_keywords and group in ('reject', 'proxy'):
+            require(count > 0, f'No allowlist boundary probes for {name}')
+        print(f'PASS allowlist boundaries: {count} unrelated {name} entries retain their routes', flush=True)
+
+
+def verify_fixed_infrastructure(routing, sources):
+    probes = 0
+    for rule in set(sources.get('NTPService', ())) | set(sources.get('ChinaDNS', ())) | APPLE_TIMES:
+        kind, value, *_ = rule.split(',')
+        if kind in ('DOMAIN', 'DOMAIN-SUFFIX'):
+            for host in (value, 'probe.' + value) if kind == 'DOMAIN-SUFFIX' else (value,):
+                require(routing.route(host, personal=False) == ('DIRECT', 'infra-direct-domain'),
+                        f'Fixed infrastructure lost domain precedence: {host}')
+                probes += 1
+        elif kind in ('IP-CIDR', 'IP-CIDR6'):
+            network = checked_cidr(value)
+            require(routing.route(address=str(network.network_address))
+                    == ('DIRECT', 'infra-direct-ipcidr'), f'Fixed infrastructure lost IP precedence: {value}')
+            probes += 1
+    print(f'PASS fixed infrastructure routing: {probes} DNS and NTP probes use built-in DIRECT', flush=True)
+
+
+def verify_policy_outputs(args, documents, report, raw, source_payloads, local_entries, ai, domestic_ai,
+                          narrowed_keywords, narrowed_targets):
+    policies = {group: getattr(args, group.replace('-', '_') + '_group', default)
+                for group, default in POLICIES.items()}
+    require(report['policy_groups'] == policies, 'Policy labels differ from requested groups')
+    local = documents['stash-routing.yaml']
+    inline = documents['stash-routing.inline.yaml']
+    require(set(local) == {'mode', 'rule-providers', 'rules'} and local['mode'] == 'rule',
+            'Invalid local rule fragment')
+    counts = report['providers']
+    order = [name for name in ORDER if name in counts]
+    require(set(order) == set(counts) == set(local['rule-providers']) and report['rule_order'] == order,
+            'Unexpected provider or report order')
+    require({Path(path).stem for path in documents if Path(path).parent == Path('rules')} == set(counts),
+            'Extra or missing generated rule files')
+    require(report['provider_count'] == len(counts)
+            and report['provider_entries_after_compaction'] == sum(counts.values()), 'Provider totals differ')
+
+    payloads, domains, networks, classical, inline_providers = {}, {}, {}, {}, {}
+    references, expanded = [], []
+    targets = dict(policies, allow='DIRECT', reject='REJECT')
+    targets.update({'priority-ai': policies['ai'], 'priority-proxy': policies['proxy'],
+                    'priority-china': policies['china'], 'china-priority': policies['china'],
+                    'infra-direct': 'DIRECT'})
+    for name in order:
+        group, behavior = name.rsplit('-', 1)
+        expected = dict(behavior=behavior, format='yaml', path=f'./rules/stash-optimized/{name}.yaml')
+        require(local['rule-providers'][name] == expected, f'Unexpected local provider: {name}')
+        doc = documents[f'rules/{name}.yaml']
+        require(set(doc) == {'payload'}, f'Unexpected YAML mapping: {name}')
+        payload = string_list(doc['payload'], name)
+        require(counts[name] == len(payload) == len(set(payload)), f'Duplicate or missing rules: {name}')
+        payloads[name] = payload
+        policy = targets[group]
+        rule = f'RULE-SET,{name},{policy}' + (',no-resolve' if behavior == 'ipcidr' else '')
+        references.append(rule)
+        if behavior != 'classical':
+            expanded.append(rule)
+            inline_providers[name] = dict(behavior=behavior, type='inline', payload=payload)
+        if behavior == 'domain':
+            domains[group] = Domains.from_payload(name, payload)
+            verify_compact_domains(name, domains[group])
+            tlds = {host for host in payload if host.removeprefix('+.') in MAINLAND}
+            require(tlds == ({'+.' + host for host in MAINLAND} if group == 'china' else set()),
+                    f'Misplaced mainland TLD fallback: {name}')
+            if group in OVERSEAS:
+                require(not any(host.split('.')[-1] in MAINLAND for host in payload),
+                        f'Mainland domain leakage in {name}')
+        elif behavior == 'ipcidr':
+            networks[group] = [checked_cidr(value) for value in payload]
+            for family in (4, 6):
+                ranges = merged_intervals(networks[group], family)
+                require(sum(end - start + 1 for start, end in ranges)
+                        == sum(net.num_addresses for net in networks[group] if net.version == family),
+                        f'Overlapping CIDRs: {name}')
+        else:
+            require(payload == sorted(payload), f'Unordered classical rules: {name}')
+            classical[group] = set(payload)
+            for entry in payload:
+                kind, value, *options = entry.split(',')
+                allowed = ('DOMAIN-KEYWORD', 'PROCESS-NAME') if group in SERVICES else (
+                    'DOMAIN-KEYWORD', 'PROCESS-NAME', 'IP-CIDR', 'IP-CIDR6', 'IP-ASN')
+                require(kind in allowed and options in ([], ['no-resolve'])
+                        and (not options or kind == 'IP-ASN'), f'Invalid classical rule: {name}/{entry}')
+                verify_primary_rule(entry)
+                expanded.append(','.join((kind, value, policy, *options)))
+        annotations = report['annotation_sections'][name]
+        require(sum(section['entries'] for section in annotations) == len(payload)
+                and all(section['entries'] > 0 and section['sources'] for section in annotations),
+                f'Unexpected annotation counts: {name}')
+
+    fallbacks = ['GEOIP,CN,' + policies['china'], 'MATCH,' + policies['proxy']]
+    require(local['rules'] == references + fallbacks, 'Local scope or precedence differs')
+    require(inline == {'mode': 'rule', 'rules': expanded + fallbacks, 'rule-providers': inline_providers},
+            'Inline output differs from verified local rules')
+    print(f'PASS all eight routing layers and {len(counts)} local/inline providers; zero overseas mainland domains', flush=True)
+
+    # Prove lossless domain/IP compaction across the whole publication as well
+    # as the policy-specific scopes whose order is significant.
+    all_input = set.union(*raw.values()) | APPLE_TIMES | {
+        'DOMAIN-SUFFIX,' + host for host in MAINLAND
+    } | {'DOMAIN-SUFFIX,atmeta.com', 'DOMAIN-SUFFIX,threads.com'}
+    all_domains = Domains(
+        (host for index in domains.values() for host in index.exact),
+        (host for index in domains.values() for host in index.suffixes),
+    )
+    verify_domain_scope('all published domains', all_domains, only_domains(all_input))
+    expected_classical = {rule for rule in all_input - only_domains(all_input)
+                          if not (rule.startswith(('IP-CIDR,', 'IP-CIDR6,')) and rule.endswith(',no-resolve'))}
+    expected_classical.update(f'DOMAIN-KEYWORD,{keyword}' for keyword in
+                              ('openai', 'openaicom-api', 'claude', 'colab', 'generativelanguage', 'twimg'))
+    actual_classical = set.union(*classical.values())
+    require(expected_classical == actual_classical, 'Global classical scope changed')
+    duplicate_ai = classical.get('ai', set()) & classical.get('proxy', set())
+    require(not duplicate_ai, f'AI classical rules duplicated in Proxy: {sorted(duplicate_ai)}')
+    for group in ('reject', 'allow', 'infra-direct'):
+        expected = only_domains(raw[group])
+        if group == 'allow':
+            fixed = domain_index(only_domains(raw['infra-direct']) | APPLE_TIMES)
+            expected = {rule for rule in expected if not covers_rule(fixed, rule)}
+        if group == 'infra-direct':
+            expected |= APPLE_TIMES
+        verify_domain_scope(group, domains.get(group, Domains()), expected)
+        require(classical.get(group, set()) == {
+            rule for rule in raw[group] if not rule.startswith(('DOMAIN,', 'DOMAIN-SUFFIX,'))
+            and not (rule.startswith(('IP-CIDR,', 'IP-CIDR6,')) and rule.endswith(',no-resolve'))
+        }, f'{group} classical scope changed')
+    regional = reconstruct_regional(raw, report, args.foreign_cn_policy.absolute(), local_entries)
+    for group, rules in regional.items():
+        verify_domain_scope(group, domains.get(group, Domains()), rules)
+    for rule in ai:
+        require(covers_rule(domains['ai'], rule), f'AI domain missing: {rule}')
+    for rule in domestic_ai:
+        require(covers_rule(domains['china-priority'], rule) and not covers_rule(domains['ai'], rule),
+                f'Domestic AI policy changed: {rule}')
+    verify_local_supplement_output(local_entries, payloads, report)
+
+    routing_indexes = {group + '-domain': index for group, index in domains.items()}
+    routing_indexes.update({group + '-ipcidr': {family: merged_intervals(nets, family) for family in (4, 6)}
+                            for group, nets in networks.items()})
+    routing = RoutingChecks(local, payloads, routing_indexes)
+    verify_allow_boundaries(routing, domains, narrowed_keywords, narrowed_targets, targets)
+    verify_fixed_infrastructure(routing, source_payloads)
+
+    # Reconstruct the inputs at the service extraction stage. The fixed DNS
+    # and NTP scope has already taken precedence over these buckets.
+    fixed_rules = raw['infra-direct'] | APPLE_TIMES
+    fixed_domains = domain_index(fixed_rules)
+    fixed_ranges = {family: merged_intervals(networks.get('infra-direct', ()), family) for family in (4, 6)}
+    service_inputs = {
+        group: {rule for rule in raw[group] if not covered_by_scope(rule, fixed_rules, fixed_domains, fixed_ranges)}
+        for group in ('proxy', 'china', 'google', 'apple', 'microsoft')
+    }
+    for group in ('google', 'apple', 'microsoft'):
+        policy_path = getattr(args, group + '_policy')
+        verify_service_routing(policy_path, report, service_inputs, group)
+        expected_scopes = (group, 'video', 'ai', 'china-priority')
+        for rule in only_domains(service_inputs[group]):
+            require(any(covers_rule(domains.get(owner, Domains()), rule) for owner in expected_scopes),
+                    f'Reviewed {group} rule lost its service scope: {rule}')
+        for rule in report[group + '_routing']['shared_rules']:
+            require(not covers_rule(domains[group], rule) and rule not in classical.get(group, set()),
+                    f'Shared rule leaked into {group}: {rule}')
+        for broad in ('proxy', 'china'):
+            require(not any(domains[group].matches(host) for host in domains[broad].exact)
+                    and not any(domains[group].covers_subtree(host) for host in domains[broad].suffixes),
+                    f'{group} coverage leaked into {broad}')
+    print(f'PASS independent domain coverage, control rules, and {len(regional)} regional groups', flush=True)
+
+    pinned = [ipaddress.ip_network(rule.split(',')[1]) for rule in source_payloads.get('ChinaIPs', ())
+              if rule.startswith(('IP-CIDR,', 'IP-CIDR6,'))]
+    source_ip = [ipaddress.ip_network(rule.split(',')[1]) for rule in all_input
+                 if rule.startswith(('IP-CIDR,', 'IP-CIDR6,')) and rule.endswith(',no-resolve')]
+    for family in (4, 6):
+        all_net = [network for group in networks.values() for network in group]
+        require(merged_intervals(source_ip, family) == merged_intervals(all_net, family),
+                f'Global IPv{family} CIDR coverage differs')
+        for group in ('allow', 'reject', 'infra-direct', 'china-priority'):
+            rules = raw[group]
+            expected = [ipaddress.ip_network(rule.split(',')[1]) for rule in rules
+                        if rule.startswith(('IP-CIDR,', 'IP-CIDR6,')) and rule.endswith(',no-resolve')]
+            require(merged_intervals(networks.get(group, ()), family) == merged_intervals(expected, family),
+                    f'{group} IPv{family} CIDR coverage differs')
+        mainland = merged_intervals(pinned, family)
+        china = merged_intervals(networks['china'], family)
+        for start, end in mainland:
+            idx = bisect_right(china, (start, 1 << 129)) - 1
+            require(idx >= 0 and end <= china[idx][1], f'ChinaIPs IPv{family} coverage lost')
+        for group in ('apple', 'google', 'proxy'):
+            for start, end in merged_intervals(networks.get(group, ()), family):
+                index = bisect_right(mainland, (end, 1 << 129)) - 1
+                require(index < 0 or mainland[index][1] < start, f'Mainland IPv{family} leaked into {group}')
+    print('PASS independent IPv4/IPv6 coverage and ChinaIPs partition', flush=True)
 
 
 def verify(args):
@@ -761,10 +1123,9 @@ def verify(args):
     output = args.output.absolute()
     if output.is_symlink():
         raise ValueError(f'Verification output must not be a symlink: {output}')
-    classification = json.loads(_read_regular_under(args.classification.parent, args.classification.name))
+    classification, _ = read_json_input(args.classification)
     entries = classification['entries']
-    report = json.loads(_read_regular_under(output, 'report.json'))
-    proxy = report['proxy_group']
+    report = parse_json(_read_regular_under(output, 'report.json'))
     inventory = _yaml_inventory(root)
     checkout = root.parent.parent if root.parts[-2:] == ('rule', 'Clash') else root
     revision = 'unknown'
@@ -781,8 +1142,8 @@ def verify(args):
         candidates = [(directory_path / (directory_path.name + suffix + '.yaml')).as_posix()
                       for suffix in ('_Classical_No_Resolve', '_No_Resolve', '_Classical', '')]
         selected = next((path for path in candidates if path in inventory), None)
-        require(selected and selected == entry['source'], f'Wrong source variant: {directory}')
-        require(effective_group(entry) in (*GROUPS, 'exclude'), f'Unknown group: {directory}')
+        require(selected == entry['source'], f'Wrong source variant: {directory}')
+        require(entry['group'] in (*GROUPS, 'exclude'), f'Unknown group: {directory}')
         source_paths.append(selected)
     generated_paths = sorted(_yaml_inventory(output))
     ai_root = args.ai_source.absolute()
@@ -791,17 +1152,17 @@ def verify(args):
     primary, primary_bytes = _read_yaml_tree(root, source_paths)
     ai_documents, ai_bytes = _read_yaml_tree(ai_root, sorted(ai_paths))
     documents = _read_yaml_tree(output, generated_paths)[0]
-    audit = json.loads(_read_regular_under(output, 'source-audit.json'))
+    audit = parse_json(_read_regular_under(output, 'source-audit.json'))
     primary_audit = {row['directory']: row for row in audit if row.get('repository') == 'blackmatrix7/ios_rule_script'}
     raw = {group: set() for group in GROUPS}
     source_payloads = {}
-    narrowed_keywords, narrowed_suffixes = set(), set()
+    narrowed_keywords, narrowed_targets = set(), {}
     total_count = 0
     for directory, entry in entries.items():
         payload = string_list(primary[entry['source']]['payload'], directory)
         source_payloads[directory] = payload
         total_count += len(payload)
-        group = effective_group(entry)
+        group = entry['group']
         expected = dict(entry, directory=directory, effective_group=group, input_rule_count=len(payload),
                         repository='blackmatrix7/ios_rule_script',
                         sha256=hashlib.sha256(primary_bytes[entry['source']]).hexdigest())
@@ -810,23 +1171,27 @@ def verify(args):
         if group == 'allow':
             require('reviewed_keywords' in entry or not any(r.startswith('DOMAIN-KEYWORD,') for r in reviewed),
                     f'Allow source retains keywords without reviewed_keywords: {directory}')
-            domains = entry.get('keywords_as_suffixes', [])
+            suffixes = entry.get('keywords_as_suffixes', [])
             replacements = entry.get('keyword_replacements', {})
-            narrowed_keywords.update(domains, replacements)
-            narrowed_suffixes.update(domains, *replacements.values())
+            routes = entry.get('keyword_routes', {})
+            narrowed_keywords.update(suffixes, replacements, routes)
+            narrowed_targets.update((host, 'allow') for host in suffixes)
+            narrowed_targets.update((host, 'allow') for hosts in replacements.values() for host in hosts)
+            for decision in routes.values():
+                for host in decision['suffixes']:
+                    narrowed_targets[host] = decision['group']
+                    raw[decision['group']].add('DOMAIN-SUFFIX,' + host)
         if group != 'exclude':
             raw[group].update(reviewed)
-    del primary_bytes
+    del primary_bytes, primary
     for rules in raw.values():
         for rule in rules:
             verify_primary_rule(rule)
     require(total_count == report['all_sources_rule_count'], 'Total source count mismatch')
-    require(sum(effective_group(e) != 'exclude' for e in entries.values()) == report['included_sources'],
+    require(sum(e['group'] != 'exclude' for e in entries.values()) == report['included_sources'],
             'Included source count mismatch')
     print(f'PASS YAML and classification: {len(entries)} sources, {len(generated_paths)} generated files', flush=True)
 
-    original_non_domains = {group: {rule for rule in rules if not rule.startswith(('DOMAIN,', 'DOMAIN-SUFFIX,'))}
-                            for group, rules in raw.items()}
     local_entries = verify_local_supplement(args.local_supplement.absolute(), report, audit, raw)
     expected_audit_counts = {
         'blackmatrix7/ios_rule_script': len(entries),
@@ -836,448 +1201,9 @@ def verify(args):
         expected_audit_counts['local-supplement'] = len(local_entries)
     require(dict(Counter(entry.get('repository') for entry in audit)) == expected_audit_counts,
             'Source audit does not identify upstream and local sources')
-    verify_ai_supplement(ai_root, args.ai_policy.absolute(), ai_documents, ai_bytes, report, audit, raw)
-    require(all({rule for rule in raw[group] if not rule.startswith(('DOMAIN,', 'DOMAIN-SUFFIX,'))} == values
-                for group, values in original_non_domains.items()), 'Supplement added non-domain behavior')
-    apple_removed = verify_apple_routing(args.apple_policy.absolute(), report, raw)
-    microsoft_removed = verify_service_routing(args.microsoft_policy.absolute(), report, raw, 'microsoft')
-    service_removed = {group: apple_removed[group] | microsoft_removed[group] for group in ('proxy', 'direct')}
-    apple = report['apple_group']
-    microsoft = report['microsoft_group']
-    require(apple == args.apple_group, 'Apple policy reference differs from requested group')
-    require(microsoft == args.microsoft_group, 'Microsoft policy reference differs from requested group')
-
-    bucket_payloads = {}
-    indexes = {}
-    proof_domains = 0
-    proof_networks = 0
-    for group in GROUPS:
-        original_exact, original_suffixes, original_networks, original_classical = set(), set(), [], set()
-        for rule in raw[group]:
-            fields = rule.split(',')
-            kind, value = fields[:2]
-            if kind == 'DOMAIN':
-                require(len(fields) == 2, f'Domain options unsupported: {rule}')
-                original_exact.add(value)
-            elif kind == 'DOMAIN-SUFFIX':
-                require(len(fields) == 2, f'Domain suffix options unsupported: {rule}')
-                original_suffixes.add(value)
-            elif kind in ('IP-CIDR', 'IP-CIDR6'):
-                network = checked_cidr(value, 4 if kind == 'IP-CIDR' else 6)
-                if fields[2:] == ['no-resolve']:
-                    original_networks.append(network)
-                else:
-                    require(len(fields) == 2, f'Unexpected resolving CIDR option: {rule}')
-                    original_classical.add(rule)
-            else:
-                original_classical.add(rule)
-        for behavior in ('domain', 'ipcidr', 'classical'):
-            name = f'{group}-{behavior}'
-            path = f'rules/{name}.yaml'
-            values = string_list(documents[path]['payload'], name) if path in documents else []
-            require(len(values) == len(set(values)), f'Duplicate payload entries: {name}')
-            bucket_payloads[name] = values
-            if values:
-                require(report['providers'].get(name) == len(values), f'Report count mismatch: {name}')
-            if behavior == 'domain':
-                before = Domains(original_exact, original_suffixes)
-                after = Domains.from_payload(name, values)
-                exact, suffixes = after.exact, after.suffixes
-                for domain in suffixes:
-                    labels = domain.split('.')
-                    require(not any('.'.join(labels[index:]) in suffixes for index in range(1, len(labels))),
-                            f'Redundant child suffix survived global compaction: {name}: {domain}')
-                require(not any(after.covers_subtree(domain) for domain in exact),
-                        f'Redundant exact domains survived global compaction: {name}')
-                # These two directions prove language equality, including all
-                # descendants of suffix rules, not merely sampled hostnames.
-                for domain in original_suffixes:
-                    require(after.covers_subtree(domain), f'Lost domain subtree: {name}: {domain}')
-                for domain in original_exact:
-                    require(after.matches(domain), f'Lost exact domain: {name}: {domain}')
-                for domain in suffixes:
-                    require(before.covers_subtree(domain), f'Expanded domain subtree: {name}: {domain}')
-                for domain in exact:
-                    require(before.matches(domain), f'Added exact domain: {name}: {domain}')
-                # Exercise boundary labels against the independent trie matcher.
-                for domain in sorted(original_exact | original_suffixes)[::997]:
-                    for host in (domain, 'probe.' + domain, 'a.b.' + domain,
-                                 'near-' + domain, domain + '.invalid', 'x' + domain):
-                        require(before.matches(host) == after.matches(host), f'Domain boundary changed: {name}: {host}')
-                proof_domains += len(original_exact) + len(original_suffixes)
-                indexes[name] = after
-            elif behavior == 'ipcidr':
-                networks = [checked_cidr(value) for value in values]
-                ranges = {}
-                for version in (4, 6):
-                    before = merged_intervals(original_networks, version)
-                    after = merged_intervals(networks, version)
-                    require(before == after, f'Address coverage changed: {name}: IPv{version}')
-                    ranges[version] = after
-                    for start, end in after:
-                        address_type = ipaddress.IPv4Address if version == 4 else ipaddress.IPv6Address
-                        require(address_in_ranges(address_type(start), after), f'Missing network start: {name}')
-                        require(address_in_ranges(address_type(end), after), f'Missing network end: {name}')
-                proof_networks += len(original_networks)
-                indexes[name] = ranges
-            else:
-                require(values == sorted(original_classical), f'Classical rules, order or options changed: {name}')
-    actual_providers = {name for name, values in bucket_payloads.items() if values}
-    require(not {'proxy-priority-classical', 'proxy-priority-ipcidr'} & actual_providers,
-            'Personal proxy priority must remain domain-only')
-    require(set(report['providers']) == actual_providers, 'Unexpected provider in report')
-    require({Path(p).stem for p in documents if Path(p).parent == Path('rules')} == actual_providers,
-            'Stale/missing rule files')
-    require(sum(map(len, bucket_payloads.values())) == report['provider_entries_after_compaction'], 'Compacted total mismatch')
-    verify_local_supplement_output(local_entries, bucket_payloads, report, service_removed)
-    print(f'PASS semantic coverage: {proof_domains} domain rules and {proof_networks} IPv4/IPv6 ranges', flush=True)
-
-    local = documents['stash-routing.yaml']
-    inline = documents['stash-routing.inline.yaml']
-    require(local['mode'] == inline['mode'] == 'rule', 'Wrong routing mode')
-    for filename in ('stash-routing.yaml', 'stash-routing.inline.yaml', 'stash-routing.remote.yaml'):
-        if filename in documents:
-            require('proxy-groups' not in documents[filename], f'Generated fragment must not define strategy groups: {filename}')
-    for policy in (apple, microsoft):
-        require(type(policy) is str and policy and policy.strip() == policy
-                and not any(ord(char) < 32 or ord(char) == 127 or char == ',' for char in policy)
-                and policy not in ('DIRECT', 'REJECT', 'REJECT-DROP'), 'Invalid service policy reference')
-    require(set(local['rule-providers']) == actual_providers, 'Local provider references incomplete')
-    inline_names = {name for name in actual_providers if not name.endswith('-classical')}
-    require(set(inline['rule-providers']) == inline_names, 'Inline uses missing/unsupported providers')
-    for name, provider in local['rule-providers'].items():
-        behavior = name.rsplit('-', 1)[1]
-        require(provider['behavior'] == behavior and provider['format'] == 'yaml', f'Local type mismatch: {name}')
-        require(provider['path'] == f'./rules/stash-optimized/{name}.yaml', f'Local path mismatch: {name}')
-        require('url' not in provider and 'payload' not in provider, f'Unexpected local data source: {name}')
-        if name in inline_names:
-            embedded = inline['rule-providers'][name]
-            require(embedded['behavior'] == behavior and embedded['type'] == 'inline', f'Inline type mismatch: {name}')
-            require(set(embedded) == {'type', 'behavior', 'payload'}, f'Invalid inline options: {name}')
-            require(string_list(embedded['payload'], name) == bucket_payloads[name], f'Inline data mismatch: {name}')
-
-    required_order = [
-        'proxy-priority-domain',
-        'allow-domain', 'allow-classical', 'allow-ipcidr',
-        'reject-domain', 'reject-classical', 'reject-ipcidr',
-        'direct-priority-domain', 'direct-priority-classical', 'direct-priority-ipcidr',
-        'apple-domain', 'microsoft-domain', 'apple-classical', 'microsoft-classical',
-        'proxy-domain', 'direct-domain',
-        'proxy-classical', 'direct-classical',
-        'apple-ipcidr', 'microsoft-ipcidr', 'proxy-ipcidr', 'direct-ipcidr',
-    ]
-    expected_order = [name for name in required_order if name in actual_providers]
-    time_direct_rules = [
-        'DOMAIN-SUFFIX,time.apple.com,DIRECT',
-        'DOMAIN-SUFFIX,time.asia.apple.com,DIRECT',
-    ] if any(name.startswith('apple-') for name in actual_providers) else []
-    require(report['apple_time_direct_rules'] == time_direct_rules, 'Apple time exception report differs')
-    expected_rules, expanded = [], []
-    time_rules_inserted = False
-    for name in expected_order:
-        group, behavior = name.rsplit('-', 1)
-        if not time_rules_inserted and group in ('apple', 'microsoft', 'proxy', 'direct'):
-            expected_rules.extend(time_direct_rules)
-            expanded.extend(time_direct_rules)
-            time_rules_inserted = True
-        policy = (apple if group == 'apple' else microsoft if group == 'microsoft'
-                  else proxy if group in ('proxy-priority', 'proxy')
-                  else 'REJECT' if group == 'reject' else 'DIRECT')
-        reference = f'RULE-SET,{name},{policy}' + (',no-resolve' if behavior == 'ipcidr' else '')
-        expected_rules.append(reference)
-        if behavior == 'classical':
-            for rule in bucket_payloads[name]:
-                fields = rule.split(',')
-                expanded.append(','.join([fields[0], fields[1], policy] + fields[2:]))
-        else:
-            expanded.append(reference)
-    fallback = ['GEOIP,CN,DIRECT', 'MATCH,' + proxy]
-    require(string_list(local['rules'], 'local rules') == expected_rules + fallback, 'Local routing order/options changed')
-    require(string_list(inline['rules'], 'inline rules') == expanded + fallback, 'Inline and local routing differ')
-    remote_path = 'stash-routing.remote.yaml'
-    if remote_path in documents:
-        require(string_list(documents[remote_path]['rules'], 'remote rules') == expected_rules + fallback,
-                'Remote and local routing differ')
-    require(report['rule_order'] == expected_order, 'Reported routing order differs')
-    for rule in inline['rules']:
-        parts = rule.split(',')
-        if parts[0] not in ('RULE-SET', 'GEOIP', 'MATCH'):
-            require(len(parts) in (3, 4) and parts[2] in ('DIRECT', 'REJECT', proxy, apple, microsoft), f'Wrong classical target placement: {rule}')
-            require(len(parts) == 3 or parts[3] == 'no-resolve', f'Wrong classical option placement: {rule}')
-    print(f'PASS config references and order: {len(actual_providers)} local, {len(inline_names)} inline providers', flush=True)
-
-    potato = set(source_payloads['PotatoChat'])
-    require(len(potato) == 3 and all(r.startswith('IP-CIDR,') and len(r.split(',')) == 2 for r in potato),
-            'PotatoChat source resolving rules changed; review required')
-    require(potato <= set(bucket_payloads['proxy-classical']), 'PotatoChat resolving IPs lost or converted')
-    for rule in potato:
-        kind, network = rule.split(',')
-        require(f'{kind},{network},{proxy}' in inline['rules'], 'PotatoChat incorrectly marked no-resolve')
-
-    routing = RoutingChecks(local, bucket_payloads, indexes)
-    route = routing.route
-
-    def personally_overridden(host):
-        return bool(host and 'proxy-priority-domain' in indexes and indexes['proxy-priority-domain'].matches(host))
-
-    if time_direct_rules:
-        for domain in ('time.apple.com', 'time.asia.apple.com'):
-            for host in (domain, 'probe.' + domain):
-                expected = proxy if personally_overridden(host) else 'DIRECT'
-                require(route(host=host)[0] == expected, f'Apple time exception/personal priority differs: {host}')
-
-    whitelist = source_payloads['AdGuardSDNSFilter/Direct']
-    conflict_count = 0
-    for rule in whitelist:
-        kind, host = rule.split(',')
-        require(kind == 'DOMAIN', f'Whitelist kind changed: {rule}')
-        require(route(host=host, personal=False)[0] == 'DIRECT', f'Original whitelist changed: {host}')
-        expected = proxy if personally_overridden(host) else 'DIRECT'
-        require(route(host=host)[0] == expected, f'Whitelist/personal priority differs: {host}')
-        if any(routing.provider_matches(name, host=host) for name in actual_providers if name.startswith('reject-')):
-            conflict_count += 1
-    require(conflict_count > 0, 'Whitelist conflict fixture no longer exercises rule precedence')
-    require(route(host='5471782.fls.doubleclick.net')[0] == 'DIRECT', 'Known whitelist conflict fails')
-    require(route(host='doubleclick.net')[0] == 'REJECT', 'Ad suffix apex not rejected')
-    require(route(host='unlisted.doubleclick.net')[0] == 'REJECT', 'Ad suffix subdomain not rejected')
-    retained = [rule.split(',')[1] for rule in bucket_payloads['allow-classical']
-                if rule.startswith('DOMAIN-KEYWORD,')]
-    for value in bucket_payloads['reject-domain']:
-        host = value.removeprefix('+.')
-        for keyword in retained:
-            require(keyword not in host, f'Allow keyword {keyword!r} shadows reject-domain: {host}')
-    print(f'PASS allowlist review: {len(retained)} retained keywords shadow zero reject-domain entries', flush=True)
-
-    # Check both sides of every reviewed boundary, independent of personal rules.
-    narrowed = Domains(suffixes=narrowed_suffixes)
-    for suffix in sorted(narrowed_suffixes):
-        for host in (suffix, 'api.' + suffix):
-            require(route(host, personal=False) == ('DIRECT', 'allow-domain'),
-                    f'Reviewed allowlist suffix lost: {host}')
-        for host in ('near-' + suffix, suffix + '.invalid'):
-            require(not any(name in ('allow-domain', 'allow-classical')
-                            for _, name in routing.matches(host, personal=False)),
-                    f'Allowlist suffix crossed a domain boundary: {host}')
-    for name, policy in (('reject-domain', 'REJECT'), ('proxy-domain', proxy), ('apple-domain', apple)):
-        count = 0
-        for value in bucket_payloads[name]:
-            host = value.removeprefix('+.')
-            if not any(keyword in host for keyword in narrowed_keywords) or narrowed.matches(host):
-                continue
-            if indexes['allow-domain'].matches(host) or any(keyword in host for keyword in retained):
-                continue
-            require(route(host, personal=False) == (policy, name), f'Allowlist shadows {name}: {host}')
-            count += 1
-        if name != 'apple-domain':
-            require(count > 0, f'No allowlist boundary probes for {name}')
-        print(f'PASS allowlist boundaries: {count} unrelated {name} entries retain their routes', flush=True)
-
-    exceptions = ('ChinaDNS', 'SteamCN', 'Game/GameDownloadCN', 'Cloudflarecn', 'ClubhouseIP', 'NTPService')
-    exception_probes = 0
-    for directory in exceptions:
-        require(effective_group(entries[directory]) == 'direct-priority', f'Missing priority exception: {directory}')
-        for rule in source_payloads[directory]:
-            kind, value = rule.split(',')[:2]
-            if kind == 'DOMAIN':
-                probes = [{'host': value}]
-            elif kind == 'DOMAIN-SUFFIX':
-                probes = [{'host': value}, {'host': 'probe.' + value}]
-            else:
-                network = ipaddress.ip_network(value)
-                probes = [{'address': str(network.network_address)}, {'address': str(network.broadcast_address)}]
-            for probe in probes:
-                require(route(**probe, personal=False)[0] == 'DIRECT', f'Original priority exception changed: {directory}: {probe}')
-                result, provider = route(**probe)
-                expected = proxy if personally_overridden(probe.get('host')) else 'DIRECT'
-                require(result == expected, f'Priority exception/personal override differs: {directory}: {probe}: {result}/{provider}')
-                exception_probes += 1
-    print(f'PASS routing exceptions: {len(whitelist)} whitelist rules ({conflict_count} ad overlaps), '
-          f'{exception_probes} priority probes, 3 resolving PotatoChat rules', flush=True)
-
-    representative_hosts = {
-        'ad.10010.com': 'DIRECT',
-        'unlisted.doubleclick.net': 'REJECT',
-        'dns.alidns.com': 'DIRECT',
-        'doh.pub': 'DIRECT',
-        'csgo.wmsj.cn': 'DIRECT',
-        'steamcontent.com': 'DIRECT',
-        'store.steampowered.com': proxy,
-        'api.openai.com': proxy,
-        'github.com': proxy,
-        'pool.ntp.org': 'DIRECT',
-        '0.pool.ntp.org': 'DIRECT',
-        'time.nist.gov': 'DIRECT',
-        'time1.google.com': 'DIRECT',
-        'time4.google.com': 'DIRECT',
-        'time.windows.com': 'DIRECT',
-        'www.nist.gov': proxy,
-        'www.google.com': proxy,
-        'www.youtube.com': proxy,
-        'www.baidu.com': 'DIRECT',
-        'metaaiusercontent.com': proxy,
-        'cdn.metaaiusercontent.com': proxy,
-        'llamameta.net': proxy,
-        'api.llamameta.net': proxy,
-        'qoder.com': proxy,
-        'api.qoder.com': proxy,
-        'dashscope.aliyuncs.com': 'DIRECT',
-        'qodercn-jb.oss-cn-hangzhou.aliyuncs.com': 'DIRECT',
-        'api.statsig.com': 'REJECT',
-        'sentry.io': 'REJECT',
-        'sift.com': 'REJECT',
-        'claudeusercontent.com': proxy,
-        'api.antspace.dev': proxy,
-        'jstor.org': 'DIRECT',
-        'measure.jstor.org': 'DIRECT',
-        'statsigapi.net': 'REJECT',
-        'anthropic.com.cn': 'DIRECT',
-        'ctexcel.com': 'DIRECT',
-        'workbuddy.ai': 'DIRECT',
-        'csp-reporting.cloudflare.com': 'REJECT',
-        'api-iam.intercom.io': 'REJECT',
-        'icloud.com': 'DIRECT',
-        'api.icloud.com': 'DIRECT',
-        'trip.com': 'DIRECT',
-        'api.trip.com': 'DIRECT',
-        'login-icloud.com': 'REJECT',
-        'httpdns.huaweicloud.com': 'REJECT',
-        'admatcher.videostrip.com': 'REJECT',
-        'eu-west-101.myhuaweicloud.com': proxy,
-        'trae-api-sg.mchost.guru': proxy,
-        'probe.trae-api-sg.mchost.guru': proxy,
-        'mchost.guru': 'DIRECT',
-        'cn.mchost.guru': 'DIRECT',
-        'trae.cn': 'DIRECT',
-    }
-    if 'apple-classical' in actual_providers:
-        representative_hosts.update({
-            'apple-support.akadns.net': apple,
-            'random.apple.com.edgekey.net': apple,
-            'foo.akadns.net': proxy,
-        })
-    if 'microsoft-domain' in actual_providers:
-        representative_hosts.update({
-            'microsoft.com': microsoft, 'www.microsoft.com': microsoft,
-            'github.com': microsoft, 'testflight.github.com': microsoft,
-            'bing.com': microsoft, 'onedrive.live.com': microsoft,
-            '1drv.ms': microsoft, 'onedrive.com': microsoft,
-            '51drv.com': 'DIRECT', 'hellogithub.com': 'DIRECT', 'firestonedrivestore.com': proxy,
-            'c.office.com': 'DIRECT', 'dl.delivery.mp.microsoft.com': 'DIRECT',
-            'telemetry.microsoft.com': 'REJECT', 'vortex.data.microsoft.com': 'REJECT',
-        })
-    effective_representatives = {}
-    for host, expected in representative_hosts.items():
-        baseline, baseline_provider = route(host=host, personal=False)
-        require(baseline == expected, f'Original representative route changed: {host}: {baseline}/{baseline_provider}')
-        result, provider = route(host=host)
-        expected = proxy if personally_overridden(host) else expected
-        require(result == expected, f'Representative host changed: {host}: {result}/{provider}')
-        effective_representatives[host] = expected
-    for host in ('api.statsig.com', 'sift.com', 'unlisted.doubleclick.net'):
-        require(route(host=host)[0] == 'REJECT', f'Unlisted advertisement unexpectedly overridden: {host}')
-    require(route(address='1.12.12.12')[0] == 'DIRECT', 'Domestic DNS IP is not direct')
-    print('PASS representative hosts: ' + json.dumps(effective_representatives, ensure_ascii=False), flush=True)
-
-    personal_rules = {rule for entry in local_entries if entry['group'] == 'proxy-priority' for rule in entry['rules']}
-    personal_probes = 0
-    for rule in sorted(personal_rules):
-        kind, host = rule.split(',')
-        probes = [host, 'probe.' + host] if kind == 'DOMAIN-SUFFIX' else [host]
-        for target in probes:
-            require(route(host=target) == (proxy, 'proxy-priority-domain'), f'Personal rule is not first: {rule}: {target}')
-            personal_probes += 1
-    if personal_rules:
-        print(f'PASS personal proxy priority: {len(personal_rules)} domain rules, {personal_probes} apex/subdomain probes', flush=True)
-
-    # Assert the approved local services only when the selected manifest
-    # requests them; an explicitly empty/custom manifest remains supported.
-    local_proxy_rules = {rule for entry in local_entries if entry['group'] == 'proxy' for rule in entry['rules']}
-    for domain in ('artificialanalysis.ai', 'context7.com'):
-        if 'DOMAIN-SUFFIX,' + domain in local_proxy_rules:
-            for host in (domain, 'api.' + domain):
-                require(route(host=host) == (proxy, 'proxy-domain'), f'Local AI route is not proxy: {host}')
-
-    local_direct_priority = {rule for entry in local_entries if entry['group'] == 'direct-priority'
-                             for rule in entry['rules']}
-    bilibili_domains = ('bilibili.com', 'biliapi.com', 'biliapi.net')
-    if all('DOMAIN-SUFFIX,' + domain in local_direct_priority for domain in bilibili_domains):
-        # Exercise the real first-match order: AsianMedia exact API entries
-        # used to win over ordinary BiliBili suffix rules in the direct bucket.
-        for host in ('api.bilibili.com', 'app.bilibili.com', 'm.bilibili.com', 'www.bilibili.com',
-                     'api.biliapi.com', 'app.biliapi.com', 'api.biliapi.net', 'app.biliapi.net',
-                     'grpc.biliapi.net', *bilibili_domains):
-            require(route(host=host, personal=False) == ('DIRECT', 'direct-priority-domain'),
-                    f'Mainland BiliBili API must precede aggregate proxy rules: {host}')
-        for host in ('data.bilibili.com', 'cm.ad.bilibili.com', 'dataflow.biliapi.com',
-                     'thirdparty.biliapi.com', 'x-tracker.biliapi.net'):
-            require(route(host=host, personal=False)[0] == 'REJECT',
-                    f'BiliBili direct exception must preserve filtering: {host}')
-        for host in ('bilibili.tv', 'www.bilibili.tv', 'biliintl.com', 'api.biliintl.com'):
-            require(route(host=host, personal=False) == (proxy, 'proxy-domain'),
-                    f'BiliBili international service must retain proxy routing: {host}')
-        print('PASS BiliBili routing: mainland APIs direct; filtering and international proxy preserved.', flush=True)
-
-    mainland_video_hosts = ('api.mgtv.com', 'mobileso.bz.mgtv.com',
-                            'cache.video.iqiyi.com', 'vv.video.qq.com')
-    if all('DOMAIN,' + host in local_direct_priority for host in mainland_video_hosts):
-        for host in mainland_video_hosts:
-            require(route(host=host, personal=False) == ('DIRECT', 'direct-priority-domain'),
-                    f'Mainland video API must precede international aggregate rules: {host}')
-        # These are exact-host exceptions, not site-wide or subtree overrides.
-        for host in ('probe.api.mgtv.com', 'probe.vv.video.qq.com'):
-            require(route(host=host, personal=False) == (proxy, 'proxy-domain'),
-                    f'Exact video exception must not cover child hosts: {host}')
-        for host in ('probe.mobileso.bz.mgtv.com', 'probe.cache.video.iqiyi.com'):
-            require(route(host=host, personal=False) == ('DIRECT', 'direct-domain'),
-                    f'Unselected video subdomain must retain ordinary routing: {host}')
-        for host in ('iq.com', 'intl.iqiyi.com', 'intl-rcd.iqiyi.com', 'intl-subscription.iqiyi.com',
-                     'inter.iqiyi.com', 'tw.iqiyi.com', 'wetv.vip', 'play.wetv.vip', 'wetvinfo.com',
-                     'wetv.qq.com', 'iflix.com', 'cctvtxyh5c.liveplay.myqcloud.com'):
-            require(route(host=host, personal=False) == (proxy, 'proxy-domain'),
-                    f'Unselected international/video host must retain proxy routing: {host}')
-        for host in ('as.mgtv.com', 'log.mgtv.com', 'ad.m.iqiyi.com', 'msga.cupid.iqiyi.com',
-                     'l.qq.com', 'htrace.wetvinfo.com'):
-            require(route(host=host, personal=False)[0] == 'REJECT',
-                    f'Mainland video exception must preserve filtering: {host}')
-        print('PASS mainland video routing: 4 exact hosts direct; child hosts, international domains and filtering preserved.', flush=True)
-
-    mainland_cloud_entry = next((entry for entry in local_entries
-                                 if entry['name'] == 'Alibaba mainland DNS and OSS'), None)
-    if mainland_cloud_entry:
-        cloud_probes = 0
-        # Validate effective routing of every adopted endpoint and its bucket
-        # subdomains, including entries compacted with earlier AI exceptions.
-        for rule in mainland_cloud_entry['rules']:
-            kind, host = rule.split(',')
-            probes = (host, 'probe.' + host) if kind == 'DOMAIN-SUFFIX' else (host,)
-            for target in probes:
-                require(route(host=target, personal=False) == ('DIRECT', 'direct-priority-domain'),
-                        f'Mainland cloud endpoint must precede NaSDDNS proxy: {target}')
-                cloud_probes += 1
-        for host in ('probe.alidns.aliyuncs.com', 'oss-cn-hongkong.aliyuncs.com',
-                     'probe.oss-cn-hongkong.aliyuncs.com', 'cn-hongkong.oss.aliyuncs.com',
-                     'oss-ap-southeast-1.aliyuncs.com', 'oss-us-west-1.aliyuncs.com',
-                     'oss-accelerate.aliyuncs.com', 'oss-cn-hangzhou-internal.aliyuncs.com',
-                     'oss-cn-hzfinance.aliyuncs.com', 'cn-hangzhou-finance.oss.aliyuncs.com',
-                     'oss-cn-north-2-gov-1.aliyuncs.com', 'ecs.cn-hangzhou.aliyuncs.com'):
-            require(route(host=host, personal=False) == (proxy, 'proxy-domain'),
-                    f'Unselected cloud service/region must retain proxy routing: {host}')
-        for host in ('alime-pic.oss-cn-hangzhou.aliyuncs.com', 'tmea116.oss-cn-beijing.aliyuncs.com'):
-            require(route(host=host, personal=False)[0] == 'REJECT',
-                    f'Mainland OSS exception must preserve bucket filtering: {host}')
-        print(f'PASS mainland cloud routing: {cloud_probes} endpoint/bucket probes; other regions, services and filtering preserved.', flush=True)
-
-    # A synthetic independent oracle catches apex/subdomain/suffix-boundary
-    # mistakes in the verifier itself without relying on live source domains.
-    fixture = Domains({'exact.example'}, {'suffix.example', 'cn'})
-    for host, expected in {
-        'exact.example': True, 'child.exact.example': False,
-        'suffix.example': True, 'a.b.suffix.example': True,
-        'notsuffix.example': False, 'suffix.example.invalid': False,
-        'cn': True, 'example.cn': True, 'notcn': False,
-    }.items():
-        require(fixture.matches(host) == expected, f'Domain verifier fixture failed: {host}')
-    print('PASS all independent checks; Stash runtime import/memory was not measured.', flush=True)
+    ai, domestic_ai = verify_ai_supplement(ai_root, args.ai_policy.absolute(), ai_documents, ai_bytes, report, audit, raw)
+    verify_policy_outputs(args, documents, report, raw, source_payloads, local_entries, ai, domestic_ai,
+                          narrowed_keywords, narrowed_targets)
 
 
 def main():
@@ -1286,10 +1212,10 @@ def main():
     parser.add_argument('--ai-source', type=Path, default=WORKSPACE / 'upstream/ai-proxy-rules')
     parser.add_argument('--ai-policy', type=Path, default=WORKSPACE / 'config/ai-supplement.json')
     parser.add_argument('--local-supplement', type=Path, default=WORKSPACE / 'config/local-supplement.json')
-    parser.add_argument('--apple-policy', type=Path, default=WORKSPACE / 'config/apple-routing.json')
-    parser.add_argument('--apple-group', default='Apple')
-    parser.add_argument('--microsoft-policy', type=Path, default=WORKSPACE / 'config/microsoft-routing.json')
-    parser.add_argument('--microsoft-group', default='Microsoft')
+    for group, policy in POLICIES.items():
+        parser.add_argument(f'--{group}-group', default=policy)
+    for name in ('apple', 'microsoft', 'google', 'foreign-cn'):
+        parser.add_argument(f'--{name}-policy', type=Path, default=WORKSPACE / f'config/{name}-routing.json')
     parser.add_argument('--classification', type=Path, default=WORKSPACE / 'config/source-classification.json')
     parser.add_argument('--output', type=Path, default=WORKSPACE / '.local/build')
     args = parser.parse_args()

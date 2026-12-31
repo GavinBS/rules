@@ -90,18 +90,6 @@
       "reason": "OpenAI/ChatGPT rules also included in Copilot sources; retain ordinary routing so the Microsoft selector does not control other AI services."
     },
     {
-      "rule": "DOMAIN-SUFFIX,chinacloudapi.cn",
-      "reason": "Azure multi-tenant hosting or traffic-entry parent domain used by other services; retain ordinary routing outside the Microsoft selector."
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,chinacloudapp.cn",
-      "reason": "Azure multi-tenant hosting or traffic-entry parent domain used by other services; retain ordinary routing outside the Microsoft selector."
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,chinacloudsites.cn",
-      "reason": "Azure multi-tenant hosting or traffic-entry parent domain used by other services; retain ordinary routing outside the Microsoft selector."
-    },
-    {
       "rule": "DOMAIN-SUFFIX,client-api.arkoselabs.com",
       "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
     },
@@ -180,10 +168,6 @@
     {
       "rule": "DOMAIN-SUFFIX,stripe.com",
       "reason": "Third-party service or shared infrastructure included in Copilot sources; retain ordinary routing and earlier filtering or priority rules, outside the Microsoft selector."
-    },
-    {
-      "rule": "DOMAIN-SUFFIX,trafficmanager.cn",
-      "reason": "Azure multi-tenant hosting or traffic-entry parent domain used by other services; retain ordinary routing outside the Microsoft selector."
     },
     {
       "rule": "DOMAIN-SUFFIX,trafficmanager.net",

@@ -1,5 +1,5 @@
-# direct-domain-001 | 35000 rules
-# Policy: DIRECT; earlier configuration rules take precedence.
+# china-domain-001 | 35000 rules
+# Policy: China; earlier configuration rules take precedence.
 # +.name includes the domain and its subdomains; plain names match exactly.
 # Generated from reviewed inputs; source sections do not imply exclusive ownership.
 # Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
@@ -453,7 +453,7 @@ payload:
   - "+.ali213.net"
 
   # Alibaba
-  # 1133 rules
+  # 1132 rules
   - "+.10029.com"
   - "+.1688.com"
   - "+.17lai.org"
@@ -1332,7 +1332,6 @@ payload:
   - "+.qqwewew.com"
   - "+.qutao.com"
   - "+.qutianshanav.com"
-  - "+.qwen.ai"
   - "+.qwqfzl.com"
   - "+.rdcnzz.com"
   - "+.rergdfh.com"
@@ -2103,18 +2102,15 @@ payload:
   - "+.zhanqi.tv"
 
   # BiliBili
-  # 45 rules
+  # 42 rules
   - "+.acg.tv"
   - "+.acgvideo.com"
   - "+.animetamashi.com"
   - "+.anitama.net"
   - "+.b23.tv"
   - "+.baka.im"
-  - "+.biliapi.com"
-  - "+.biliapi.net"
   - "+.bilibili.cc"
   - "+.bilibili.co"
-  - "+.bilibili.com"
   - "+.bilibili.net"
   - "+.bilibili.tv"
   - "+.bilibiligame.co"
@@ -2186,7 +2182,7 @@ payload:
   - "+.phpcomposer.com"
 
   # ByteDance
-  # 271 rules
+  # 270 rules
   - "+.365yg.com"
   - "+.activity-zhendingtech.com"
   - "+.activitybyte.com"
@@ -2255,7 +2251,6 @@ payload:
   - "+.dongchedi.com"
   - "+.dongchediapp.com"
   - "+.dou.top"
-  - "+.doubao.com"
   - "+.douyin.com"
   - "+.douyinact.com"
   - "+.douyinact.net"
@@ -4898,6 +4893,12 @@ payload:
   - "+.aqara.com"
   - "+.lumiunited.com"
 
+  # Mainland TLD fallback
+  # 3 rules
+  - "+.cn"
+  - "+.xn--fiqs8s"
+  - "+.xn--fiqz9s"
+
   # Maocloud
   # 2 rules
   - "+.maoyun.com"
@@ -5654,7 +5655,7 @@ payload:
   - "+.today.ai"
 
   # Tencent
-  # 1760 rules
+  # 1759 rules
   - "+.1010gamer.com"
   - "+.17look.com"
   - "+.17roco.com"
@@ -5907,7 +5908,6 @@ payload:
   - "+.dnsxv4.net"
   - "+.dnsxv5.com"
   - "+.dnsxv5.net"
-  - "+.doh.pub"
   - "+.drm-lic-dom.net"
   - "+.dyspcdntip.com"
   - "+.e-jitp-dom.com"
@@ -7979,7 +7979,7 @@ payload:
   - "+.xiaohongshu.com"
 
   # XiaoMi
-  # 92 rules
+  # 90 rules
   - "+.408399.com"
   - "+.408399.net"
   - "+.816798.net"
@@ -8045,7 +8045,6 @@ payload:
   - "+.timipc.com"
   - "+.tj1-miui-bn-stage01.kscn"
   - "+.wali.com"
-  - "+.xiaoaiassist.com"
   - "+.xiaoaiscan.net"
   - "+.xiaoaisound.com"
   - "+.xiaomi.com"
@@ -8060,7 +8059,6 @@ payload:
   - "+.xiaomiev.com"
   - "+.xiaomiinc.com"
   - "+.xiaomiinc.net"
-  - "+.xiaomimimo.com"
   - "+.xiaomimobile.com"
   - "+.xiaominr.com"
   - "+.xiaomiprint.com"
@@ -8598,7 +8596,7 @@ payload:
 
   # ChinaMaxNoIP (aggregate)
   # Remaining entries from a broader collection.
-  # 27228 rules
+  # 27233 rules
   - "+.0.zone"
   - "+.00.net"
   - "+.000.link"
@@ -11417,7 +11415,6 @@ payload:
   - "+.264006.com"
   - "+.264321.com"
   - "+.264400.com"
-  - "+.265.com"
   - "+.26582.vip"
   - "+.26595.com"
   - "+.265g.com"
@@ -17708,7 +17705,6 @@ payload:
   - "+.afca-asia.org"
   - "+.afca6b82c11032.beer"
   - "+.afcec.com"
-  - "+.afdian.com"
   - "+.afdvr.com"
   - "+.afea4f9221023.beer"
   - "+.afeica.com"
@@ -29391,7 +29387,6 @@ payload:
   - "+.cn-zhongrui.com"
   - "+.cn.eset.com"
   - "+.cn.net"
-  - "+.cn.pool.ntp.org"
   - "+.cn.sc.com"
   - "+.cn0-6.com"
   - "+.cn006.com"
@@ -30686,11 +30681,6 @@ payload:
   - "+.coze-dns-01.com"
   - "+.coze.email"
   - "+.coze.site"
-  - "+.cozeapp.net"
-  - "+.cozebuild.com"
-  - "+.cozecdn.com"
-  - "+.cozedeploy.com"
-  - "+.cozesdk.com"
   - "+.cozonenet.com"
   - "+.cp-keji.com"
   - "+.cp0556.com"
@@ -33650,8 +33640,6 @@ payload:
   - "+.deepoon.com"
   - "+.deeprouter.org"
   - "+.deepseapioneer.com"
-  - "+.deepseek.com"
-  - "+.deepseeksvc.com"
   - "+.deepsheet.net"
   - "+.deeptechchina.com"
   - "+.deeptrain.net"
@@ -35315,7 +35303,6 @@ payload:
   - "+.doudehui.com"
   - "+.doudeke.com"
   - "+.doudier.com"
-  - "+.doudou.com"
   - "+.doudou.fun"
   - "+.doudou.in"
   - "+.doudou1217.com"
@@ -35827,3 +35814,19 @@ payload:
   - "+.duocengban.org"
   - "+.duochang.cc"
   - "+.duodaa.com"
+  - "+.duodanke.com"
+  - "+.duodele.com"
+  - "+.duodian.com"
+  - "+.duodiwan.com"
+  - "+.duodunj.com"
+  - "+.duoduo.link"
+  - "+.duoduo123.com"
+  - "+.duoduo365.com"
+  - "+.duoduobang365.com"
+  - "+.duoduocm.com"
+  - "+.duoduodashi.com"
+  - "+.duoduoipo.com"
+  - "+.duoduoshipin.vip"
+  - "+.duoduoyin.com"
+  - "+.duoduoyoucai.com"
+  - "+.duoduoyouli888.com"

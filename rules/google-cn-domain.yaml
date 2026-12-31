@@ -1,0 +1,46 @@
+# google-cn-domain | 31 rules
+# Policy: GoogleCN; earlier configuration rules take precedence.
+# +.name includes the domain and its subdomains; plain names match exactly.
+# Generated from reviewed inputs; source sections do not imply exclusive ownership.
+# Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
+# Local supplement: config/local-supplement.json; see audit for input hashes.
+payload:
+  # Google
+  # 29 rules
+  - "+.265.com"
+  - "+.2mdn-cn.net"
+  - "+.admob-cn.com"
+  - "+.app-measurement-cn.com"
+  - "+.dartsearch-cn.net"
+  - "+.doubleclick-cn.net"
+  - "+.g.cn"
+  - "+.gkecnapps.cn"
+  - "+.google-analytics-cn.com"
+  - "+.google.cn"
+  - "+.googleadservices-cn.com"
+  - "+.googleapis-cn.com"
+  - "+.googleapis.cn"
+  - "+.googleapps-cn.com"
+  - "+.googlecnapps.cn"
+  - "+.googleflights-cn.net"
+  - "+.googleoptimize-cn.com"
+  - "+.googlesyndication-cn.com"
+  - "+.googletagmanager-cn.com"
+  - "+.googletagservices-cn.com"
+  - "+.googletraveladservices-cn.com"
+  - "+.googlevads-cn.com"
+  - "+.gstatic-cn.com"
+  - "+.gstatic.cn"
+  - "+.gstaticcnapps.cn"
+  - "+.gvt1-cn.com"
+  - "+.gvt2-cn.com"
+  - "+.qiao-cn.com"
+  - "+.recaptcha-cn.net"
+
+  # Local supplement / Google China search domain
+  # 1 rules
+  - "+.google.com.cn"
+
+  # YouTube
+  # 1 rules
+  - "+.ggpht.cn"

@@ -13,7 +13,10 @@ import re
 import stat
 from urllib.parse import urlsplit
 
-GROUPS = ('proxy-priority', 'allow', 'reject', 'direct-priority', 'proxy', 'direct')
+from service_routing import CN_GROUPS, OVERSEAS_SERVICES, PRIORITY_GROUPS, normalize_mainland_rule
+
+GROUPS = (*PRIORITY_GROUPS, 'allow', 'reject', 'china-priority', *CN_GROUPS,
+          *OVERSEAS_SERVICES, 'proxy', 'china')
 ENTRY_FIELDS = {'name', 'group', 'rules', 'reason', 'references', 'reviewed_on'}
 OPTIONAL_ENTRY_FIELDS = {'source_comment'}
 DOMAIN = re.compile(r'(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+'
@@ -135,15 +138,19 @@ def load_local_supplement(path: Path) -> dict:
             raise ValueError('Local supplement: invalid reviewed_on date') from error
         rules = entry['rules']
         _require(type(rules) is list and rules, f'empty or invalid rules: {name}')
+        normalized = []
         for rule in rules:
+            _text(rule, 'rule')
+            rule = normalize_mainland_rule(rule)
             parsed = _rule(rule)
+            normalized.append(rule)
             _require(rule not in prior_rules, f'duplicate rule: {rule}')
             for existing, (other_group, other_parsed) in prior_rules.items():
                 _require(group == other_group or not _overlap(parsed, other_parsed),
                          f'cross-group conflict: {group}/{rule} overlaps {other_group}/{existing}')
             prior_rules[rule] = group, parsed
             raw[group].add(rule)
-        rules = sorted(rules)
+        rules = sorted(normalized)
         annotation_name = 'Local supplement / ' + name
         sources[group][annotation_name] = rules
         audit.append({'repository': 'local-supplement', 'source': path.name,

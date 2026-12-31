@@ -1,0 +1,95 @@
+# game-cn-domain | 49 rules
+# Policy: GameCN; earlier configuration rules take precedence.
+# +.name includes the domain and its subdomains; plain names match exactly.
+# Generated from reviewed inputs; source sections do not imply exclusive ownership.
+# Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
+payload:
+  # Battle / Blizzard (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "+.battlenet.com.cn"
+
+  # Blizzard
+  # 4 rules
+  - "+.blizzard.cn"
+  - "+.blizzardgames.cn"
+  - "+.blzstatic.cn"
+  - "+.wowchina.com"
+
+  # EA
+  # 2 rules
+  - "+.dungeonkeeper.cn"
+  - "+.dungeonkeeper.com.cn"
+
+  # Microsoft / Xbox (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "+.xboxlive.cn"
+
+  # Nintendo
+  # 10 rules
+  - "+.legendofzelda.cn"
+  - "+.legendofzelda.com.cn"
+  - "+.mariokart.cn"
+  - "+.mariokart.com.cn"
+  - "+.miitomo.com.cn"
+  - "+.nintendolabo.cn"
+  - "+.supermariobros.com.cn"
+  - "+.supersmashbros.cn"
+  - "+.supersmashbros.com.cn"
+  - "+.xn--mts47c3w9b1qr.cn"
+
+  # Nintendo / Tencent (shared sources)
+  # Present in each listed source.
+  # 2 rules
+  - "+.nintendoswitch.cn"
+  - "+.nintendoswitch.com.cn"
+
+  # Riot
+  # 2 rules
+  - "+.leagueoflegends.cn"
+  - "+.lpl.com.cn"
+
+  # Sony
+  # 7 rules
+  - "+.cn-playnow.com.cn"
+  - "+.sony.cn"
+  - "+.sony.com.cn"
+  - "+.sonyged.com.cn"
+  - "+.sonyselect.cn"
+  - "+.sonyselect.com.cn"
+  - "+.sonystyle.com.cn"
+
+  # Steam
+  # 2 rules
+  - "+.csgo.wmsj.cn"
+  - "+.dota2.wmsj.cn"
+
+  # SteamCN
+  # 15 rules
+  - "+.cm.steampowered.com"
+  - "+.steamchina.com"
+  - "+.steamcontent.com"
+  - "+.steamserver.net"
+  - "+.steamusercontent.com"
+  - "dl.steam.clngaa.com"
+  - "dl.steam.ksyna.com"
+  - "st.dl.bscstorage.net"
+  - "st.dl.eccdnx.com"
+  - "st.dl.pinyuncloud.com"
+  - "steampipe.steamcontent.tnkjmec.com"
+  - "steampowered.com.8686c.com"
+  - "steamstatic.com.8686c.com"
+  - "wmsjsteam.com"
+  - "xz.pphimalayanrt.com"
+
+  # Game/GameDownload (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "uplaypc-s-ubisoft.cdn.ubionline.com.cn"
+
+  # Game/GameDownloadCN (aggregate)
+  # Remaining entries from a broader collection.
+  # 2 rules
+  - "epicgames-download1-1251447533.file.myqcloud.com"
+  - "trts.baishancdnx.cn"

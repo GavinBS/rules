@@ -14,12 +14,14 @@ import sys
 from domain_shards import DEFAULT_MAX_RULES, shard_capacity_warnings
 
 
-SENSITIVE_GROUPS = {'allow', 'proxy-priority', 'direct-priority'}
+SENSITIVE_GROUPS = {'priority-ai', 'priority-proxy', 'priority-china', 'allow', 'infra-direct', 'china-priority'}
 SENSITIVE_FILES = {
+    'rules/priority-ai-domain.yaml', 'rules/priority-proxy-domain.yaml', 'rules/priority-china-domain.yaml',
     'rules/allow-domain.yaml', 'rules/allow-classical.yaml', 'rules/allow-ipcidr.yaml',
-    'rules/proxy-priority-domain.yaml', 'rules/direct-priority-domain.yaml',
-    'rules/direct-priority-ipcidr.yaml',
+    'rules/infra-direct-domain.yaml', 'rules/infra-direct-ipcidr.yaml',
+    'rules/china-priority-domain.yaml', 'rules/china-priority-ipcidr.yaml',
 }
+POLICY_GUIDE = 'docs/policy-groups.md'
 CI_NOTE = (
     'The read-only `build` job ran all unit tests, publication verification, and published-routing checks. '
     'PRs created with `GITHUB_TOKEN` do not run `validate.yml` automatically. '
@@ -33,7 +35,7 @@ class Directory:
         self.root = root
         self.paths = {
             path.relative_to(root).as_posix()
-            for pattern in ('rules/*.yaml', 'UPSTREAM-LICENSE.txt', 'LICENSES/**/*')
+            for pattern in ('rules/*.yaml', 'UPSTREAM-LICENSE.txt', 'LICENSES/**/*', POLICY_GUIDE)
             for path in root.glob(pattern) if path.is_file()
         }
 
@@ -139,7 +141,9 @@ def review_sources(review, base, new):
     old, current = primary_sources(base), primary_sources(new)
     added = current.keys() - old.keys()
     removed = old.keys() - current.keys()
-    changed = {key for key in old.keys() & current.keys() if old[key]['sha256'] != current[key]['sha256']}
+    changed = {key for key in old.keys() & current.keys()
+               if any(old[key].get(field) != current[key].get(field)
+                      for field in ('sha256', 'effective_group'))}
     sensitive = []
     for action, keys in [('Added', added), ('Removed', removed), ('Changed', changed)]:
         for key in sorted(keys):
@@ -235,12 +239,22 @@ def review_providers(review, base, new):
     review.section('## Capacity warnings', warnings)
 
 
+def review_policy_guide(review, base, new):
+    before, after = (tree.read(POLICY_GUIDE) if POLICY_GUIDE in tree.paths else None
+                     for tree in (base, new))
+    items = []
+    if before != after:
+        action = 'Added' if before is None else 'Removed' if after is None else 'Modified'
+        items.append(f'{action} {code(POLICY_GUIDE)}')
+    review.section('## Policy group guide', items)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument('--base-dir', type=Path)
-    source.add_argument('--base-ref')
-    parser.add_argument('--new-dir', required=True, type=Path)
+    source.add_argument('--base-ref', '--base')
+    parser.add_argument('--new-dir', '--head', required=True, type=Path)
     parser.add_argument('--repo', type=Path, help='Git repository for --base-ref (defaults to --new-dir)')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--max-items', type=int, default=50, help='Maximum items per section (default 50)')
@@ -255,6 +269,7 @@ def main():
         review_rules(review, base, new)
         review_licenses(review, base, new)
         review_providers(review, base, new)
+        review_policy_guide(review, base, new)
         summary = review.render(args.max_items)
         if args.output:
             args.output.write_text(summary, encoding='utf-8')

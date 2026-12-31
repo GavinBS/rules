@@ -1,0 +1,330 @@
+# foreign-cn-domain | 159 rules
+# Policy: ForeignCN; earlier configuration rules take precedence.
+# +.name includes the domain and its subdomains; plain names match exactly.
+# Generated from reviewed inputs; source sections do not imply exclusive ownership.
+# Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
+# Local supplement: config/local-supplement.json; see audit for input hashes.
+payload:
+  # Acer
+  # 2 rules
+  - "+.acer.com.cn"
+  - "+.founderpc.cn"
+
+  # Adidas
+  # 1 rules
+  - "+.adidas.com.cn"
+
+  # Adobe
+  # 1 rules
+  - "+.adobedc.cn"
+
+  # Aerogard
+  # 1 rules
+  - "+.aerogard.com.cn"
+
+  # AirWick
+  # 1 rules
+  - "+.airwick.com.cn"
+
+  # Amazon
+  # 1 rules
+  - "+.amazonaws-china.com"
+
+  # Amazon / AmazonCN (shared sources)
+  # Present in each listed source.
+  # 28 rules
+  - "+.aboutamazon.cn"
+  - "+.alexafund.cn"
+  - "+.alexafund.com.cn"
+  - "+.amazon.cn"
+  - "+.amazonaws.com.cn"
+  - "+.amazonbusiness.cn"
+  - "+.amazonbusiness.com.cn"
+  - "+.amazonchoice.cn"
+  - "+.amazonchoice.com.cn"
+  - "+.amazonchoices.cn"
+  - "+.amazonchoices.com.cn"
+  - "+.amazoninspire.cn"
+  - "+.amazoninspire.com.cn"
+  - "+.amazonlaunchpad.cn"
+  - "+.amazonlaunchpad.com.cn"
+  - "+.amazonlending.com.cn"
+  - "+.amazonnow.cn"
+  - "+.amazonnow.com.cn"
+  - "+.amazonworkdocs.cn"
+  - "+.amazonworkdocs.com.cn"
+  - "+.assoc-amazon.cn"
+  - "+.kindle.cn"
+  - "+.kindleoasis.cn"
+  - "+.kindleoasis.com.cn"
+  - "+.primeday.cn"
+  - "+.primeday.com.cn"
+  - "+.yamaxun.cn"
+  - "+.z.cn"
+
+  # Amazon / AmazonCN / AmazonPrimeVideo (shared sources)
+  # Present in each listed source.
+  # 2 rules
+  - "+.amazonprimevideo.cn"
+  - "+.amazonprimevideo.com.cn"
+
+  # AmazonCN
+  # 17 rules
+  - "+.a2z.org.cn"
+  - "+.amazonaws.cn"
+  - "+.amazonwebservices.com.cn"
+  - "+.asfiovnxocqpcry.com.cn"
+  - "+.aws-border.cn"
+  - "+.aws-icp-domain-manager.cn"
+  - "+.awsapps.cn"
+  - "+.awsapps.com.cn"
+  - "+.awsstatic.cn"
+  - "+.cloudfront-test.cn"
+  - "+.cloudfront.cn"
+  - "+.nwcdcloud.cn"
+  - "+.nwcdcloud.com.cn"
+  - "+.nwcddns.cn"
+  - "+.nwcdinfosec.cn"
+  - "+.route53.cn"
+  - "+.sagemaker.com.cn"
+
+  # AMD
+  # 1 rules
+  - "+.amd.com.cn"
+
+  # Arphic
+  # 1 rules
+  - "+.arphic.com.cn"
+
+  # Bestbuy
+  # 3 rules
+  - "+.bestbuy.cn"
+  - "+.bestbuy.com.cn"
+  - "+.magnoliaav.com.cn"
+
+  # BMW
+  # 3 rules
+  - "+.alphabet.com.cn"
+  - "+.alphabet.net.cn"
+  - "+.bmw.com.cn"
+
+  # Canon
+  # 2 rules
+  - "+.canon.cn"
+  - "+.canon.com.cn"
+
+  # Cisco
+  # 4 rules
+  - "+.cisco.cn"
+  - "+.cisco.com.cn"
+  - "+.network-auth.cn"
+  - "+.webex.com.cn"
+
+  # Cloudflare / Cloudflarecn (shared sources)
+  # Present in each listed source.
+  # 14 rules
+  - "+.cf-ns.com"
+  - "+.cf-ns.net"
+  - "+.cf-ns.site"
+  - "+.cf-ns.tech"
+  - "+.cftest5.cn"
+  - "+.cftest6.cn"
+  - "+.cftest7.com"
+  - "+.cftest8.com"
+  - "+.cloudflare-cn.com"
+  - "+.cloudflarecn.net"
+  - "+.cloudflareinsights-cn.com"
+  - "+.cloudflareprod.com"
+  - "+.cloudflarestaging.com"
+  - "+.cloudflarestoragegw.com"
+
+  # Dell
+  # 2 rules
+  - "+.dell.com.cn"
+  - "+.heptio.cn"
+
+  # DigiCert
+  # 2 rules
+  - "+.digicert-cn.com"
+  - "+.digicert.cn"
+
+  # DigiCert / TianWeiChengXin (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "+.dcocsp.cn"
+
+  # Duolingo
+  # 1 rules
+  - "+.duolingo.cn"
+
+  # eBay
+  # 1 rules
+  - "+.ebay.cn"
+
+  # FlipBoard
+  # 1 rules
+  - "+.flipchina.cn"
+
+  # Gigabyte
+  # 2 rules
+  - "+.aoruszone.cn"
+  - "+.gigabyte.cn"
+
+  # Gucci
+  # 1 rules
+  - "+.gucci.cn"
+
+  # IKEA
+  # 4 rules
+  - "+.ikea.cn"
+  - "+.ingka-dt.cn"
+  - "+.ingka-internal.cn"
+  - "+.ingka-system.cn"
+
+  # Intel
+  # 5 rules
+  - "+.clearlinux.cn"
+  - "+.intel.cn"
+  - "+.intel.com.cn"
+  - "+.intelrealsense.cn"
+  - "+.xn--ztsq84g.cn"
+
+  # LastFM
+  # 1 rules
+  - "+.lastfm.cn"
+
+  # LinkedIn
+  # 3 rules
+  - "+.licdn.cn"
+  - "+.linkedin.cn"
+  - "licdn.cn.cdn20.com"
+
+  # Local supplement / Anthropic China domain
+  # 1 rules
+  - "+.anthropic.com.cn"
+
+  # McDonalds
+  # 2 rules
+  - "+.4008-517-517.cn"
+  - "+.mcdonalds.com.cn"
+
+  # Microsoft
+  # 3 rules
+  - "+.heremaps.cn"
+  - "+.ovi.com.cn"
+  - "+.unity3dcloud.cn"
+
+  # Movefree
+  # 1 rules
+  - "+.movefree.cn"
+
+  # Mozilla
+  # 1 rules
+  - "+.firefox.com.cn"
+
+  # NaSDDNS
+  # 1 rules
+  - "+.quickconnect.cn"
+
+  # NaSDDNS / Synology (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "+.synology.cn"
+
+  # Nike
+  # 1 rules
+  - "+.nikeinc.com.cn"
+
+  # Nvidia
+  # 3 rules
+  - "+.geforce.cn"
+  - "+.gputechconf.cn"
+  - "+.nvidia.cn"
+
+  # Oreilly
+  # 1 rules
+  - "+.oreilly.com.cn"
+
+  # PayPal
+  # 12 rules
+  - "+.anfutong.cn"
+  - "+.anfutong.com.cn"
+  - "+.beibao.cn"
+  - "+.beibao.com.cn"
+  - "+.paypal.com.cn"
+  - "+.paypal.net.cn"
+  - "+.paypal.org.cn"
+  - "+.paypalcommunity.cn"
+  - "+.paypalhere.cn"
+  - "+.paypalhere.com.cn"
+  - "+.xn--bnq297cix3a.cn"
+  - "+.xoom.net.cn"
+
+  # Qualcomm
+  # 5 rules
+  - "+.qceventscenter.com.cn"
+  - "+.qualcomm.cn"
+  - "+.qualcommventures.cn"
+  - "+.snapdragon.cn"
+  - "+.xtracloud.cn"
+
+  # Samsung
+  # 1 rules
+  - "+.samsungeshop.com.cn"
+
+  # Shopee
+  # 1 rules
+  - "+.shopee.cn"
+
+  # Starbucks
+  # 1 rules
+  - "+.starbucks.com.cn"
+
+  # Tesla
+  # 4 rules
+  - "+.tesla-cdn.thron.cn"
+  - "+.tesla.com.cn"
+  - "+.teslamotors.cn"
+  - "+.teslamotors.com.cn"
+
+  # ThomsonReuters
+  # 2 rules
+  - "+.reutersagency.cn"
+  - "+.thomsonreuters.cn"
+
+  # TVB
+  # 1 rules
+  - "+.tvbc.com.cn"
+
+  # Ubuntu
+  # 1 rules
+  - "+.ubuntu.org.cn"
+
+  # Unity
+  # 5 rules
+  - "+.multiplay.cn"
+  - "+.unity.cn"
+  - "+.unitychina.cn"
+  - "+.unityedu.cn"
+  - "+.unityedu.com.cn"
+
+  # Verisign
+  # 1 rules
+  - "+.verisign.com.cn"
+
+  # Verizon
+  # 1 rules
+  - "+.yahoo.cn"
+
+  # VISA
+  # 1 rules
+  - "+.visa.com.cn"
+
+  # Westerndigital
+  # 1 rules
+  - "+.sandisk.cn"
+
+  # Proxy (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "+.schwab.com.cn"

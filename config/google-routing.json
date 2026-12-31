@@ -1,0 +1,365 @@
+{
+  "schema_version": 1,
+  "shared_rules": [
+    {
+      "rule": "DOMAIN-KEYWORD,appspot",
+      "reason": "Broad keyword can match unrelated hostnames; retain the legacy fallback in Proxy classical rules."
+    },
+    {
+      "rule": "DOMAIN-KEYWORD,blogspot",
+      "reason": "Broad keyword can match unrelated hostnames; retain the legacy fallback in Proxy classical rules."
+    },
+    {
+      "rule": "DOMAIN-KEYWORD,google",
+      "reason": "Broad keyword can match unrelated hostnames; retain the legacy fallback in Proxy classical rules."
+    },
+    {
+      "rule": "DOMAIN-KEYWORD,www.google.",
+      "reason": "Broad keyword can match unrelated hostnames; retain the legacy fallback in Proxy classical rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,ampproject.org",
+      "reason": "Shared AMP publisher cache and delivery infrastructure."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,appspot.com",
+      "reason": "Multi-tenant App Engine hostname suffix."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.ae",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.al",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.am",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.ba",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.be",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.bg",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.bj",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.ca",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.cf",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.ch",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.cl",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.co.at",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.co.id",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.co.il",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.co.ke",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.co.nz",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.co.uk",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.co.za",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.com",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.com.ar",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.com.au",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.com.br",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.com.by",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.com.co",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.com.cy",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.com.ee",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.com.eg",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.com.es",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.com.mt",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.com.ng",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.com.tr",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.com.uy",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.cv",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.cz",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.de",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.dk",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.fi",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.fr",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.gr",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.hk",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.hr",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.hu",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.ie",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.in",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.is",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.it",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.jp",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.kr",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.li",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.lt",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.lu",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.md",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.mk",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.mx",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.my",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.nl",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.no",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.pe",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.pt",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.qa",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.re",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.ro",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.rs",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.ru",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.se",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.sg",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.si",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.sk",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.sn",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.td",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.tw",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.ug",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,blogspot.vn",
+      "reason": "Shared Blogger publishing namespace."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,cloudfunctions.net",
+      "reason": "Multi-tenant Cloud Functions hostname suffix."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,crashlytics.com",
+      "reason": "Shared app telemetry also listed by Apple; retain ordinary routing and filtering."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,firebaseapp.com",
+      "reason": "Multi-tenant Firebase Hosting suffix."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,firebaseio.com",
+      "reason": "Multi-tenant Firebase database suffix."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,flutterapp.com",
+      "reason": "Shared hosting associated with Flutter."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,gcr.io",
+      "reason": "Multi-tenant container registry suffix."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,page.link",
+      "reason": "Shared Firebase Dynamic Links suffix."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,run.app",
+      "reason": "Multi-tenant Cloud Run suffix."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,txcloud.net",
+      "reason": "Tencent Cloud infrastructure mixed into the Google source."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,web.app",
+      "reason": "Multi-tenant Firebase Hosting suffix."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,webpkgcache.com",
+      "reason": "Shared web package delivery infrastructure."
+    }
+  ]
+}

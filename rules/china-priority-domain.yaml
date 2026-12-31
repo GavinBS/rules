@@ -1,0 +1,210 @@
+# china-priority-domain | 111 rules
+# Policy: China; earlier configuration rules take precedence.
+# +.name includes the domain and its subdomains; plain names match exactly.
+# Generated from reviewed inputs; source sections do not imply exclusive ownership.
+# Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
+# Additional source: VPSDance/ai-proxy-rules; review: config/ai-supplement.json.
+# Local supplement: config/local-supplement.json; see audit for input hashes.
+payload:
+  # Afdian / Local supplement / Afdian (shared sources)
+  # Present in each listed source.
+  # 2 rules
+  - "+.afdian.net"
+  - "+.afdiancdn.com"
+
+  # AI / Alibaba AI
+  # 9 rules
+  - "+.qianwen.aliyun.com"
+  - "+.qianwen.com"
+  - "+.qoder.cn"
+  - "+.qoder.com.cn"
+  - "+.qwenlm.ai"
+  - "+.tongyi.aliyun.com"
+  - "+.tongyi.com"
+  - "bailian.console.aliyun.com"
+  - "dashscope.aliyuncs.com"
+
+  # AI / Alibaba AI / Alibaba (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "+.qwen.ai"
+
+  # AI / Baidu AI
+  # 3 rules
+  - "ernie.baidu.com"
+  - "qianfan.baidubce.com"
+  - "yiyan.baidu.com"
+
+  # AI / ByteDance AI (China)
+  # 17 rules
+  - "+.coze.cn"
+  - "+.cozeapp.net"
+  - "+.cozebaas.cn"
+  - "+.cozebuild.com"
+  - "+.cozecdn.com"
+  - "+.cozedeploy.com"
+  - "+.cozefn.cn"
+  - "+.cozeide.cn"
+  - "+.cozesdk.com"
+  - "+.doudou.com"
+  - "+.marscode.com.cn"
+  - "+.mcbaas.work"
+  - "+.mcdemo.show"
+  - "+.mcprev.cn"
+  - "+.tcwqqdy.guru"
+  - "+.trae.guru"
+  - "+.yoma.cn"
+
+  # AI / ByteDance AI (China) / ByteDance (shared sources)
+  # Present in each listed source.
+  # 3 rules
+  - "+.marscode.cn"
+  - "+.trae.cn"
+  - "+.trae.com.cn"
+
+  # AI / DeepSeek
+  # 2 rules
+  - "+.deepseek.com"
+  - "+.deepseeksvc.com"
+
+  # AI / MiniMax
+  # 4 rules
+  - "+.hailuoai.com"
+  - "+.xingyeai.com"
+  - "api.minimax.io"
+  - "api.minimaxi.com"
+
+  # AI / ModelScope
+  # 2 rules
+  - "+.modelscope.cn"
+  - "+.modelscope.com"
+
+  # AI / Moonshot AI
+  # 3 rules
+  - "+.kimi.com"
+  - "+.moonshot.ai"
+  - "+.moonshot.cn"
+
+  # AI / PPIO
+  # 2 rules
+  - "+.ppio.cn"
+  - "+.ppio.com"
+
+  # AI / SiliconFlow
+  # 2 rules
+  - "+.siliconflow.cn"
+  - "+.siliconflow.com"
+
+  # AI / StepFun
+  # 2 rules
+  - "+.stepfun.ai"
+  - "+.stepfun.com"
+
+  # AI / Tencent AI
+  # 5 rules
+  - "+.hunyuan.tencent.com"
+  - "+.yuanbao.tencent.com"
+  - "+.yuanqi.tencent.com"
+  - "api.hunyuan.cloud.tencent.com"
+  - "hunyuan.tencentcloudapi.com"
+
+  # AI / Volcengine AI
+  # 1 rules
+  - "ark.cn-beijing.volces.com"
+
+  # AI / Volcengine AI / ByteDance (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "+.doubao.com"
+
+  # AI / Xiaomi AI
+  # 1 rules
+  - "+.miaibox.com"
+
+  # AI / Xiaomi AI / XiaoMi (shared sources)
+  # Present in each listed source.
+  # 2 rules
+  - "+.xiaoaiassist.com"
+  - "+.xiaomimimo.com"
+
+  # AI / Zhipu AI
+  # 5 rules
+  - "+.bigmodel.cn"
+  - "+.chatglm.cn"
+  - "+.z.ai"
+  - "+.zhipuai.cn"
+  - "+.zhipucn.com"
+
+  # BiliBili / Local supplement / BiliBili mainland playback (shared sources)
+  # Present in each listed source.
+  # 3 rules
+  - "+.biliapi.com"
+  - "+.biliapi.net"
+  - "+.bilibili.com"
+
+  # ClubhouseIP
+  # 4 rules
+  - "ap-oversea-tls.agora.io"
+  - "ap-oversea.agora.io"
+  - "ap-oversea2.agora.io"
+  - "report-oversea.agora.io"
+
+  # Direct
+  # 1 rules
+  - "+.wanfangdata.com"
+
+  # Direct / Wanfang (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "+.wanfangdata.com.cn"
+
+  # iQIYIIntl / Local supplement / Mainland video API routing (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "cache.video.iqiyi.com"
+
+  # Local supplement / Afdian
+  # 2 rules
+  - "+.afdian.com"
+  - "+.ifdian.net"
+
+  # Local supplement / Alibaba mainland DNS and OSS
+  # 26 rules
+  - "+.cn-beijing.oss.aliyuncs.com"
+  - "+.cn-chengdu.oss.aliyuncs.com"
+  - "+.cn-guangzhou.oss.aliyuncs.com"
+  - "+.cn-hangzhou.oss.aliyuncs.com"
+  - "+.cn-heyuan.oss.aliyuncs.com"
+  - "+.cn-huhehaote.oss.aliyuncs.com"
+  - "+.cn-qingdao.oss.aliyuncs.com"
+  - "+.cn-shanghai.oss.aliyuncs.com"
+  - "+.cn-shenzhen.oss.aliyuncs.com"
+  - "+.cn-wulanchabu.oss.aliyuncs.com"
+  - "+.cn-zhangjiakou.oss.aliyuncs.com"
+  - "+.oss-cn-beijing.aliyuncs.com"
+  - "+.oss-cn-chengdu.aliyuncs.com"
+  - "+.oss-cn-guangzhou.aliyuncs.com"
+  - "+.oss-cn-hangzhou.aliyuncs.com"
+  - "+.oss-cn-heyuan.aliyuncs.com"
+  - "+.oss-cn-huhehaote.aliyuncs.com"
+  - "+.oss-cn-qingdao.aliyuncs.com"
+  - "+.oss-cn-shanghai.aliyuncs.com"
+  - "+.oss-cn-shenzhen.aliyuncs.com"
+  - "+.oss-cn-wuhan-lr.aliyuncs.com"
+  - "+.oss-cn-wulanchabu.aliyuncs.com"
+  - "+.oss-cn-zhangjiakou.aliyuncs.com"
+  - "+.oss-cn-zhongwei.aliyuncs.com"
+  - "+.oss-rg-china-mainland.aliyuncs.com"
+  - "alidns.aliyuncs.com"
+
+  # Local supplement / Domestic personal domains
+  # 3 rules
+  - "+.huangguoai.com"
+  - "+.linux.do"
+  - "+.workbuddy.ai"
+
+  # Local supplement / Mainland video API routing
+  # 3 rules
+  - "api.mgtv.com"
+  - "mobileso.bz.mgtv.com"
+  - "vv.video.qq.com"

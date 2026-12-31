@@ -1,11 +1,11 @@
-# allow-classical | 47 rules
+# allow-classical | 46 rules
 # Policy: DIRECT; earlier configuration rules take precedence.
 # Classical rules are deduplicated and sorted lexicographically with options preserved.
 # Generated from reviewed inputs; source sections do not imply exclusive ownership.
 # Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
 payload:
   # Direct
-  # 47 rules
+  # 46 rules
   - "DOMAIN-KEYWORD,deepdyve"
   - "DOMAIN-KEYWORD,els-cdn"
   - "DOMAIN-KEYWORD,pkulaw"
@@ -14,7 +14,6 @@ payload:
   - "DOMAIN-KEYWORD,vip.ffzy-play"
   - "DOMAIN-KEYWORD,vip.kuaikan-cdn"
   - "DOMAIN-KEYWORD,vip.lz-cdn"
-  - "DOMAIN-KEYWORD,wanfangdata"
   - "DOMAIN-KEYWORD,wb_ad"
   - "DOMAIN-KEYWORD,westlawchina"
   - "PROCESS-NAME,BaiduNetdisk_mac"

@@ -10,6 +10,7 @@ Reviewed local domain additions are maintained in config/local-supplement.json.
 from __future__ import annotations
 
 import argparse
+from bisect import bisect_left
 from collections import Counter
 from contextlib import contextmanager
 from datetime import datetime
@@ -20,6 +21,7 @@ import itertools
 import json
 import os
 from pathlib import Path
+import re
 import stat
 import subprocess
 import tempfile
@@ -28,27 +30,86 @@ from zoneinfo import ZoneInfo
 
 from rule_annotations import annotate_bucket, render_sections
 from rule_syntax import valid_asn, valid_cidr, valid_domain, valid_domain_keyword, valid_process_name
-from ai_supplement import load_ai_supplement
+from ai_supplement import RETIRED_AI_PROVIDERS, load_ai_supplement
 from local_supplement import load_local_supplement
-from service_routing import apply_apple_routing, apply_microsoft_routing
+from service_routing import (
+    CN_GROUPS, MAINLAND_SUFFIXES, OVERSEAS_GROUPS, OVERSEAS_SERVICES, PRIORITY_GROUPS,
+    apply_service_routing, domain_host, is_mainland_host, normalize_mainland_rule,
+    partition_cn_domains, rule_coverage,
+)
 
 WORKSPACE = Path(__file__).resolve().parents[1]
-GROUPS = ('proxy-priority', 'allow', 'reject', 'direct-priority', 'apple', 'microsoft', 'proxy', 'direct')
+POLICY_DEFAULTS = {
+    'ai': 'AI', 'video': 'Video', 'google': 'Google', 'apple': 'Apple',
+    'microsoft': 'Microsoft', 'meta': 'Meta', 'x': 'X', 'proxy': 'Proxy',
+    'apple-cn': 'AppleCN', 'microsoft-cn': 'MicrosoftCN', 'google-cn': 'GoogleCN',
+    'game-cn': 'GameCN', 'foreign-cn': 'ForeignCN', 'china': 'China',
+}
+BUCKET_POLICY = {group: group for group in POLICY_DEFAULTS}
+BUCKET_POLICY.update({
+    'priority-ai': 'ai', 'priority-proxy': 'proxy', 'priority-china': 'china',
+    'china-priority': 'china', 'allow': 'DIRECT', 'infra-direct': 'DIRECT', 'reject': 'REJECT',
+})
+GROUPS = tuple(BUCKET_POLICY)
+LEGACY_RULE_OUTPUTS = {
+    f'rules/{group}-{behavior}.yaml'
+    for group in (*RETIRED_AI_PROVIDERS, 'youtube', 'direct', 'direct-priority')
+    for behavior in ('domain', 'classical', 'ipcidr')
+} | {'rules/proxy-priority-domain.yaml', 'rules/microsoft-ipcidr.yaml'}
+POLICY_GUIDE = 'docs/policy-groups.md'
+META_PROVIDER_SOURCES = ('Facebook', 'Instagram', 'Threads', 'Whatsapp')
+META_EXTRA_RULES = {'DOMAIN-SUFFIX,atmeta.com', 'DOMAIN-SUFFIX,threads.com'}
+YOUTUBE_SUFFIXES = {
+    'ggpht.com', 'googlevideo.com', 'wide-youtube.l.google.com', 'withyoutube.com',
+    'youtu.be', 'youtube', 'youtube-nocookie.com', 'youtube-ui.l.google.com',
+    'youtubeembeddedplayer.googleapis.com', 'youtubei.googleapis.com',
+    'youtube.googleapis.com', 'youtubeeducation.com', 'youtubefanfest.com', 'youtubegaming.com',
+    'youtubekids.com', 'youtubemobilesupport.com', 'yt.be', 'ytimg.com',
+}
+VIDEO_SOURCES = ('Netflix', 'Disney', 'AmazonPrimeVideo', 'Hulu', 'HBOUSA',
+                 'ParamountPlus', 'Peacock', 'Twitch', 'Vimeo', 'Dailymotion')
+VIDEO_SOURCE_DOMAINS = {
+    'Disney': {'bamgrid.com', 'disney-plus.net', 'disneyplus.bn5x.net', 'disneyplus.com', 'dssott.com'},
+    'Hulu': {'assetshuluimcom-a.akamaihd.net', 'hulu.com', 'hulu.playback.edge.bamgrid.com',
+             'hulu.tv', 'hulu.us', 'huluim.com', 'huluplus.com', 'hulustream.com',
+             'live-mediashield-ava-hulustream-com.akamaized.net'},
+}
+VIDEO_EXCLUDED_DOMAINS = {
+    'cbsi.com', 'cookielaw.org', 'fls-na.amazon.com', 'h264.io', 'h-netflix.online-metrix.net',
+    'link.theplatform.com', 'llnwd.net', 'media-amazon.com', 'netflixinvestor.com',
+    'netflixstudios.com', 'netflixtechblog.com', 'onetrust.com', 'us-west-2.amazonaws.com',
+}
+VIDEO_CLASSICAL_RULES = {
+    'DOMAIN-KEYWORD,avoddashs', 'DOMAIN-KEYWORD,netflixdnstest', 'DOMAIN-KEYWORD,ttvnw',
+    'PROCESS-NAME,com.amazon.avod.thirdpartyclient', 'PROCESS-NAME,com.disney.disneyplus',
+    'PROCESS-NAME,com.hbo.hbonow', 'PROCESS-NAME,com.hulu.plus',
+    'PROCESS-NAME,com.netflix.mediaclient', 'PROCESS-NAME,tv.twitch.android.app',
+}
+AI_CLASSICAL_RULES = {
+    'DOMAIN-KEYWORD,openai', 'DOMAIN-KEYWORD,openaicom-api',
+    'DOMAIN-KEYWORD,claude', 'DOMAIN-KEYWORD,colab', 'DOMAIN-KEYWORD,generativelanguage',
+}
 BEHAVIORS = ('domain', 'ipcidr', 'classical')
-APPLE_TIME_DIRECT_RULES = (
-    ('DOMAIN-SUFFIX,time.apple.com,DIRECT', 'Apple time service.'),
-    ('DOMAIN-SUFFIX,time.asia.apple.com,DIRECT', 'Apple time service (Asia).'),
+APPLE_TIME_RULES = ('DOMAIN-SUFFIX,time.apple.com', 'DOMAIN-SUFFIX,time.asia.apple.com')
+RULE_ORDER = (
+    *((group, 'domain') for group in PRIORITY_GROUPS),
+    *((group, behavior) for group in ('allow', 'reject') for behavior in ('domain', 'classical', 'ipcidr')),
+    ('infra-direct', 'domain'), ('infra-direct', 'ipcidr'),
+    ('china-priority', 'domain'), ('china-priority', 'ipcidr'),
+    *((group, 'domain') for group in CN_GROUPS),
+    *((group, 'domain') for group in OVERSEAS_SERVICES),
+    ('apple', 'classical'), ('microsoft', 'classical'),
+    ('proxy', 'domain'), ('china', 'domain'),
+    *((group, 'classical') for group in ('video', 'ai', 'google', 'meta', 'x', 'proxy', 'china')),
+    *((group, 'ipcidr') for group in ('apple', 'google', 'proxy', 'china')),
 )
 SKIPPED_LEGACY = {
     "Assassin'sCreed/Assassin'sCreed-Odyssey",
     "Assassin'sCreed/Assassin'sCreed-Origins",
 }
-RULE_OUTPUTS = {
-    f'rules/{group}-{behavior}.yaml'
-    for group in GROUPS for behavior in BEHAVIORS
-    if group != 'proxy-priority' or behavior == 'domain'
-}
+RULE_OUTPUTS = {f'rules/{group}-{behavior}.yaml' for group, behavior in RULE_ORDER} | LEGACY_RULE_OUTPUTS
 PRIORITY_ATTRIBUTION = '# Maintained in config/local-supplement.json.'
+LOCAL_SOURCE_ATTRIBUTION = '# Source: config/local-supplement.json;'
 CONFIG_HEADER = '# Stash routing fragment.'
 REMOTE_MARKER = '# Remote rules: '
 # Recognize earlier generated artifacts without deleting custom files.
@@ -62,7 +123,7 @@ LEGACY_USAGE_OWNER = '\u751f\u6210\u5668\u4f4d\u4e8e\u5de5\u4f5c\u533a scripts/b
 FIXED_OUTPUTS = {
     'stash-routing.yaml', 'stash-routing.inline.yaml', 'stash-routing.remote.yaml',
     'report.json', 'source-audit.json', 'USAGE.txt', LEGACY_USAGE_NAME, 'UPSTREAM-LICENSE.txt',
-    'LICENSES/ai-proxy-rules-MIT.txt',
+    'LICENSES/ai-proxy-rules-MIT.txt', POLICY_GUIDE,
 }
 RUBY_READER = r'''
 require 'yaml'
@@ -112,8 +173,14 @@ def stale_generated_outputs(output, current_outputs):
             name = path.stem
             generated_header = content.startswith((f'# {name}\uff1a'.encode(), f'# {name} | '.encode()))
             attribution = (b'# Source: blackmatrix7/ios_rule_script;' in content[:4096]
+                           or LOCAL_SOURCE_ATTRIBUTION.encode() in content[:4096]
+                           or b'# Source: VPSDance/ai-proxy-rules; reviewed in config/ai-supplement.json.' in content[:4096]
                            or LEGACY_RULE_SOURCE.encode() in content[:4096])
-            if relative == 'rules/proxy-priority-domain.yaml':
+            group = name.removesuffix('-classical')
+            if group in ('meta-ai', 'cue', 'muse'):
+                marker = f'# Classical alternative to {group}-domain.yaml.\n'
+                attribution = marker.encode() in content[:4096]
+            if name.removesuffix('-domain') in (*PRIORITY_GROUPS, 'proxy-priority'):
                 attribution = any(marker.encode() in content[:4096]
                                   for marker in (PRIORITY_ATTRIBUTION, LEGACY_PRIORITY_ATTRIBUTION))
             owned = generated_header and attribution
@@ -192,6 +259,15 @@ def _read_regular_file(path):
     return _read_regular_under(path.parent, path.name)
 
 
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f'Duplicate classification key: {key}')
+        result[key] = value
+    return result
+
+
 def _source_inventory(root):
     """Discover variants without following links, even in unclassified directories."""
     files = set()
@@ -239,7 +315,7 @@ def suffix_matches(host, suffixes):
 
 def narrow_allow_keywords(directory, entry, payload):
     """Expand reviewed source keywords in place and validate retained substrings."""
-    if not any(field in entry for field in ('keywords_as_suffixes', 'keyword_replacements', 'reviewed_keywords')):
+    if not any(field in entry for field in ('keywords_as_suffixes', 'keyword_replacements', 'reviewed_keywords', 'keyword_routes')):
         return payload
     if entry['group'] != 'allow':
         raise ValueError(f'Keyword reviews require an allow source: {directory}')
@@ -263,8 +339,11 @@ def narrow_allow_keywords(directory, entry, payload):
             or len(set(retained)) != len(retained)):
         raise ValueError(f'Invalid reviewed_keywords in {directory}')
 
-    reviewed = set(domains) | replacements.keys() | set(retained)
-    if len(reviewed) != len(domains) + len(replacements) + len(retained):
+    routes = entry.get('keyword_routes', {})
+    if not isinstance(routes, dict) or not all(map(valid_domain_keyword, routes)):
+        raise ValueError(f'Invalid keyword_routes in {directory}')
+    reviewed = set(domains) | replacements.keys() | set(retained) | routes.keys()
+    if len(reviewed) != len(domains) + len(replacements) + len(retained) + len(routes):
         raise ValueError(f'Overlapping allow keyword reviews in {directory}')
     keywords = {rule.removeprefix('DOMAIN-KEYWORD,') for rule in payload if rule.startswith('DOMAIN-KEYWORD,')}
     missing = reviewed - keywords
@@ -280,6 +359,26 @@ def narrow_allow_keywords(directory, entry, payload):
     return [item for rule in payload for item in expansions.get(rule, (rule,))]
 
 
+def reclassify_allow_keywords(directory, entry, payload, sources):
+    """Replace reviewed substring matches with service-owned suffixes."""
+    routes = entry.get('keyword_routes', {})
+    if type(routes) is not dict or (routes and entry['group'] != 'allow'):
+        raise ValueError(f'Invalid keyword_routes in {directory}')
+    consumed = set()
+    for keyword, review in routes.items():
+        rule = 'DOMAIN-KEYWORD,' + keyword
+        if (rule not in payload or type(review) is not dict or set(review) != {'group', 'suffixes'}
+                or review['group'] not in ('apple', 'apple-cn', 'china-priority')
+                or type(review['suffixes']) is not list or not review['suffixes']
+                or any(type(host) is not str or '.' not in host or keyword not in host or not valid_domain(host)
+                       for host in review['suffixes'])
+                or len(review['suffixes']) != len(set(review['suffixes']))):
+            raise ValueError(f'Invalid or stale keyword route in {directory}: {keyword}')
+        consumed.add(rule)
+        merge_source(sources[review['group']], directory, ('DOMAIN-SUFFIX,' + host for host in review['suffixes']))
+    return [rule for rule in payload if rule not in consumed]
+
+
 def compact_domains(exact, suffixes):
     """Remove only semantically redundant entries within this policy bucket."""
     minimal = set()
@@ -288,6 +387,133 @@ def compact_domains(exact, suffixes):
             minimal.add(domain)
     remaining_exact = {d for d in exact if not suffix_matches(d, minimal)}
     return sorted(remaining_exact | {'+.' + d for d in minimal})
+
+
+def partition_china_cidrs(sources, china_ip_rules):
+    china_networks = [ipaddress.ip_network(rule.split(',')[1]) for rule in china_ip_rules
+                      if rule.startswith(('IP-CIDR,', 'IP-CIDR6,'))]
+    ranges = {family: [(int(net.network_address), int(net.broadcast_address))
+                       for net in ipaddress.collapse_addresses(n for n in china_networks if n.version == family)]
+              for family in (4, 6)}
+    ends = {family: [end for _, end in intervals] for family, intervals in ranges.items()}
+
+    def split_cidr(rule):
+        kind, value, *options = rule.split(',')
+        if kind not in ('IP-CIDR', 'IP-CIDR6'):
+            return (), (rule,)
+        network = ipaddress.ip_network(value)
+        family = network.version
+        if family != (4 if kind == 'IP-CIDR' else 6):
+            raise ValueError(f'Wrong IP family: {rule}')
+        start, end = int(network.network_address), int(network.broadcast_address)
+        index = bisect_left(ends[family], start)
+        if index == len(ranges[family]) or ranges[family][index][0] > end:
+            return (), (rule,)
+        address = type(network.network_address)
+
+        def cidrs(first, last):
+            return [','.join((kind, str(net), *options)) for net in
+                    ipaddress.summarize_address_range(address(first), address(last))]
+
+        mainland, remaining = [], []
+        while index < len(ranges[family]) and ranges[family][index][0] <= end:
+            left, right = ranges[family][index]
+            if start < left:
+                remaining.extend(cidrs(start, left - 1))
+            mainland.extend(cidrs(max(start, left), min(end, right)))
+            start = right + 1
+            index += 1
+        if start <= end:
+            remaining.extend(cidrs(start, end))
+        return mainland, remaining
+
+    for group in ('apple', 'google', 'proxy'):
+        for name, payload in list(sources[group].items()):
+            mainland, overseas = [], []
+            for rule in payload:
+                cn, remaining = split_cidr(rule)
+                mainland.extend(cn)
+                overseas.extend(remaining)
+            if mainland:
+                merge_source(sources['china'], name, mainland)
+            if overseas:
+                sources[group][name] = overseas
+            else:
+                del sources[group][name]
+
+
+def merge_source(group_sources, name, payload):
+    previous = group_sources.get(name, ())
+    group_sources[name] = list(dict.fromkeys(itertools.chain(previous, payload)))
+
+
+def union_rules(group_sources):
+    return {rule for payload in group_sources.values() for rule in payload}
+
+
+def move_covered(sources, destination, candidates, rules):
+    covered = rule_coverage(rules)
+    for group in candidates:
+        for name, payload in list(sources[group].items()):
+            moved, kept = [], []
+            for rule in payload:
+                (moved if covered(rule) else kept).append(rule)
+            if moved:
+                merge_source(sources[destination], name, moved)
+            if kept:
+                sources[group][name] = kept
+            else:
+                del sources[group][name]
+
+
+def split_proxy_services(sources, original_proxy_sources):
+    video = set()
+    for name in ('YouTube', 'YouTubeMusic'):
+        for rule in original_proxy_sources.get(name, ()):
+            host = domain_host(rule)
+            if rule == 'DOMAIN-KEYWORD,youtube' or (host and (
+                    host in YOUTUBE_SUFFIXES or host.startswith(('youtube.', 'youtubego.'))
+                    or host == 'music.youtube.com')):
+                video.add(rule)
+    for name in VIDEO_SOURCES:
+        allowed = VIDEO_SOURCE_DOMAINS.get(name)
+        for rule in original_proxy_sources.get(name, ()):
+            host = domain_host(rule)
+            if rule in VIDEO_CLASSICAL_RULES or (host and host not in VIDEO_EXCLUDED_DOMAINS
+                                                  and (allowed is None or host in allowed)):
+                video.add(rule)
+    meta = META_EXTRA_RULES | {rule for name in META_PROVIDER_SOURCES for rule in original_proxy_sources.get(name, ())
+                             if rule.startswith(('DOMAIN,', 'DOMAIN-SUFFIX,', 'DOMAIN-KEYWORD,'))
+                             and rule != 'DOMAIN-SUFFIX,bintray.com'}
+    x = {'DOMAIN-KEYWORD,twimg'} | {rule for rule in original_proxy_sources.get('Twitter', ())
+                                 if rule.startswith(('DOMAIN,', 'DOMAIN-SUFFIX,', 'DOMAIN-KEYWORD,'))
+                                 and rule != 'DOMAIN-SUFFIX,grok.com'}
+    airules = AI_CLASSICAL_RULES | {'DOMAIN-SUFFIX,deepmind.com', 'DOMAIN-SUFFIX,dialogflow.com',
+                                  'DOMAIN-SUFFIX,api.ai'}
+    original_proxy_rules = union_rules(original_proxy_sources)
+    for group, rules, missing in (
+        ('video', video, ()), ('ai', airules, ()),
+        ('meta', meta, META_EXTRA_RULES if any(name in original_proxy_sources for name in META_PROVIDER_SOURCES) else ()),
+        ('x', x, ('DOMAIN-KEYWORD,twimg',) if 'Twitter' in original_proxy_sources else ()),
+    ):
+        existing = union_rules(sources[group])
+        # Keep narrow scopes found in the original modules and include shared
+        # rules returned to Proxy by service extraction.
+        available = original_proxy_rules | union_rules(sources['proxy'])
+        available.update(union_rules(sources['google']), union_rules(sources['microsoft']))
+        selected = rules & available
+        selected.update(missing)
+        new = selected - existing
+        move_covered(sources, group, ('proxy', 'china', 'google', 'microsoft'), existing | selected)
+        missing_sources = new - union_rules(sources[group])
+        if missing_sources:
+            merge_source(sources[group], 'Reviewed service endpoints', sorted(missing_sources))
+    # Classical AI identifiers can be absent from the pinned source but remain
+    # useful for hostnames outside the explicit service suffixes.
+    if sources['ai']:
+        merge_source(sources['ai'], 'Reviewed AI keywords', sorted(AI_CLASSICAL_RULES - union_rules(sources['ai'])))
+    for group in ('meta', 'x'):
+        move_covered(sources, 'ai', (group,), union_rules(sources['ai']))
 
 
 def compact_networks(networks):
@@ -357,35 +583,37 @@ def split_rules(rules):
 
 
 def ordered_buckets(buckets):
-    # Explicit personal domain choices precede allow/reject and all IP rules.
-    # Normal domain routing still precedes broad cloud IP/ASN rules.
-    order = [('proxy-priority', 'domain')]
-    for group in ('allow', 'reject', 'direct-priority'):
-        order.extend((group, behavior) for behavior in ('domain', 'classical', 'ipcidr'))
-    # Service domains precede keywords, which may also match another service's
-    # name. Service classical buckets contain only keywords/processes; network
-    # rules remain after all domains, including ordinary third-party domains.
-    order.extend((group, behavior) for behavior in ('domain', 'classical')
-                 for group in ('apple', 'microsoft'))
-    for behavior in ('domain', 'classical', 'ipcidr'):
-        if behavior == 'ipcidr':
-            order.extend((group, behavior) for group in ('apple', 'microsoft'))
-        order.extend((group, behavior) for group in ('proxy', 'direct'))
-    return [(g, b) for g, b in order if buckets[g][b]]
+    return [(group, behavior) for group, behavior in RULE_ORDER if buckets[group][behavior]]
 
 
-def target(group, proxy_group, apple_group='Apple', microsoft_group='Microsoft'):
-    if group == 'apple':
-        return apple_group
-    if group == 'microsoft':
-        return microsoft_group
-    return proxy_group if group in ('proxy-priority', 'proxy') else 'REJECT' if group == 'reject' else 'DIRECT'
+def target(group, policies):
+    policy = BUCKET_POLICY[group]
+    return policies.get(policy, policy)
+
+
+def policy_names(args):
+    names = {}
+    for group, default in POLICY_DEFAULTS.items():
+        name = getattr(args, group.replace('-', '_') + '_group', default)
+        if (not isinstance(name, str) or not name or name.strip() != name
+                or any(ord(c) < 32 or 127 <= ord(c) <= 159 or c == ',' for c in name)
+                or name in ('DIRECT', 'REJECT', 'REJECT-DROP')):
+            raise ValueError(f'{default} group must be a nonempty custom name without commas or control characters')
+        names[group] = name
+    return names
+
+
+def add_policy_arguments(parser):
+    for group, default in POLICY_DEFAULTS.items():
+        parser.add_argument(f'--{group}-group', default=default)
+    for name in ('apple', 'microsoft', 'google', 'foreign-cn'):
+        parser.add_argument(f'--{name}-policy', type=Path, default=WORKSPACE / f'config/{name}-routing.json')
 
 
 def render_priority_sections(sections, local):
     """Render personal group names; source links are an explicit per-entry choice."""
     entries = {entry['annotation_name']: entry for entry in local['audit']
-               if entry['group'] == 'proxy-priority'}
+               if entry['group'] in PRIORITY_GROUPS}
     lines = []
     for section in sections:
         owners = [entries[name] for name in section['sources']]
@@ -405,14 +633,15 @@ def append_target(rule, policy):
     return ','.join(fields[:2] + [policy] + fields[2:])
 
 
-def render_config(buckets, proxy_group, base_url=None, inline=False,
-                  apple_group='Apple', microsoft_group='Microsoft'):
-    service_groups = {group: name for group, name in (('apple', apple_group), ('microsoft', microsoft_group))
-                      if any(buckets[group].values())}
+def render_config(buckets, policies, base_url=None, inline=False):
+    ordered = ordered_buckets(buckets)
+    required = dict.fromkeys([target(group, policies) for group, _ in ordered
+                              if target(group, policies) not in ('DIRECT', 'REJECT')]
+                             + [policies['china'], policies['proxy']])
     header = [
         CONFIG_HEADER,
         '# Replace rule-providers and rules; retain the rest of your configuration.',
-        '# Required existing policies: ' + ', '.join(dict.fromkeys([proxy_group, *service_groups.values()])),
+        '# Required existing policies: ' + ', '.join(required),
         '# This fragment does not define policy groups.',
     ]
     if inline:
@@ -424,32 +653,25 @@ def render_config(buckets, proxy_group, base_url=None, inline=False,
         header += [REMOTE_MARKER + 'upload rules/ to the configured URL before use.']
     else:
         header += ['# Local rules: place files in the Stash resource directory rules/stash-optimized/.']
-    lines = header + ['', 'mode: rule', '']
-    lines += ['rule-providers:']
-    for group in GROUPS:
-        for behavior in BEHAVIORS:
-            values = buckets[group][behavior]
-            if not values or (inline and behavior == 'classical'):
-                continue
-            name = f'{group}-{behavior}'
-            lines += [f'  {name}:', f'    behavior: {behavior}']
-            if inline:
-                lines += ['    type: inline', '    payload:']
-                lines += ['      - ' + q(v) for v in values]
+    lines = header + ['', 'mode: rule', '', 'rule-providers:']
+    for group, behavior in ordered:
+        if inline and behavior == 'classical':
+            continue
+        name = f'{group}-{behavior}'
+        lines += [f'  {name}:', f'    behavior: {behavior}']
+        if inline:
+            lines += ['    type: inline', '    payload:']
+            lines += ['      - ' + q(v) for v in buckets[group][behavior]]
+        else:
+            lines += ['    format: yaml']
+            if base_url:
+                lines += [f'    url: {q(base_url.rstrip("/") + "/" + name + ".yaml")}', '    interval: 86400']
             else:
-                lines += ['    format: yaml']
-                if base_url:
-                    lines += [f'    url: {q(base_url.rstrip("/") + "/" + name + ".yaml")}', '    interval: 86400']
-                else:
-                    lines += [f'    path: ./rules/stash-optimized/{name}.yaml']
-            lines.append('')
+                lines += [f'    path: ./rules/stash-optimized/{name}.yaml']
+        lines.append('')
     lines += ['rules:']
-    apple_time_pending = 'apple' in service_groups
-    for group, behavior in ordered_buckets(buckets):
-        if apple_time_pending and group in ('apple', 'microsoft', 'proxy', 'direct'):
-            lines += ['  - ' + q(rule) + ' # ' + comment for rule, comment in APPLE_TIME_DIRECT_RULES]
-            apple_time_pending = False
-        policy = target(group, proxy_group, apple_group, microsoft_group)
+    for group, behavior in ordered:
+        policy = target(group, policies)
         comment = ' # ' + {'domain': 'Domain rules.', 'ipcidr': 'IP ranges.', 'classical': 'Other rules.'}[behavior]
         if inline and behavior == 'classical':
             lines += ['  - ' + q(append_target(rule, policy)) + comment for rule in buckets[group][behavior]]
@@ -458,8 +680,8 @@ def render_config(buckets, proxy_group, base_url=None, inline=False,
             if behavior == 'ipcidr':
                 rule += ',no-resolve'
             lines += ['  - ' + q(rule) + comment]
-    lines += ['  - ' + q('GEOIP,CN,DIRECT') + ' # Regional fallback.',
-              '  - ' + q('MATCH,' + proxy_group) + ' # Default policy.']
+    lines += ['  - ' + q('GEOIP,CN,' + policies['china']) + ' # Regional fallback.',
+              '  - ' + q('MATCH,' + policies['proxy']) + ' # Default policy.']
     return '\n'.join(lines) + '\n'
 
 
@@ -476,6 +698,79 @@ def source_commit(root):
         return 'unknown'
 
 
+POLICY_SELECTIONS = {
+    'ai': 'Use an overseas exit suited to the AI services you use.',
+    'video': 'Use an exit in the region of your streaming subscriptions.',
+    'google': 'Use your preferred overseas Google exit.',
+    'apple': 'Use the exit you prefer for international Apple services.',
+    'microsoft': 'Use the exit you prefer for international Microsoft services.',
+    'meta': 'Use your preferred overseas Meta exit.',
+    'x': 'Use your preferred overseas X exit.',
+    'proxy': 'Use your general overseas exit. Handles the final MATCH.',
+    'apple-cn': 'Select DIRECT or a mainland exit for Apple China.',
+    'microsoft-cn': 'Select DIRECT or a mainland exit for Microsoft China.',
+    'google-cn': 'Select DIRECT or a mainland exit for Google China endpoints.',
+    'game-cn': 'Select DIRECT or a mainland exit for game downloads and regional services.',
+    'foreign-cn': 'Select DIRECT or a mainland exit for other foreign companies’ China sites.',
+    'china': 'Select DIRECT or a mainland exit. Handles domestic services and the China GEOIP fallback.',
+    'DIRECT': 'Built in. Handles allow rules, ChinaDNS and NTP time synchronization.',
+    'REJECT': 'Built in. Blocks matches from the filtering providers.',
+}
+
+
+def render_policy_guide(report):
+    """Describe logical or sharded providers using the same validated report."""
+    policies = report.get('policy_groups', POLICY_DEFAULTS)
+    sections = report.get('annotation_sections', {})
+    logical = {part: name for name, parts in report.get('provider_shards', {}).items() for part in parts}
+    providers = {group: [] for group in POLICY_SELECTIONS}
+    for name in report['rule_order']:
+        bucket = logical.get(name, name).rsplit('-', 1)[0]
+        providers[BUCKET_POLICY[bucket]].append(name)
+    lines = [
+        '# Stash policy groups', '',
+        'Generated by the Stash rule builder. Copy both configuration sections from the same revision.',
+        'Create or rename the 14 business groups in your main Stash configuration. DIRECT and REJECT are built in.',
+        '',
+        '| Policy | Rule count | Recommended Stash selection |',
+        '| --- | ---: | --- |',
+    ]
+    for group, names in providers.items():
+        policy = policies.get(group, group)
+        label = policy.replace('|', '&#124;').replace('`', '&#96;')
+        count = sum(report['providers'][name] for name in names)
+        lines.append(f'| {label} | {count:,} | {POLICY_SELECTIONS[group]} |')
+    lines += ['', '## Provider files and contributing sources', '',
+              'Sources are ranked by the number of annotated entries. Shared sections can credit multiple sources.', '']
+    for group, names in providers.items():
+        lines += [f'### {policies.get(group, group)}', '']
+        if not names:
+            lines += ['No providers in this build.', '']
+            continue
+        ranked = Counter()
+        for name in names:
+            lines.append(f"- [{name}.yaml](../rules/{name}.yaml) ({report['providers'][name]:,} rules)")
+            for section in sections.get(name, ()):
+                for source in section['sources']:
+                    ranked[source] += section['entries']
+        if ranked:
+            top = sorted(ranked, key=lambda source: (-ranked[source], source))[:5]
+            lines += ['', 'Top contributing sources include ' + ', '.join(top) + '.']
+        lines.append('')
+    lines += [
+        '## Precedence', '',
+        '1. Personal priority domains',
+        '2. Allow, then reject, then fixed direct infrastructure for DNS and NTP',
+        '3. Domestic priority and the five China-site groups',
+        '4. Overseas service domains in Video, AI, Google, Apple, Microsoft, Meta, X order',
+        '5. Apple and Microsoft classical exceptions',
+        '6. Broad Proxy and China domains, including the mainland TLD fallback',
+        '7. Remaining classical rules',
+        '8. IP ranges, China GEOIP, and the final Proxy match',
+    ]
+    return ('\n'.join(lines) + '\n').encode('utf-8')
+
+
 def render_readme(report, classification):
     """Render the generated USAGE.txt guide."""
     counts = report['providers']
@@ -490,11 +785,7 @@ def render_readme(report, classification):
         '',
         'Configuration',
         'Replace rule-providers and rules. Keep the nodes, subscriptions, DNS and policy groups in your main configuration.',
-        f"The default policy reference is {report['proxy_group']}. Referenced groups must already exist; these fragments do not create groups.",
-        *([f"Apple entries use {report['apple_group']}."] if any(name.startswith('apple-') for name in counts) else []),
-        *(['time.apple.com, time.asia.apple.com and their subdomains use DIRECT before Apple rules; earlier exceptions still apply.']
-          if report['apple_time_direct_rules'] else []),
-        *([f"Microsoft entries use {report['microsoft_group']}."] if any(name.startswith('microsoft-') for name in counts) else []),
+        'See docs/policy-groups.md for policy names, providers and recommended selections.',
         '',
         'Output formats',
         '- Local: stash-routing.yaml plus rules/*.yaml. Place files under rules/stash-optimized/ in the Stash resource directory.',
@@ -506,9 +797,8 @@ def render_readme(report, classification):
         '  Remote providers omit path; local providers retain resource paths.',
         '',
         'Rule order',
-        'Personal priority > allow > reject > direct-priority > Apple time services > service domains and keywords/processes > ordinary domains > remaining classical rules > IP ranges > fallback.',
-        'Empty providers are omitted. Apple time rules appear only when Apple rules are present. Earlier exceptions take precedence.',
-        'The regional fallback is GEOIP,CN,DIRECT; the final MATCH uses the configured default policy.',
+        'Personal priority > allow, reject, and fixed DNS/NTP (in that order) > mainland priority and China sites > overseas services > Apple/Microsoft classical > broad domains > other classical > IP ranges and fallbacks.',
+        f"The regional fallback uses {report['policy_groups']['china']}; the final MATCH uses {report['policy_groups']['proxy']}.",
         '',
         'Coverage and annotations',
         'Each policy is compacted separately. Exact domains remain exact; +.name includes the domain and its subdomains.',
@@ -552,7 +842,7 @@ def render_readme(report, classification):
         lines += [
             '', 'Local supplement',
             f"Input: {local['file']}; entries: {local['entry_count']}; domain rules: {local['rule_count']}.",
-            'Maintain config/local-supplement.json separately from AI review decisions. Personal priority entries are evaluated first.',
+            'Maintain config/local-supplement.json separately from AI review decisions. Personal priority entries precede allow, reject, and fixed DNS/NTP.',
             'References may be empty for locally maintained entries; rules are read from the local manifest.',
             'source_comment=false hides section source links; supplied references remain in the audit.',
             'Referenced websites are not accessed during generation.',
@@ -565,22 +855,15 @@ def build(args):
     if args.output.is_symlink():
         raise ValueError(f'Build output must not be a symlink: {args.output}')
     output = args.output.resolve()
-    if not args.proxy_group.strip() or any(c in args.proxy_group for c in ',\r\n'):
-        raise ValueError('Proxy group must be nonempty and contain no comma or newline')
-    apple_group = getattr(args, 'apple_group', 'Apple')
-    microsoft_group = getattr(args, 'microsoft_group', 'Microsoft')
-    service_groups = {'apple': apple_group, 'microsoft': microsoft_group}
-    for service, name in service_groups.items():
-        if (not isinstance(name, str) or not name.strip() or name.strip() != name
-                or any(ord(c) < 32 or ord(c) == 127 or c == ',' for c in name)
-                or name in ('DIRECT', 'REJECT', 'REJECT-DROP')):
-            raise ValueError(f'{service.title()} group must be a nonempty custom name without commas or control characters')
+    policies = policy_names(args)
     if args.base_url:
         uri = urlsplit(args.base_url)
         if uri.scheme not in ('http', 'https') or not uri.netloc or uri.query or uri.fragment or uri.username:
             raise ValueError('--base-url must be an HTTP(S) directory URL without query, fragment, or credentials')
-    classification = json.loads(_read_regular_file(args.classification))
+    classification = json.loads(_read_regular_file(args.classification), object_pairs_hook=_unique_object)
     entries = classification['entries']
+    if 'counts' in classification and Counter(entry['group'] for entry in entries.values()) != classification['counts']:
+        raise ValueError('Source classification group counts differ from the inventory')
     inventory = _source_inventory(root)
     actual = {p.parent.as_posix() for p in inventory}
     expected = actual - SKIPPED_LEGACY
@@ -593,18 +876,14 @@ def build(args):
             raise ValueError(f'Source variant changed; review {directory}: {chosen}')
         paths.append(chosen)
     parsed, digests = load_payloads(root, paths)
-    raw = {g: set() for g in GROUPS}
     sources = {g: {} for g in GROUPS}
-    group_raw_counts = Counter()
     audit = []
     types = Counter()
     all_rules = set()
     all_count = 0
     for directory, meta in entries.items():
         group = meta['group']
-        if group == 'direct' and meta.get('priority_hint') == 'direct-priority':
-            group = 'direct-priority'
-        if group not in (*GROUPS, 'exclude') or group == 'proxy-priority':
+        if group not in (*GROUPS, 'exclude') or group in PRIORITY_GROUPS:
             raise ValueError(f'Unknown group: {group}')
         payload = parsed[meta['source']]
         all_count += len(payload)
@@ -616,54 +895,79 @@ def build(args):
         payload = narrow_allow_keywords(directory, meta, payload)
         if group == 'exclude':
             continue
-        raw[group].update(payload)
-        sources[group][directory] = payload
-        group_raw_counts[group] += len(payload)
+        payload = reclassify_allow_keywords(directory, meta, payload, sources)
+        merge_source(sources[group], directory, (normalize_mainland_rule(rule) for rule in payload))
+    # Coverage and partitioning can discard or rewrite CIDRs before compaction.
+    for annotated in sources.values():
+        for rule in union_rules(annotated):
+            if rule.startswith(('IP-CIDR,', 'IP-CIDR6,')):
+                kind, value, *options = rule.split(',')
+                if options not in ([], ['no-resolve']):
+                    raise ValueError(f'Unexpected IP option: {rule}')
+                _require_cidr(kind, value)
     base_audit = list(audit)
     ai = None
     ai_source = getattr(args, 'ai_source', None)
     if ai_source is not None:
+        ai_source = ai_source.absolute()
         ai = load_ai_supplement(ai_source, args.ai_policy)
-        for group, rules in ai['raw'].items():
-            if group not in GROUPS:
-                raise ValueError(f'Unknown AI rule group: {group}')
-            raw[group].update(rules)
-            for name, payload in ai['sources'][group].items():
+        ai_groups = {'proxy': 'ai', 'direct-priority': 'china-priority'}
+        for decision, annotated in ai['sources'].items():
+            group = ai_groups[decision]
+            for name, payload in annotated.items():
                 if name in sources[group]:
                     raise ValueError(f'Duplicate annotation source: {name}')
                 sources[group][name] = payload
-                group_raw_counts[group] += len(payload)
         audit.extend(dict(record, repository='VPSDance/ai-proxy-rules') for record in ai['audit'])
     local = None
     local_path = getattr(args, 'local_supplement', None)
     if local_path is not None:
         local = load_local_supplement(local_path)
-        for group, rules in local['raw'].items():
-            raw[group].update(rules)
-            for name, payload in local['sources'][group].items():
+        for group, annotated in local['sources'].items():
+            for name, payload in annotated.items():
                 if name in sources[group]:
                     raise ValueError(f'Duplicate annotation source: {name}')
                 sources[group][name] = payload
-                group_raw_counts[group] += len(payload)
         audit.extend(local['audit'])
-    # Service coverage can remove a malformed host-only CIDR before split_rules sees it.
-    for group in ('proxy', 'direct'):
-        for rule in raw[group]:
-            if rule.startswith(('IP-CIDR,', 'IP-CIDR6,')) and rule.endswith(',no-resolve'):
-                kind, value, *_ = rule.split(',')
-                _require_cidr(kind, value)
-    apple_routing = apply_apple_routing(raw, sources, getattr(args, 'apple_policy', None))
-    microsoft_routing = apply_microsoft_routing(raw, sources, getattr(args, 'microsoft_policy', None))
-    group_raw_counts = Counter({group: sum(len(values) for values in sources[group].values())
-                               for group in GROUPS if sources[group]})
+    foreign_cn_routing = partition_cn_domains(sources, getattr(args, 'foreign_cn_policy', None))
+
+    merge_source(sources['infra-direct'], 'Apple time services', APPLE_TIME_RULES)
+    move_covered(sources, 'infra-direct', ('allow', 'china', *OVERSEAS_GROUPS[2:]),
+                 union_rules(sources['infra-direct']))
+    merge_source(sources['china'], 'Mainland TLD fallback',
+                 sorted('DOMAIN-SUFFIX,' + suffix for suffix in MAINLAND_SUFFIXES))
+
+    raw = {group: union_rules(annotated) for group, annotated in sources.items()}
+    original_proxy_sources = sources['proxy']
+    service_reports = {group: apply_service_routing(raw, sources, group, getattr(args, group + '_policy', None))
+                       for group in ('google', 'apple', 'microsoft')}
+    split_proxy_services(sources, original_proxy_sources)
+    # Overseas services are selected before ordinary buckets. China-priority
+    # and the regional groups already own the reviewed narrower exceptions.
+    move_covered(sources, 'china-priority', ('proxy', 'china', *OVERSEAS_SERVICES),
+                 {rule for rule in union_rules(sources['china-priority']) if domain_host(rule)})
+    china_ips = parsed[entries['ChinaIPs']['source']] if 'ChinaIPs' in entries else ()
+    partition_china_cidrs(sources, china_ips)
+    raw = {group: union_rules(annotated) for group, annotated in sources.items()}
+    group_raw_counts = {group: sum(len(values) for values in sources[group].values())
+                        for group in GROUPS if sources[group]}
+    for group in OVERSEAS_GROUPS:
+        leaked = sorted(rule for rule in raw[group] if domain_host(rule) and is_mainland_host(domain_host(rule)))
+        if leaked:
+            raise ValueError(f'Mainland domain leakage in {group}: {leaked}')
+    for group in ('china-priority', 'priority-china', *CN_GROUPS):
+        if any(domain_host(rule) in MAINLAND_SUFFIXES for rule in raw[group]):
+            raise ValueError(f'Mainland TLD fallback is reserved for china-domain: {group}')
+
     buckets, before, sections = {}, {}, {}
     for group in GROUPS:
         buckets[group], before[group] = split_rules(raw[group])
-        if group == 'proxy-priority' and (buckets[group]['ipcidr'] or buckets[group]['classical']):
-            raise ValueError('Personal priority rules must contain only domains')
-        if group in service_groups and any(rule.split(',', 1)[0] not in ('DOMAIN-KEYWORD', 'PROCESS-NAME')
-                                           for rule in buckets[group]['classical']):
+        if group in OVERSEAS_SERVICES and any(
+                rule.split(',', 1)[0] not in ('DOMAIN-KEYWORD', 'PROCESS-NAME') for rule in buckets[group]['classical']):
             raise ValueError(f'{group.title()} classical rules must contain only keywords/processes; review new network rules before changing their priority')
+        for behavior, values in buckets[group].items():
+            if values and (group, behavior) not in RULE_ORDER:
+                raise ValueError(f'No reviewed routing layer for {group}-{behavior}')
         sections[group] = annotate_bucket(buckets[group], sources[group])
         for behavior in BEHAVIORS:
             buckets[group][behavior] = [value for section in sections[group][behavior] for value in section['values']]
@@ -683,7 +987,7 @@ def build(args):
             if not values:
                 continue
             name = f'{group}-{behavior}'
-            policy = target(group, args.proxy_group, apple_group, microsoft_group)
+            policy = target(group, policies)
             text = f'# {name} | {len(values)} rules\n'
             text += f'# Policy: {policy}; earlier configuration rules take precedence.\n'
             if behavior == 'domain':
@@ -693,33 +997,35 @@ def build(args):
             else:
                 text += '# Classical rules are deduplicated and sorted lexicographically with options preserved.\n'
             text += '# Generated from reviewed inputs; source sections do not imply exclusive ownership.\n'
-            if group == 'proxy-priority':
+            if group in PRIORITY_GROUPS:
                 text += PRIORITY_ATTRIBUTION + '\n'
+            elif all(owner.startswith('Local supplement / ') for section in sections[group][behavior]
+                     for owner in section['sources']):
+                text += LOCAL_SOURCE_ATTRIBUTION + ' audit: ../source-audit.json\n'
             else:
                 text += '# Source: blackmatrix7/ios_rule_script; audit: ../source-audit.json\n'
-            if ai is not None and behavior == 'domain' and ai['raw'].get(group):
+            if behavior == 'domain' and any(name.startswith('AI / ') for name in sources[group]):
                 text += '# Additional source: VPSDance/ai-proxy-rules; review: config/ai-supplement.json.\n'
-            if local is not None and behavior == 'domain' and local['raw'].get(group) and group != 'proxy-priority':
+            if local is not None and behavior == 'domain' and any(
+                    name.startswith('Local supplement / ') for name in sources[group]) and group not in PRIORITY_GROUPS:
                 text += '# Local supplement: config/local-supplement.json; see audit for input hashes.\n'
             text += 'payload:\n' + (render_priority_sections(sections[group][behavior], local)
-                                   if group == 'proxy-priority' else render_sections(sections[group][behavior]))
+                                   if group in PRIORITY_GROUPS else render_sections(sections[group][behavior]))
             files['rules/' + name + '.yaml'] = text.encode('utf-8')
             file_counts[name] = len(values)
-    config_groups = dict(apple_group=apple_group, microsoft_group=microsoft_group)
-    files['stash-routing.yaml'] = render_config(buckets, args.proxy_group, **config_groups).encode('utf-8')
-    files['stash-routing.inline.yaml'] = render_config(buckets, args.proxy_group, inline=True, **config_groups).encode('utf-8')
+    files['stash-routing.yaml'] = render_config(buckets, policies).encode('utf-8')
+    files['stash-routing.inline.yaml'] = render_config(buckets, policies, inline=True).encode('utf-8')
     if args.base_url:
-        files['stash-routing.remote.yaml'] = render_config(buckets, args.proxy_group, args.base_url, **config_groups).encode('utf-8')
+        files['stash-routing.remote.yaml'] = render_config(buckets, policies, args.base_url).encode('utf-8')
     report = {
         'generated_at': datetime.now(ZoneInfo('Asia/Singapore')).isoformat(timespec='seconds'),
         'source_commit': source_commit(root),
         'classification_commit': classification.get('source_commit'),
-        'proxy_group': args.proxy_group,
-        'apple_group': apple_group,
-        'apple_routing': apple_routing,
-        'apple_time_direct_rules': [rule for rule, _ in APPLE_TIME_DIRECT_RULES] if any(buckets['apple'].values()) else [],
-        'microsoft_group': microsoft_group,
-        'microsoft_routing': microsoft_routing,
+        'policy_groups': policies,
+        **{group.replace('-', '_') + '_group': name for group, name in policies.items()},
+        **{group + '_routing': routing for group, routing in service_reports.items()},
+        'foreign_cn_routing': foreign_cn_routing,
+        'apple_time_direct_rules': [append_target(rule, 'DIRECT') for rule in APPLE_TIME_RULES],
         'scanned_rule_directories': len(actual),
         'legacy_duplicate_directories': sorted(SKIPPED_LEGACY),
         'classified_sources': len(entries),
@@ -746,16 +1052,14 @@ def build(args):
         'exact_cross_group_overlaps': cross_policy,
         'rule_order': [f'{g}-{b}' for g, b in ordered_buckets(buckets)],
         'notes': [
-            'Counts include cross-policy overlap; no cross-policy suffix or CIDR merging is performed.',
-            'Source annotations preserve the lexicographic order of deduplicated classical rules within each provider.',
-            'Allowlist keywords in keywords_as_suffixes and keyword_replacements become domain suffixes before compaction. reviewed_keywords lists retained substring matches.',
-            'An IP section names sources covering its whole range, or marks cross-source merging; partial overlap is not sole attribution.',
-            'Exclusion means not appending that module separately; stable aggregate files can contain overlapping or inherited rules.',
-            'PotatoChat resolving IP rules remain classical; all ipcidr providers are referenced with no-resolve.',
-            'YAML artifacts are generated offline and do not define proxy-groups; all referenced proxy and service groups must already exist in the main configuration.',
-            'Service-covered rules are removed from ordinary proxy/direct buckets; reviewed shared infrastructure stays outside service groups. Earlier priority/allow/reject exceptions remain unchanged.',
-            'Service domains precede service keywords/processes and ordinary parent domains; service CIDRs remain after all domains. New service ASN or resolving CIDR rules require review.',
-            'Runtime memory, loading latency and end-to-end Stash import have not been measured.',
+            'Mainland TLD fallback is confined to China. Reviewed foreign China sites have their own policies.',
+            'Apple, Google and Proxy CIDRs are partitioned against pinned ChinaIPs.',
+            'Counts include cross-policy overlap. Earlier layers take precedence.',
+            'Source sections describe contributing lists; exclusions omit modules as independent inputs.',
+            'An IP section names sources covering its whole range or marks cross-source merging.',
+            'All IP providers use no-resolve. Resolving IP entries remain classical.',
+            'Reviewed allow keywords are scoped through keywords_as_suffixes, keyword_replacements, and keyword_routes. reviewed_keywords lists retained substrings.',
+            'The configuration references existing Stash policies. Runtime import and memory were not measured.',
         ],
     }
     if ai is not None:
@@ -766,7 +1070,8 @@ def build(args):
         files['LICENSES/ai-proxy-rules-MIT.txt'] = _read_regular_under(ai_source, 'LICENSE')
     if local is not None:
         report['local_supplement'] = local['summary']
-        report['notes'].append('local_supplement describes independently maintained domain additions. Personal proxy-priority domains precede allow/reject; other additions join existing policy buckets. No upstream dependency is added.')
+        report['notes'].append('local_supplement describes independently maintained domain additions. Personal priority domains precede allow, reject, and fixed DNS/NTP. Other additions join existing policy buckets. No upstream dependency is added.')
+    files[POLICY_GUIDE] = render_policy_guide(report)
     files['report.json'] = (json.dumps(report, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
     files['source-audit.json'] = (json.dumps(audit, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
     files['USAGE.txt'] = render_readme(report, classification).encode('utf-8')
@@ -785,13 +1090,9 @@ def main():
     parser.add_argument('--ai-source', type=Path, default=WORKSPACE / 'upstream/ai-proxy-rules')
     parser.add_argument('--ai-policy', type=Path, default=WORKSPACE / 'config/ai-supplement.json')
     parser.add_argument('--local-supplement', type=Path, default=WORKSPACE / 'config/local-supplement.json')
-    parser.add_argument('--apple-policy', type=Path, default=WORKSPACE / 'config/apple-routing.json')
-    parser.add_argument('--microsoft-policy', type=Path, default=WORKSPACE / 'config/microsoft-routing.json')
     parser.add_argument('--classification', type=Path, default=WORKSPACE / 'config/source-classification.json')
     parser.add_argument('--output', type=Path, default=WORKSPACE / '.local/build')
-    parser.add_argument('--proxy-group', default='PROXY')
-    parser.add_argument('--apple-group', default='Apple')
-    parser.add_argument('--microsoft-group', default='Microsoft')
+    add_policy_arguments(parser)
     parser.add_argument('--base-url', help='Actual hosted rules directory; generates an additional remote config, but uploads nothing')
     build(parser.parse_args())
 

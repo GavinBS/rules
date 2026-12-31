@@ -1,4 +1,4 @@
-# allow-domain | 491 rules
+# allow-domain | 488 rules
 # Policy: DIRECT; earlier configuration rules take precedence.
 # +.name includes the domain and its subdomains; plain names match exactly.
 # Generated from reviewed inputs; source sections do not imply exclusive ownership.
@@ -161,7 +161,7 @@ payload:
   - "log.mmstat.com"
 
   # Direct
-  # 218 rules
+  # 215 rules
   - "+.52pt.site"
   - "+.acg.rip"
   - "+.acm.org"
@@ -172,7 +172,6 @@ payload:
   - "+.anthelion.me"
   - "+.anti-ad.net"
   - "+.api-adservices.apple.com"
-  - "+.api.smoot.apple.cn"
   - "+.api.smoot.apple.com"
   - "+.asiancinema.me"
   - "+.avgv.cc"
@@ -270,7 +269,6 @@ payload:
   - "+.koodomobile.ca"
   - "+.koodomobile.com"
   - "+.leaguehd.com"
-  - "+.ls.apple.com"
   - "+.lztr.me"
   - "+.m-team.cc"
   - "+.madsrevolution.net"
@@ -372,7 +370,6 @@ payload:
   - "static.jssp.tv"
   - "sycm.mmstat.com"
   - "tiao.cjkypo.com"
-  - "time.apple.com"
   - "tracking.miui.com"
   - "ts.thefilehosting.com"
   - "update.googleapis.com"

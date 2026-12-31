@@ -30,13 +30,21 @@ VERIFY_SPEC.loader.exec_module(verifier)
 
 
 class PublicationTests(unittest.TestCase):
+    def publish(self, args):
+        defaults = argparse.ArgumentParser()
+        publisher.add_policy_arguments(defaults)
+        for name, value in vars(defaults.parse_args([])).items():
+            if not hasattr(args, name):
+                setattr(args, name, value)
+        return publisher.publish(args)
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix='test-stash-publication-')
         self.root = Path(self.temporary.name)
         self.stage = self.root / 'stage'
         self.output = self.root / 'repo'
         (self.stage / 'rules').mkdir(parents=True)
-        self.report = {'generated_at': '2026-01-01T00:00:00+08:00', 'source_commit': 'a' * 40,
+        self.report = {'rule_order': ['proxy-ipcidr'], 'generated_at': '2026-01-01T00:00:00+08:00', 'source_commit': 'a' * 40,
                        'provider_count': 1, 'providers': {'proxy-ipcidr': 1}}
         self.write_stage()
 
@@ -47,6 +55,7 @@ class PublicationTests(unittest.TestCase):
         (self.stage / 'rules/proxy-ipcidr.yaml').write_text(
             '# ../source-audit.json\npayload:\n  - "192.0.2.0/24"\n')
         (self.stage / 'stash-routing.remote.yaml').write_text('mode: rule\n')
+        self.report['rule_order'] = [name for name in verifier.ORDER if name in self.report['providers']]
         (self.stage / 'report.json').write_text(json.dumps(self.report))
         (self.stage / 'source-audit.json').write_text('[{"directory":"sample"}]')
         (self.stage / 'UPSTREAM-LICENSE.txt').write_text('upstream license\n')
@@ -56,13 +65,15 @@ class PublicationTests(unittest.TestCase):
             return publisher.assemble_publication(self.stage, self.output, 'GavinBS/rules', 'main', 'PASS\n', **options)
 
     def domain_stage(self, count=40):
-        names = ('reject-domain', 'direct-domain')
+        names = ('reject-domain', 'china-domain')
         self.report['providers'].update({name: count for name in names})
         self.report.update(provider_count=3, provider_entries_after_compaction=2 * count + 1,
-                           rule_order=['reject-domain', 'proxy-ipcidr', 'direct-domain'], notes=[],
+                           rule_order=['reject-domain', 'proxy-ipcidr', 'china-domain'], notes=[],
                            annotation_sections={name: [{'sources': ['Service'], 'merged': False, 'entries': count}]
                                                 for name in names})
         self.write_stage()
+        self.report['rule_order'] = ['reject-domain', 'proxy-ipcidr', 'china-domain']
+        (self.stage / 'report.json').write_text(json.dumps(self.report))
         for name in names:
             content = (f'# {name} | {count} rules\n# Source: sample; audit: ../source-audit.json\n'
                        f'payload:\n  # Service\n  # {count} rules\n')
@@ -76,7 +87,7 @@ class PublicationTests(unittest.TestCase):
                       f'    url: "{base_url}/{name}.yaml"', '    interval: 86400', '']
         lines += ['rules:', '  - "DOMAIN,time.example,DIRECT" # Keep this exception.']
         for name in self.report['rule_order']:
-            policy = 'REJECT' if name.startswith('reject-') else 'DIRECT' if name.startswith('direct-') else 'Custom Proxy'
+            policy = 'REJECT' if name.startswith('reject-') else 'China' if name.startswith('china-') else 'Custom Proxy'
             option = ',no-resolve' if name.endswith('-ipcidr') else ''
             lines.append('  - ' + json.dumps(f'RULE-SET,{name},{policy}{option}') + ' # Keep comments inline.')
         lines.append('  - "MATCH,Custom Proxy" # Default policy.')
@@ -86,7 +97,7 @@ class PublicationTests(unittest.TestCase):
     def test_domain_shards_preserve_payload_order_annotations_and_routing(self):
         self.domain_stage()
         files, report = self.collect(domain_max_rules=7)
-        self.assertEqual(set(report['provider_shards']), {'direct-domain', 'reject-domain'})
+        self.assertEqual(set(report['provider_shards']), {'china-domain', 'reject-domain'})
         self.assertEqual(sum(report['providers'].values()), self.report['provider_entries_after_compaction'])
         self.assertEqual(report['provider_count'], len(report['providers']))
         for logical, parts in report['provider_shards'].items():
@@ -117,7 +128,7 @@ class PublicationTests(unittest.TestCase):
         (self.stage / 'rules/proxy-domain.yaml').write_text(
             'payload:\n' + ''.join(f'  - "+.proxy-{i}.example"\n' for i in range(9)))
         files, report = self.collect(domain_max_rules=10)
-        self.assertNotIn('provider_shards', report)
+        self.assertEqual(report['provider_shards'], {})
         warning = self.publication_stderr.getvalue()
         self.assertIn('WARNING domain shard capacity: proxy-domain has 9/10 rules', warning)
         self.assertEqual(files['reports/validation.txt'], b'PASS\n' + warning.encode())
@@ -128,7 +139,7 @@ class PublicationTests(unittest.TestCase):
         shards = report['provider_shards']
         originals = {name: (self.stage / f'rules/{name}.yaml').read_bytes() for name in shards}
         before = (self.stage / 'stash-routing.remote.yaml').read_bytes()
-        part = shards['direct-domain'][0]
+        part = shards['china-domain'][0]
         for mutation in ('lost-rule', 'changed-rule', 'wrong-policy', 'wrong-url', 'reordered-parts', 'rule-limit'):
             changed = dict(files)
             path = f'rules/{part}.yaml'
@@ -140,13 +151,13 @@ class PublicationTests(unittest.TestCase):
             elif mutation == 'changed-rule':
                 changed[path] = changed[path].replace(b'host-0000', b'host-9999', 1)
             elif mutation == 'wrong-policy':
-                changed['stash.yaml'] = changed['stash.yaml'].replace(f'RULE-SET,{part},DIRECT'.encode(), f'RULE-SET,{part},REJECT'.encode())
+                changed['stash.yaml'] = changed['stash.yaml'].replace(f'RULE-SET,{part},China'.encode(), f'RULE-SET,{part},REJECT'.encode())
             elif mutation == 'wrong-url':
                 changed['stash.yaml'] = changed['stash.yaml'].replace(f'/{part}.yaml'.encode(), b'/wrong.yaml')
             elif mutation == 'reordered-parts':
-                second = shards['direct-domain'][1]
+                second = shards['china-domain'][1]
                 text = changed['stash.yaml'].decode()
-                first_rule, second_rule = f'RULE-SET,{part},DIRECT', f'RULE-SET,{second},DIRECT'
+                first_rule, second_rule = f'RULE-SET,{part},China', f'RULE-SET,{second},China'
                 text = text.replace(first_rule, '__SWAP__').replace(second_rule, first_rule).replace('__SWAP__', second_rule)
                 changed['stash.yaml'] = text.encode()
             with self.subTest(mutation=mutation), self.assertRaises((ValueError, subprocess.CalledProcessError)):
@@ -156,14 +167,14 @@ class PublicationTests(unittest.TestCase):
         self.domain_stage(count=4)
         for name, values in (
             ('reject-domain', ['+.blocked.example', 'other.example', '+.shared.example', 'exact.example']),
-            ('direct-domain', ['+.shared.example', 'first.example', '+.late.example', 'last.example']),
+            ('china-domain', ['+.shared.example', 'first.example', '+.late.example', 'last.example']),
         ):
             path = self.stage / f'rules/{name}.yaml'
             header = path.read_text().split('  - ', 1)[0]
             path.write_text(header + ''.join('  - ' + json.dumps(value) + '\n' for value in values))
         files, _ = self.collect(domain_max_rules=2)
-        self.assertIn('direct-domain-002 has 2/2 rules', self.publication_stderr.getvalue())
-        self.assertNotIn('direct-domain-001', self.publication_stderr.getvalue())
+        self.assertIn('china-domain-002 has 2/2 rules', self.publication_stderr.getvalue())
+        self.assertNotIn('china-domain-001', self.publication_stderr.getvalue())
         publisher.apply_publication(self.output, files)
         (self.output / 'rules/unmanaged.yaml').write_text('unrelated: true\n')
         routing = verifier.RoutingChecks.read(self.output / 'stash.yaml')
@@ -173,26 +184,26 @@ class PublicationTests(unittest.TestCase):
         for host in ('child.time.example', 'nottime.example', 'time.example.invalid'):
             self.assertEqual(routing.route(host), (None, None))
         self.assertEqual(list(routing.matches('api.shared.example', '192.0.2.1')), [
-            ('REJECT', 'reject-domain-002'), ('Custom Proxy', 'proxy-ipcidr'), ('DIRECT', 'direct-domain-001'),
+            ('REJECT', 'reject-domain-002'), ('Custom Proxy', 'proxy-ipcidr'), ('China', 'china-domain-001'),
         ])
         self.assertEqual(routing.route('api.blocked.example'), ('REJECT', 'reject-domain-001'))
         self.assertEqual(routing.route('exact.example'), ('REJECT', 'reject-domain-002'))
         self.assertEqual(routing.route('sub.exact.example'), (None, None))
-        self.assertEqual(routing.route('api.late.example'), ('DIRECT', 'direct-domain-002'))
+        self.assertEqual(routing.route('api.late.example'), ('China', 'china-domain-002'))
         self.assertEqual(routing.config['rules'][-1], 'MATCH,Custom Proxy')
 
     def test_shard_migration_and_shrink_cleanup_leave_unowned_files_alone(self):
         self.domain_stage()
         original, _ = self.collect(domain_max_rules=100000)
         publisher.apply_publication(self.output, original)
-        sentinel = self.output / 'rules/direct-domain-999.yaml'
+        sentinel = self.output / 'rules/china-domain-999.yaml'
         sentinel.write_text('user-owned file\n')
         split, report = self.collect(domain_max_rules=7)
         check = publisher.apply_publication(self.output, split, check=True)
-        self.assertEqual(check['removed'], ['rules/direct-domain.yaml', 'rules/reject-domain.yaml'])
-        self.assertTrue((self.output / 'rules/direct-domain.yaml').exists())
+        self.assertEqual(check['removed'], ['rules/china-domain.yaml', 'rules/reject-domain.yaml'])
+        self.assertTrue((self.output / 'rules/china-domain.yaml').exists())
         publisher.apply_publication(self.output, split)
-        self.assertFalse((self.output / 'rules/direct-domain.yaml').exists())
+        self.assertFalse((self.output / 'rules/china-domain.yaml').exists())
         smaller, _ = self.collect(domain_max_rules=14)
         expected = sorted(set(split) - set(smaller))
         self.assertEqual(publisher.apply_publication(self.output, smaller, check=True)['removed'], expected)
@@ -223,22 +234,23 @@ class PublicationTests(unittest.TestCase):
         publisher.apply_publication(self.output, original)
         self.domain_stage(count=5)
         expanded, _ = self.collect(domain_max_rules=2)
-        relative = 'rules/reject-domain-003.yaml'
-        self.assertNotIn(relative, original)
-
         def snapshot():
             return {p: p.read_bytes() for p in self.output.rglob('*') if p.is_file()}
 
-        for content in (b'private rules\n', expanded[relative]):
-            (self.output / relative).write_bytes(content)
-            before = snapshot()
-            for check in (True, False):
-                with self.subTest(check=check, identical=content == expanded[relative]):
-                    with patch.object(publisher, 'atomic_write') as write:
-                        with self.assertRaisesRegex(ValueError, f'unowned file {relative}: not tracked'):
-                            publisher.apply_publication(self.output, expanded, check=check)
-                        write.assert_not_called()
-                    self.assertEqual(snapshot(), before)
+        for provider in ('china', 'reject'):
+            relative = f'rules/{provider}-domain-003.yaml'
+            self.assertNotIn(relative, original)
+            for content in (b'private rules\n', expanded[relative]):
+                (self.output / relative).write_bytes(content)
+                before = snapshot()
+                for check in (True, False):
+                    with self.subTest(provider=provider, check=check, identical=content == expanded[relative]):
+                        with patch.object(publisher, 'atomic_write') as write:
+                            with self.assertRaisesRegex(ValueError, f'unowned file {relative}: not tracked'):
+                                publisher.apply_publication(self.output, expanded, check=check)
+                            write.assert_not_called()
+                        self.assertEqual(snapshot(), before)
+            (self.output / relative).unlink()
 
     def test_new_path_is_rechecked_immediately_before_writing(self):
         files, _ = self.collect()
@@ -265,9 +277,9 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(stale.read_bytes(), b'edited\n')
 
     def test_numbered_publication_paths_are_limited_to_two_domain_buckets(self):
-        for name in ('direct-domain-001', 'reject-domain-099', 'direct-domain-1000'):
+        for name in ('china-domain-001', 'reject-domain-099', 'china-domain-1000'):
             self.assertEqual(publisher.managed_path(self.output, f'rules/{name}.yaml'), self.output / f'rules/{name}.yaml')
-        for name in ('direct-domain-000', 'direct-domain-1', 'direct-domain-0001', 'apple-domain-001', 'proxy-domain-001', 'direct-ipcidr-001'):
+        for name in ('china-domain-000', 'china-domain-1', 'china-domain-0001', 'apple-domain-001', 'proxy-domain-001', 'direct-ipcidr-001'):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 publisher.managed_path(self.output, f'rules/{name}.yaml')
 
@@ -369,7 +381,7 @@ class PublicationTests(unittest.TestCase):
         files, report = self.collect()
         self.assertEqual(set(files), {'rules/proxy-ipcidr.yaml', 'stash.yaml', 'README.md',
                          'reports/source-audit.json', 'reports/report.json', 'reports/validation.txt',
-                         'reports/publish-manifest.json', 'UPSTREAM-LICENSE.txt'})
+                         'reports/publish-manifest.json', 'UPSTREAM-LICENSE.txt', 'docs/policy-groups.md'})
         self.assertIn(b'../reports/source-audit.json', files['rules/proxy-ipcidr.yaml'])
         result = publisher.apply_publication(self.output, files)
         self.assertEqual(len(result['changed']), len(files))
@@ -393,9 +405,9 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(before, after)
 
     def test_priority_domain_file_can_be_published_and_safely_removed(self):
-        relative = 'rules/proxy-priority-domain.yaml'
+        relative = 'rules/priority-proxy-domain.yaml'
         self.report['provider_count'] = 2
-        self.report['providers']['proxy-priority-domain'] = 1
+        self.report['providers']['priority-proxy-domain'] = 1
         self.write_stage()
         (self.stage / relative).write_text('payload:\n  - "+.priority.example"\n')
         first, _ = self.collect()
@@ -405,7 +417,7 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(manifest['files'][relative], publisher.hashlib.sha256(first[relative]).hexdigest())
         ordinary_before = (self.output / 'rules/proxy-ipcidr.yaml').read_bytes()
 
-        del self.report['providers']['proxy-priority-domain']
+        del self.report['providers']['priority-proxy-domain']
         self.report['provider_count'] = 1
         (self.stage / relative).unlink()
         self.write_stage()
@@ -419,9 +431,9 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual((self.output / 'rules/proxy-ipcidr.yaml').read_bytes(), ordinary_before)
 
     def test_priority_file_management_does_not_accept_non_domain_buckets(self):
-        self.assertEqual(publisher.managed_path(self.output, 'rules/proxy-priority-domain.yaml'),
-                         self.output / 'rules/proxy-priority-domain.yaml')
-        for relative in ('rules/proxy-priority-ipcidr.yaml', 'rules/proxy-priority-classical.yaml'):
+        self.assertEqual(publisher.managed_path(self.output, 'rules/priority-proxy-domain.yaml'),
+                         self.output / 'rules/priority-proxy-domain.yaml')
+        for relative in ('rules/priority-proxy-ipcidr.yaml', 'rules/priority-proxy-classical.yaml'):
             with self.subTest(relative=relative), self.assertRaisesRegex(ValueError, 'Not a managed publication path'):
                 publisher.managed_path(self.output, relative)
         self.assertFalse(self.output.exists())
@@ -435,9 +447,10 @@ class PublicationTests(unittest.TestCase):
     def assert_service_file_lifecycle(self, service, sibling=None):
         payloads = {
             f'{service}-domain': f'+.{service}.example',
-            f'{service}-ipcidr': '192.0.2.0/24',
             f'{service}-classical': f'DOMAIN-KEYWORD,{service}',
         }
+        if service in ('apple', 'google'):
+            payloads[f'{service}-ipcidr'] = '192.0.2.0/24'
         if sibling is not None:
             self.report['providers'][f'{sibling}-domain'] = 1
             (self.stage / f'rules/{sibling}-domain.yaml').write_text(f'payload:\n  - "+.{sibling}.example"\n')
@@ -630,7 +643,7 @@ class PublicationTests(unittest.TestCase):
         failure = subprocess.CalledProcessError(1, ['validate'], output='', stderr='invalid rules')
         with patch.object(publisher.subprocess, 'run', side_effect=[built, failure]):
             with self.assertRaises(subprocess.CalledProcessError):
-                publisher.publish(args)
+                self.publish(args)
         self.assertEqual(marker.read_text(), 'keep old publication\n')
         self.assertFalse((self.output / 'reports').exists())
 
@@ -654,7 +667,7 @@ class PublicationTests(unittest.TestCase):
                 failure = subprocess.CalledProcessError(1, ['validate'], stderr='fixture stops before publication')
                 with patch.object(publisher.subprocess, 'run', side_effect=[built, failure]) as run:
                     with self.assertRaises(subprocess.CalledProcessError):
-                        publisher.publish(args)
+                        self.publish(args)
                 self.assertEqual(run.call_count, 2)
                 for call in run.call_args_list:
                     command = call.args[0]
@@ -671,6 +684,55 @@ class PublicationTests(unittest.TestCase):
 
     def test_microsoft_policy_and_group_reach_both_readers_without_resolving_symlinks(self):
         self.assert_service_policy_forwarding('microsoft')
+
+    def test_google_and_foreign_cn_policies_reach_both_readers(self):
+        for service in ('google', 'foreign-cn'):
+            with self.subTest(service=service):
+                self.assert_service_policy_forwarding(service)
+
+    def test_all_business_policy_flags_are_forwarded(self):
+        args = self.ai_policy_link_fixture()
+        for name in verifier.POLICIES:
+            setattr(args, name.replace('-', '_') + '_group', f'Custom {name}')
+        built = subprocess.CompletedProcess(['build'], 0, stdout='', stderr='')
+        failure = subprocess.CalledProcessError(1, ['validate'], stderr='fixture')
+        with patch.object(publisher.subprocess, 'run', side_effect=[built, failure]) as run:
+            with self.assertRaises(subprocess.CalledProcessError):
+                self.publish(args)
+        for call in run.call_args_list:
+            command = call.args[0]
+            for name in verifier.POLICIES:
+                flag = f'--{name}-group'
+                self.assertEqual(command.count(flag), 1)
+                self.assertEqual(command[command.index(flag) + 1], f'Custom {name}')
+
+    def test_legacy_files_are_only_eligible_for_manifest_cleanup(self):
+        initial, _ = self.collect()
+        publisher.apply_publication(self.output, initial)
+        manifest = json.loads(initial[publisher.MANIFEST])
+        legacy = ('rules/direct-domain-001.yaml', 'rules/direct-priority-ipcidr.yaml',
+                  'rules/proxy-priority-domain.yaml')
+        for relative in legacy:
+            (self.output / relative).write_bytes(b'old managed output')
+            manifest['files'][relative] = publisher.hashlib.sha256(b'old managed output').hexdigest()
+            with self.assertRaisesRegex(ValueError, 'Not a current publication path'):
+                publisher.apply_publication(self.output, dict(initial, **{relative: b'new output'}))
+        (self.output / publisher.MANIFEST).write_text(json.dumps(manifest))
+        self.assertEqual(publisher.apply_publication(self.output, initial, check=True)['removed'], sorted(legacy))
+        publisher.apply_publication(self.output, initial)
+        for relative in legacy:
+            self.assertFalse((self.output / relative).exists())
+
+    def test_policy_guide_drift_is_detected_and_repaired(self):
+        files, _ = self.collect()
+        publisher.apply_publication(self.output, files)
+        relative = 'docs/policy-groups.md'
+        guide = self.output / relative
+        guide.write_bytes(b'outdated guide')
+        self.assertIn(relative, publisher.apply_publication(self.output, files, check=True)['changed'])
+        self.assertEqual(guide.read_bytes(), b'outdated guide')
+        publisher.apply_publication(self.output, files)
+        self.assertEqual(guide.read_bytes(), files[relative])
 
     def assert_service_policy_forwarding(self, service):
         target = self.root / f'reviewed-{service}.json'
@@ -690,13 +752,13 @@ class PublicationTests(unittest.TestCase):
                     microsoft_policy=self.root / 'microsoft-routing.json', microsoft_group='Microsoft',
                     classification=self.root / 'classification.json', proxy_group='Custom Proxy', check=True,
                 )
-                setattr(args, service + '_policy', supplied)
-                setattr(args, service + '_group', group_name)
+                setattr(args, service.replace('-', '_') + '_policy', supplied)
+                setattr(args, service.replace('-', '_') + '_group', group_name)
                 built = subprocess.CompletedProcess(['build'], 0, stdout='', stderr='')
                 failure = subprocess.CalledProcessError(1, ['validate'], stderr='fixture stops before publication')
                 with patch.object(publisher.subprocess, 'run', side_effect=[built, failure]) as run:
                     with self.assertRaises(subprocess.CalledProcessError):
-                        publisher.publish(args)
+                        self.publish(args)
                 self.assertEqual(run.call_count, 2)
                 for call in run.call_args_list:
                     command = call.args[0]
@@ -763,7 +825,7 @@ class PublicationTests(unittest.TestCase):
             with self.subTest(supplied=supplied):
                 args.classification = supplied
                 with self.assertRaises(subprocess.CalledProcessError) as failure:
-                    publisher.publish(args)
+                    self.publish(args)
                 self.assertIn(os.strerror(errno.ELOOP), failure.exception.stderr)
                 self.assertIn(link.name, failure.exception.stderr)
                 self.assertEqual(marker.read_bytes(), b'keep old publication\n')
@@ -801,7 +863,7 @@ class PublicationTests(unittest.TestCase):
             with self.subTest(supplied=supplied):
                 args.ai_policy = supplied
                 with self.assertRaises(subprocess.CalledProcessError) as failure:
-                    publisher.publish(args)
+                    self.publish(args)
                 self.assertIn(os.strerror(errno.ELOOP), failure.exception.stderr)
                 self.assertEqual(marker.read_text(), 'keep existing publication\n')
                 self.assertEqual(list(self.output.iterdir()), [marker])

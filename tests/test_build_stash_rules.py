@@ -58,13 +58,12 @@ class RepeatedBuildTests(unittest.TestCase):
 
     def build(self, base_url=None, local_supplement=None, proxy_group='PROXY',
               apple_group='Apple', apple_policy=None,
-              microsoft_group='Microsoft', microsoft_policy=None, ai_source=None):
+              microsoft_group='Microsoft', microsoft_policy=None, **extra):
         args = argparse.Namespace(source=self.source, classification=self.classification,
                                   output=self.output, proxy_group=proxy_group, base_url=base_url,
                                   local_supplement=local_supplement,
                                   apple_group=apple_group, apple_policy=apple_policy,
-                                  microsoft_group=microsoft_group, microsoft_policy=microsoft_policy,
-                                  ai_source=ai_source, ai_policy=self.root / 'ai-policy.json')
+                                  microsoft_group=microsoft_group, microsoft_policy=microsoft_policy, **extra)
         with contextlib.redirect_stdout(io.StringIO()):
             return builder.build(args)
 
@@ -121,14 +120,14 @@ class RepeatedBuildTests(unittest.TestCase):
         primary_license = self.source.parents[1] / 'LICENSE'
         primary_license.write_text('license\n')
         (ai / 'LICENSE').write_text('AI license\n')
-        supplement = {'summary': {'source_commit': 'unknown'}, 'raw': {}, 'audit': []}
+        supplement = {'sources': {}, 'summary': {'source_commit': 'unknown'}, 'raw': {}, 'audit': []}
         for path in (self.classification, primary_license, ai / 'LICENSE'):
             with self.subTest(path=path):
                 outside = path.rename(self.root / 'target')
                 path.symlink_to(outside)
                 with patch.object(builder, 'load_ai_supplement', return_value=supplement):
                     with self.assertRaises(OSError) as error:
-                        self.build(ai_source=ai if path.parent == ai else None)
+                        self.build(ai_source=ai if path.parent == ai else None, ai_policy=self.root / 'ai-policy.json')
                 self.assertEqual(error.exception.errno, errno.ELOOP)
                 self.assertEqual(self.snapshot(), before)
                 path.unlink()
@@ -285,9 +284,9 @@ class RepeatedBuildTests(unittest.TestCase):
         self.assertTrue((self.output / 'rules/proxy-domain.yaml').is_file())
         self.set_rules('DOMAIN-KEYWORD,second')
         report = self.build()
-        self.assertEqual(report['providers'], {'proxy-classical': 1})
+        self.assertEqual(report['providers'], {'proxy-classical': 1, 'china-domain': 3, 'infra-direct-domain': 2})
         self.assertEqual({p.name for p in (self.output / 'rules').glob('*.yaml')},
-                         {'proxy-classical.yaml'})
+                         {'proxy-classical.yaml', 'china-domain.yaml', 'infra-direct-domain.yaml'})
         config = (self.output / 'stash-routing.yaml').read_text()
         self.assertNotIn('RULE-SET,proxy-domain,', config)
         self.assertIn('RULE-SET,proxy-classical,PROXY', config)
@@ -317,7 +316,7 @@ class RepeatedBuildTests(unittest.TestCase):
         self.set_rules('DOMAIN,api.service.example', 'DOMAIN-SUFFIX,service.example')
         policy = self.local_policy(['DOMAIN-SUFFIX,service.example', 'DOMAIN-SUFFIX,extra.example'])
         report = self.build(local_supplement=policy)
-        self.assertEqual(report['providers'], {'proxy-domain': 2})
+        self.assertEqual(report['providers']['proxy-domain'], 2)
         self.assertEqual(report['local_supplement']['rule_count'], 2)
         self.assertEqual(report['policy_bucket_rules_before_compaction']['proxy'], 3)
         content = (self.output / 'rules/proxy-domain.yaml').read_text()
@@ -336,7 +335,7 @@ class RepeatedBuildTests(unittest.TestCase):
         self.build(local_supplement=policy)
         policy.write_text(json.dumps({'schema_version': 1, 'entries': []}))
         report = self.build(local_supplement=policy)
-        self.assertEqual(report['providers'], {'proxy-domain': 1})
+        self.assertEqual(report['providers']['proxy-domain'], 1)
         self.assertEqual(report['local_supplement']['rule_count'], 0)
         self.assertNotIn('extra.example', (self.output / 'rules/proxy-domain.yaml').read_text())
         audit = json.loads((self.output / 'source-audit.json').read_text())
@@ -365,15 +364,15 @@ class RepeatedBuildTests(unittest.TestCase):
         original = {p.name: p.read_bytes() for p in (self.output / 'rules').glob('*.yaml')}
         policy = self.local_policy(['DOMAIN-SUFFIX,priority.example'])
         manifest = json.loads(policy.read_text())
-        manifest['entries'][0].update(name='Anthropic', group='proxy-priority',
+        manifest['entries'][0].update(name='Anthropic', group='priority-proxy',
                                       references=['https://anthropic.example/source'])
         manifest['entries'].append(dict(manifest['entries'][0], name='Primary',
                                         rules=['DOMAIN,exact.example'], source_comment=False,
                                         references=['https://primary.example/source']))
         policy.write_text(json.dumps(manifest))
         report = self.build('https://example.test/rules', policy, 'Custom Proxy')
-        self.assertEqual(report['providers']['proxy-priority-domain'], 2)
-        self.assertEqual(report['rule_order'][:3], ['proxy-priority-domain', 'allow-domain', 'reject-domain'])
+        self.assertEqual(report['providers']['priority-proxy-domain'], 2)
+        self.assertEqual(report['rule_order'][:3], ['priority-proxy-domain', 'allow-domain', 'reject-domain'])
         for name, content in original.items():
             # The proxy-group label intentionally changes only the ordinary
             # proxy file's explanatory purpose line in this fixture.
@@ -381,17 +380,17 @@ class RepeatedBuildTests(unittest.TestCase):
             self.assertEqual(current.replace(b'Custom Proxy', b'PROXY'), content)
         configs = [self.output / ('stash-routing' + suffix + '.yaml') for suffix in ('', '.inline', '.remote')]
         for document in read_yaml_files(configs).values():
-            self.assertEqual(document['rules'][0], 'RULE-SET,proxy-priority-domain,Custom Proxy')
+            self.assertEqual(document['rules'][0], 'RULE-SET,priority-proxy-domain,Custom Proxy')
         routing = RoutingChecks.read(self.output / 'stash-routing.yaml')
         self.assertEqual(list(routing.matches('sub.priority.example')), [
-            ('Custom Proxy', 'proxy-priority-domain'), ('DIRECT', 'allow-domain'),
+            ('Custom Proxy', 'priority-proxy-domain'), ('DIRECT', 'allow-domain'),
             ('REJECT', 'reject-domain'), ('Custom Proxy', 'proxy-domain'),
         ])
         self.assertEqual(routing.route('sub.priority.example', personal=False), ('DIRECT', 'allow-domain'))
         self.assertEqual(routing.route('sub.exact.example'), (None, None))
         for boundary in ('notpriority.example', 'priority.example.invalid'):
             self.assertEqual(routing.route(boundary), (None, None))
-        priority = (self.output / 'rules/proxy-priority-domain.yaml').read_text()
+        priority = (self.output / 'rules/priority-proxy-domain.yaml').read_text()
         self.assertIn('  # Anthropic\n', priority)
         self.assertIn('  # Primary\n', priority)
         self.assertIn('# Source: https://anthropic.example/source', priority)
@@ -404,14 +403,43 @@ class RepeatedBuildTests(unittest.TestCase):
         # and cleans up only the managed priority file.
         policy.write_text(json.dumps({'schema_version': 1, 'entries': []}))
         report = self.build(local_supplement=policy)
-        self.assertFalse((self.output / 'rules/proxy-priority-domain.yaml').exists())
+        self.assertFalse((self.output / 'rules/priority-proxy-domain.yaml').exists())
         self.assertEqual(report['rule_order'][0], 'allow-domain')
         for name, content in original.items():
             self.assertEqual((self.output / 'rules' / name).read_bytes(), content)
 
+    def test_all_personal_layers_use_custom_policies_before_fixed_control(self):
+        self.add_source('Allow', 'allow', ['DOMAIN-SUFFIX,priority.example'])
+        path = self.local_policy(['DOMAIN,ai.priority.example'])
+        manifest = json.loads(path.read_text())
+        template = manifest['entries'][0]
+        manifest['entries'] = [
+            dict(template, name=group, group=group, rules=[f'DOMAIN,{host}.priority.example'])
+            for group, host in (('priority-ai', 'ai'), ('priority-proxy', 'proxy'), ('priority-china', 'china'))
+        ]
+        path.write_text(json.dumps(manifest))
+        report = self.build(local_supplement=path, ai_group='Research', proxy_group='Overseas',
+                            china_group='Mainland')
+        self.assertEqual(report['rule_order'][:4], [
+            'priority-ai-domain', 'priority-proxy-domain', 'priority-china-domain', 'allow-domain',
+        ])
+        routing = RoutingChecks.read(self.output / 'stash-routing.yaml')
+        for host, policy in (('ai', 'Research'), ('proxy', 'Overseas'), ('china', 'Mainland')):
+            with self.subTest(host=host):
+                domain = f'{host}.priority.example'
+                self.assertEqual(routing.route(domain), (policy, f'priority-{host}-domain'))
+                self.assertEqual(routing.route(domain, personal=False), ('DIRECT', 'allow-domain'))
+        self.assertEqual(routing.route('time.apple.com'), ('DIRECT', 'infra-direct-domain'))
+        self.assertEqual(routing.config['rules'][-2:], ['GEOIP,CN,Mainland', 'MATCH,Overseas'])
+        guide = (self.output / 'docs/policy-groups.md').read_text().splitlines()
+        for policy in ('Research', 'Overseas', 'Mainland', 'DIRECT', 'REJECT'):
+            with self.subTest(policy=policy):
+                self.assertTrue(any(line.startswith(f'| {policy} |') for line in guide))
+                self.assertIn(f'### {policy}', guide)
+
     def test_custom_priority_file_is_not_deleted_as_generated_output(self):
         self.build()
-        custom = self.output / 'rules/proxy-priority-domain.yaml'
+        custom = self.output / 'rules/priority-proxy-domain.yaml'
         content = b'# My personal unmanaged rules\npayload:\n  - "+.custom.example"\n'
         custom.write_bytes(content)
         self.build()
@@ -505,7 +533,7 @@ class RepeatedBuildTests(unittest.TestCase):
             self.assert_invalid_review({'group': 'allow', 'keyword_replacements': replacements}, payload)
 
     def test_keyword_reviews_reject_invalid_keys_and_non_allow_sources(self):
-        for key in ('', ' brand', 'brand ', 'bad,key', None, 42):
+        for key in ('', ' brand', 'brand ', 'bad,key', 'two words', 'a/b', 'a*', '测试', None, 42):
             payload = ['DOMAIN-KEYWORD,' + str(key)]
             self.assert_invalid_review({'group': 'allow', 'keyword_replacements': {key: ['a.test']}}, payload)
             self.assert_invalid_review({'group': 'allow', 'reviewed_keywords': [key]}, payload)
@@ -513,14 +541,16 @@ class RepeatedBuildTests(unittest.TestCase):
         for reviewed in (None, [], 'brand', [[]], ['brand', 'brand'], ['missing']):
             self.assert_invalid_review({'group': 'allow', 'reviewed_keywords': reviewed}, payload)
         self.assert_invalid_review({'group': 'proxy', 'keyword_replacements': {'brand': ['a.test']}}, payload)
-        self.assert_invalid_review({'group': 'direct', 'reviewed_keywords': ['brand']}, payload)
+        self.assert_invalid_review({'group': 'china', 'reviewed_keywords': ['brand']}, payload)
 
     def test_keyword_review_categories_are_disjoint(self):
         payload = ['DOMAIN-KEYWORD,service.example']
         suffix = {'keywords_as_suffixes': ['service.example']}
         replacement = {'keyword_replacements': {'service.example': ['a.test']}}
         retained = {'reviewed_keywords': ['service.example']}
-        for overlap in (suffix | replacement, suffix | retained, replacement | retained):
+        routed = {'keyword_routes': {'service.example': {'group': 'apple', 'suffixes': ['service.example']}}}
+        for overlap in (suffix | replacement, suffix | retained, replacement | retained,
+                        routed | suffix, routed | replacement, routed | retained):
             self.assert_invalid_review({'group': 'allow', **overlap}, payload)
 
     def test_reviewed_keywords_require_full_source_coverage(self):
@@ -539,13 +569,13 @@ class RepeatedBuildTests(unittest.TestCase):
         self.set_rules(*apple, 'DOMAIN,api.apple.example', 'DOMAIN-SUFFIX,other.example',
                        'DOMAIN-SUFFIX,cdn.example', 'IP-CIDR,198.51.100.0/24,no-resolve')
         self.add_source('AppleService', 'apple', apple)
-        self.add_source('Direct', 'direct', ['DOMAIN,api.apple.example', 'DOMAIN-SUFFIX,domestic.example'])
+        self.add_source('Direct', 'china', ['DOMAIN,api.apple.example', 'DOMAIN-SUFFIX,domestic.example'])
         self.add_source('Allow', 'allow', ['DOMAIN,safe.apple.example'])
         self.add_source('Reject', 'reject', ['DOMAIN,ads.apple.example', 'DOMAIN,blocked.time.apple.com'])
-        self.add_source('Priority', 'direct-priority', ['DOMAIN,download.apple.example'])
+        self.add_source('Priority', 'china-priority', ['DOMAIN,download.apple.example'])
         policy = self.local_policy(['DOMAIN,chosen.apple.example', 'DOMAIN,chosen.time.apple.com'])
         manifest = json.loads(policy.read_text())
-        manifest['entries'][0]['group'] = 'proxy-priority'
+        manifest['entries'][0]['group'] = 'priority-proxy'
         policy.write_text(json.dumps(manifest))
         report = self.build('https://example.test/rules', policy, 'Custom Proxy', 'Fruit Choice')
         time_rules = ['DOMAIN-SUFFIX,time.apple.com,DIRECT', 'DOMAIN-SUFFIX,time.asia.apple.com,DIRECT']
@@ -556,27 +586,27 @@ class RepeatedBuildTests(unittest.TestCase):
             self.assertIn('RULE-SET,apple-domain,Fruit Choice', document['rules'])
             rules = document['rules']
             position = rules.index('RULE-SET,apple-domain,Fruit Choice')
-            self.assertEqual(rules[position - 2:position], time_rules)
-            self.assertEqual(rules[position - 3], 'RULE-SET,direct-priority-domain,DIRECT')
-            self.assertTrue(all(rules.count(rule) == 1 for rule in time_rules))
+            self.assertEqual(rules[position - 2:position],
+                             ['RULE-SET,infra-direct-domain,DIRECT', 'RULE-SET,china-priority-domain,China'])
+            self.assertTrue(all(rule not in rules for rule in time_rules))
         self.assertEqual(report['apple_group'], 'Fruit Choice')
         self.assertEqual({name for name in report['providers'] if name.startswith('apple-')},
                          {'apple-domain', 'apple-ipcidr', 'apple-classical'})
         routing = RoutingChecks.read(self.output / 'stash-routing.yaml')
         self.assertEqual(set(routing.payloads['proxy-domain']), {'+.other.example', '+.cdn.example'})
         self.assertFalse((self.output / 'rules/proxy-classical.yaml').exists())
-        self.assertFalse((self.output / 'rules/direct-ipcidr.yaml').exists())
+        self.assertFalse((self.output / 'rules/china-ipcidr.yaml').exists())
         for host, address, expected in (
             ('apple.example', None, 'Fruit Choice'),
             ('api.apple.example', None, 'Fruit Choice'),
             ('safe.apple.example', None, 'DIRECT'),
             ('ads.apple.example', None, 'REJECT'),
-            ('download.apple.example', None, 'DIRECT'),
+            ('download.apple.example', None, 'China'),
             ('chosen.apple.example', None, 'Custom Proxy'),
             ('chosen.time.apple.com', None, 'Custom Proxy'),
             ('blocked.time.apple.com', None, 'REJECT'),
             ('other.example', '192.0.2.1', 'Custom Proxy'),
-            ('domestic.example', '192.0.2.1', 'DIRECT'),
+            ('domestic.example', '192.0.2.1', 'China'),
             ('unlisted.example', '192.0.2.1', 'Fruit Choice'),
             ('unlisted.example', '198.51.100.1', 'Custom Proxy'),
             ('apple-edge.example', None, 'Fruit Choice'),
@@ -603,7 +633,8 @@ class RepeatedBuildTests(unittest.TestCase):
         self.build('https://example.test/rules')
         self.add_source('AppleService', 'proxy', rules)
         report = self.build('https://example.test/rules')
-        self.assertEqual(report['apple_time_direct_rules'], [])
+        self.assertEqual(report['providers']['infra-direct-domain'], 2)
+        self.assertEqual(len(report['apple_time_direct_rules']), 2)
         self.assertFalse(any(name.startswith('apple-') for name in report['providers']))
         self.assertEqual(list((self.output / 'rules').glob('apple-*.yaml')), [])
         configs = [self.output / ('stash-routing' + suffix + '.yaml') for suffix in ('', '.inline', '.remote')]
@@ -617,7 +648,7 @@ class RepeatedBuildTests(unittest.TestCase):
     def test_apple_time_exceptions_precede_normal_domains_when_apple_only_has_ip_rules(self):
         self.add_source('AppleService', 'apple', ['IP-CIDR,192.0.2.0/24,no-resolve'])
         self.add_source('MicrosoftService', 'microsoft', ['DOMAIN-SUFFIX,microsoft.example'])
-        self.add_source('Priority', 'direct-priority', ['DOMAIN,download.example'])
+        self.add_source('Priority', 'china-priority', ['DOMAIN,download.example'])
         report = self.build('https://example.test/rules')
         time_rules = ['DOMAIN-SUFFIX,time.apple.com,DIRECT', 'DOMAIN-SUFFIX,time.asia.apple.com,DIRECT']
         self.assertEqual(report['apple_time_direct_rules'], time_rules)
@@ -625,8 +656,9 @@ class RepeatedBuildTests(unittest.TestCase):
         self.assertTrue(all(name in report['providers'] for name in report['rule_order']))
         paths = [self.output / ('stash-routing' + suffix + '.yaml') for suffix in ('', '.inline', '.remote')]
         for document in read_yaml_files(paths).values():
-            self.assertEqual(document['rules'][:4],
-                             ['RULE-SET,direct-priority-domain,DIRECT'] + time_rules + ['RULE-SET,microsoft-domain,Microsoft'])
+            self.assertEqual(document['rules'][:3],
+                             ['RULE-SET,infra-direct-domain,DIRECT', 'RULE-SET,china-priority-domain,China',
+                              'RULE-SET,microsoft-domain,Microsoft'])
 
     def test_invalid_apple_policy_name_preserves_previous_build(self):
         self.add_source('AppleService', 'apple', ['DOMAIN-SUFFIX,apple.example'])
@@ -652,14 +684,14 @@ class RepeatedBuildTests(unittest.TestCase):
         apple = ['DOMAIN-SUFFIX,apple.example', 'DOMAIN-KEYWORD,testflight',
                  'IP-CIDR,192.0.2.0/24,no-resolve', 'IP-CIDR6,2001:db8:1::/48,no-resolve']
         microsoft = ['DOMAIN-SUFFIX,microsoft.example', 'DOMAIN-SUFFIX,github.example',
-                     'DOMAIN-KEYWORD,microsoft', 'PROCESS-NAME,OneDrive',
-                     'IP-CIDR,198.51.100.0/24,no-resolve', 'IP-CIDR6,2001:db8:2::/48,no-resolve']
+                     'DOMAIN-KEYWORD,microsoft', 'PROCESS-NAME,OneDrive']
         self.add_source('AppleService', 'apple', apple)
         self.add_source('MicrosoftService', 'microsoft', microsoft)
         self.add_source('Allow', 'allow', ['DOMAIN,safe.microsoft.example'])
         self.add_source('Reject', 'reject', ['DOMAIN,ads.microsoft.example'])
-        self.add_source('Priority', 'direct-priority', ['DOMAIN,download.microsoft.example'])
-        self.set_rules(*microsoft, 'DOMAIN-SUFFIX,other.example')
+        self.add_source('Priority', 'china-priority', ['DOMAIN,download.microsoft.example'])
+        self.set_rules(*microsoft, 'DOMAIN-SUFFIX,other.example', 'IP-CIDR,198.51.100.0/24,no-resolve',
+                       'IP-CIDR6,2001:db8:2::/48,no-resolve')
         report = self.build('https://example.test/rules', proxy_group='Custom Proxy',
                             apple_group='Fruit', microsoft_group='Work')
         paths = [self.output / ('stash-routing' + suffix + '.yaml') for suffix in ('', '.inline', '.remote')]
@@ -673,10 +705,10 @@ class RepeatedBuildTests(unittest.TestCase):
         cases = [('microsoft.example', None, 'Work'), ('testflight.github.example', None, 'Work'),
                  ('microsoft.apple.example', None, 'Fruit'), ('my-microsoft.otherhost.example', None, 'Work'),
                  ('safe.microsoft.example', None, 'DIRECT'), ('ads.microsoft.example', None, 'REJECT'),
-                 ('download.microsoft.example', None, 'DIRECT'),
+                 ('download.microsoft.example', None, 'China'),
                  ('other.example', '198.51.100.1', 'Custom Proxy'),
-                 ('unknown.example', '198.51.100.1', 'Work'),
-                 (None, '2001:db8:1::7', 'Fruit'), (None, '2001:db8:2::7', 'Work'),
+                 ('unknown.example', '198.51.100.1', 'Custom Proxy'),
+                 (None, '2001:db8:1::7', 'Fruit'), (None, '2001:db8:2::7', 'Custom Proxy'),
                  ('other.example', '2001:db8:2::7', 'Custom Proxy'),
                  ('apple.example', '198.51.100.1', 'Fruit')]
         for host, address, expected in cases:
@@ -723,8 +755,8 @@ class RepeatedBuildTests(unittest.TestCase):
             self.assertEqual(self.snapshot(), before)
 
     def test_malformed_normal_rules_cannot_be_hidden_by_service_extraction(self):
-        self.add_source('MicrosoftService', 'microsoft', ['DOMAIN-SUFFIX,microsoft.example',
-                                                        'IP-CIDR,198.51.100.0/24,no-resolve'])
+        self.add_source('AppleService', 'apple', ['DOMAIN-SUFFIX,microsoft.example',
+                                                'IP-CIDR,198.51.100.0/24,no-resolve'])
         self.build()
         before = self.snapshot()
         for rule in ('DOMAIN,*.microsoft.example', 'DOMAIN-SUFFIX,*.microsoft.example',
@@ -735,6 +767,75 @@ class RepeatedBuildTests(unittest.TestCase):
             with self.subTest(rule=rule), self.assertRaises(ValueError):
                 self.build()
             self.assertEqual(self.snapshot(), before)
+
+    def test_cn_audit_is_exact_and_keeps_domestic_and_regional_targets_distinct(self):
+        self.add_source('Google', 'google', ['DOMAIN-SUFFIX,google.example', 'DOMAIN-SUFFIX,google.cn'])
+        self.set_rules('DOMAIN-SUFFIX,media.cn', 'DOMAIN,local.中国', 'DOMAIN,local.中國')
+        policy = self.root / 'foreign-cn-routing.json'
+        contents = {'schema_version': 1, 'regional_rules': [], 'mainland_domains': [
+            {'group': 'google-cn', 'domains': ['google.cn'], 'reason': 'Regional Google site'},
+            {'group': 'china', 'domains': ['media.cn', 'local.xn--fiqs8s', 'local.xn--fiqz9s'],
+             'reason': 'Domestic services from a mixed source'},
+        ]}
+        policy.write_text(json.dumps(contents))
+        report = self.build(foreign_cn_policy=policy, google_cn_group='Regional Google', china_group='Mainland')
+        routing = RoutingChecks.read(self.output / 'stash-routing.yaml')
+        self.assertEqual(routing.route('maps.google.cn'), ('Regional Google', 'google-cn-domain'))
+        self.assertEqual(routing.route('www.google.example'), ('Google', 'google-domain'))
+        for host in ('api.media.cn', 'local.xn--fiqs8s', 'local.xn--fiqz9s'):
+            self.assertEqual(routing.route(host), ('Mainland', 'china-domain'))
+        self.assertEqual(report['foreign_cn_routing']['mainland_domains']['media.cn'], 'china')
+        before = self.snapshot()
+        self.set_rules('DOMAIN-SUFFIX,media.cn', 'DOMAIN,local.中国', 'DOMAIN,local.中國',
+                       'DOMAIN,new.google.cn')
+        with self.assertRaisesRegex(ValueError, r'unreviewed mainland domains: new\.google\.cn \(Service\)'):
+            self.build(foreign_cn_policy=policy)
+        self.assertEqual(self.snapshot(), before)
+        self.set_rules('DOMAIN-SUFFIX,media.cn')
+        with self.assertRaisesRegex(ValueError, 'stale mainland reviews'):
+            self.build(foreign_cn_policy=policy)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_cn_policy_rejects_duplicate_keys_unreviewed_scopes_and_symlinks(self):
+        self.build()
+        before = self.snapshot()
+        path = self.root / 'foreign-cn-routing.json'
+        for payload, expected in (
+            ('{"schema_version":1,"schema_version":1,"mainland_domains":[],"regional_rules":[]}',
+             'duplicate JSON key'),
+            ('{"schema_version":true,"mainland_domains":[],"regional_rules":[]}', 'unsupported foreign CN'),
+            ('{"schema_version":1,"mainland_domains":[{"group":"proxy","reason":"x","domains":["a.cn"]}],'
+             '"regional_rules":[]}', 'invalid mainland_domains group'),
+            ('{"schema_version":1,"mainland_domains":[],"regional_rules":[{"group":"google-cn","reason":"x",'
+             '"rules":["DOMAIN-SUFFIX,a.cn"]}]}', 'invalid regional_rules value'),
+        ):
+            with self.subTest(payload=payload):
+                path.write_text(payload)
+                with self.assertRaisesRegex(ValueError, expected):
+                    self.build(foreign_cn_policy=path)
+                self.assertEqual(self.snapshot(), before)
+        link = self.root / 'policy-link'
+        link.symlink_to(path)
+        with self.assertRaisesRegex(ValueError, 'Cannot safely read policy'):
+            self.build(foreign_cn_policy=link)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_mainland_ipv4_and_ipv6_slices_leave_all_overseas_buckets(self):
+        self.add_source('ChinaIPs', 'china', [
+            'IP-CIDR,192.0.2.16/28,no-resolve', 'IP-CIDR6,2001:db8:1::/49,no-resolve',
+        ])
+        self.add_source('Apple', 'apple', ['IP-CIDR,192.0.2.0/27,no-resolve'])
+        self.add_source('Google', 'google', ['IP-CIDR6,2001:db8:1::/48,no-resolve'])
+        self.set_rules('IP-CIDR,192.0.2.0/26,no-resolve', 'IP-CIDR6,2001:db8::/47,no-resolve')
+        self.build(china_group='Mainland')
+        routing = RoutingChecks.read(self.output / 'stash-routing.yaml')
+        for address, policy in (
+            ('192.0.2.15', 'Apple'), ('192.0.2.16', 'Mainland'), ('192.0.2.31', 'Mainland'),
+            ('192.0.2.32', 'PROXY'), ('2001:db8:1:7fff::1', 'Mainland'),
+            ('2001:db8:1:8000::1', 'Google'), ('2001:db8::1', 'PROXY'),
+        ):
+            with self.subTest(address=address):
+                self.assertEqual(routing.route(address=address)[0], policy)
 
     def test_switching_from_remote_to_local_removes_old_remote_config(self):
         self.build('https://example.test/rules')

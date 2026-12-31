@@ -20,6 +20,11 @@ import stat
 import subprocess
 
 REPOSITORY = 'VPSDance/ai-proxy-rules'
+RETIRED_AI_PROVIDERS = (
+    'muse', 'gemini', 'google-ai', 'meta-ai', 'openai', 'cue', 'claude', 'grok',
+    'perplexity', 'cursor', 'copilot', 'manus', 'openrouter', 'huggingface',
+    'midjourney', 'poe', 'windsurf',
+)
 DECISIONS = ('proxy', 'direct-priority', 'exclude')
 RULE_TYPES = {
     'domain': 'DOMAIN', 'domainSuffix': 'DOMAIN-SUFFIX',

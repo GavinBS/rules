@@ -1,5 +1,5 @@
-# proxy-classical | 151 rules
-# Policy: PROXY; earlier configuration rules take precedence.
+# proxy-classical | 121 rules
+# Policy: Proxy; earlier configuration rules take precedence.
 # Classical rules are deduplicated and sorted lexicographically with options preserved.
 # Generated from reviewed inputs; source sections do not imply exclusive ownership.
 # Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
@@ -55,11 +55,6 @@ payload:
   # 1 rules
   - "DOMAIN-KEYWORD,appspot"
 
-  # Amazon / AmazonPrimeVideo / PrimeVideo (shared sources)
-  # Present in each listed source.
-  # 1 rules
-  - "DOMAIN-KEYWORD,avoddashs"
-
   # ProxyLite (aggregate)
   # Remaining entries from a broader collection.
   # 1 rules
@@ -87,19 +82,13 @@ payload:
   # 1 rules
   - "DOMAIN-KEYWORD,bskyb"
 
-  # GlobalMedia (aggregate)
-  # Remaining entries from a broader collection.
-  # 1 rules
-  - "DOMAIN-KEYWORD,claude"
-
   # AsianMedia (aggregate)
   # Remaining entries from a broader collection.
   # 1 rules
   - "DOMAIN-KEYWORD,cn-hk-eq-bcache-"
 
   # Gemini
-  # 2 rules
-  - "DOMAIN-KEYWORD,colab"
+  # 1 rules
   - "DOMAIN-KEYWORD,developerprofiles"
 
   # DiscoveryPlus
@@ -126,22 +115,12 @@ payload:
   # 1 rules
   - "DOMAIN-KEYWORD,epicgames"
 
-  # Facebook
-  # 2 rules
-  - "DOMAIN-KEYWORD,facebook"
-  - "DOMAIN-KEYWORD,fbcdn"
-
-  # Gemini
-  # 1 rules
-  - "DOMAIN-KEYWORD,generativelanguage"
-
   # GitHub
   # 1 rules
   - "DOMAIN-KEYWORD,github"
 
   # Google
-  # 2 rules
-  - "DOMAIN-KEYWORD,gmail"
+  # 1 rules
   - "DOMAIN-KEYWORD,google"
 
   # HamiVideo
@@ -156,10 +135,6 @@ payload:
   # Crypto
   # 1 rules
   - "DOMAIN-KEYWORD,huobi"
-
-  # Instagram
-  # 1 rules
-  - "DOMAIN-KEYWORD,instagram"
 
   # Japonx
   # 2 rules
@@ -191,10 +166,6 @@ payload:
   # 1 rules
   - "DOMAIN-KEYWORD,mypikpak"
 
-  # Netflix
-  # 1 rules
-  - "DOMAIN-KEYWORD,netflixdnstest"
-
   # Telegram
   # 1 rules
   - "DOMAIN-KEYWORD,nicegram"
@@ -224,18 +195,6 @@ payload:
   # 1 rules
   - "DOMAIN-KEYWORD,onedrive"
 
-  # OpenAI
-  # 1 rules
-  - "DOMAIN-KEYWORD,openai"
-
-  # Copilot
-  # 1 rules
-  - "DOMAIN-KEYWORD,openaicom-api"
-
-  # Chromecast
-  # 1 rules
-  - "DOMAIN-KEYWORD,pa.google"
-
   # PayPal
   # 1 rules
   - "DOMAIN-KEYWORD,paypal"
@@ -253,10 +212,6 @@ payload:
   # NaSDDNS
   # 1 rules
   - "DOMAIN-KEYWORD,qcloud"
-
-  # Google
-  # 1 rules
-  - "DOMAIN-KEYWORD,recaptcha"
 
   # Game/Roblox
   # 1 rules
@@ -305,26 +260,9 @@ payload:
 
   # GlobalMedia (aggregate)
   # Remaining entries from a broader collection.
-  # 1 rules
+  # 2 rules
   - "DOMAIN-KEYWORD,tiktokcdn"
-
-  # Twitch
-  # 1 rules
-  - "DOMAIN-KEYWORD,ttvnw"
-
-  # GlobalMedia (aggregate)
-  # Remaining entries from a broader collection.
-  # 1 rules
   - "DOMAIN-KEYWORD,tvbanywhere"
-
-  # Global (aggregate)
-  # Remaining entries from a broader collection.
-  # 1 rules
-  - "DOMAIN-KEYWORD,twimg"
-
-  # Twitter
-  # 1 rules
-  - "DOMAIN-KEYWORD,twitter"
 
   # BBC / UKMedia (shared sources)
   # Present in each listed source.
@@ -335,10 +273,6 @@ payload:
   # 1 rules
   - "DOMAIN-KEYWORD,voddazn"
 
-  # Whatsapp
-  # 1 rules
-  - "DOMAIN-KEYWORD,whatsapp"
-
   # Global (aggregate)
   # Remaining entries from a broader collection.
   # 1 rules
@@ -347,10 +281,6 @@ payload:
   # GoogleSearch
   # 1 rules
   - "DOMAIN-KEYWORD,www.google."
-
-  # YouTube
-  # 1 rules
-  - "DOMAIN-KEYWORD,youtube"
 
   # Copilot
   # 1 rules
@@ -382,11 +312,6 @@ payload:
   - "IP-CIDR,13.251.41.0/24"
   - "IP-CIDR,17.252.156.0/23"
 
-  # Google / GoogleDrive (shared sources)
-  # Present in each listed source.
-  # 1 rules
-  - "PROCESS-NAME,BackupandSync"
-
   # Crypto
   # 1 rules
   - "PROCESS-NAME,Binance.exe"
@@ -395,10 +320,6 @@ payload:
   # 2 rules
   - "PROCESS-NAME,CrashReport.exe"
   - "PROCESS-NAME,DriverInstaller.exe"
-
-  # Google
-  # 1 rules
-  - "PROCESS-NAME,GoogleDriveFS.exe"
 
   # Crypto
   # 1 rules
@@ -431,15 +352,6 @@ payload:
   # 1 rules
   - "PROCESS-NAME,UnityHub.exe"
 
-  # Amazon / AmazonPrimeVideo (shared sources)
-  # Present in each listed source.
-  # 1 rules
-  - "PROCESS-NAME,com.amazon.avod.thirdpartyclient"
-
-  # Google
-  # 1 rules
-  - "PROCESS-NAME,com.android.vending"
-
   # BiliBiliIntl
   # 1 rules
   - "PROCESS-NAME,com.bstar.intl"
@@ -455,25 +367,8 @@ payload:
   - "PROCESS-NAME,com.cw.seed.android"
 
   # Disney
-  # 2 rules
+  # 1 rules
   - "PROCESS-NAME,com.disney.datg.videoplatforms.android.abc"
-  - "PROCESS-NAME,com.disney.disneyplus"
-
-  # Google
-  # 3 rules
-  - "PROCESS-NAME,com.google.android.gms"
-  - "PROCESS-NAME,com.google.android.gsf"
-  - "PROCESS-NAME,com.google.android.play.games"
-
-  # HBO / HBOUSA (shared sources)
-  # Present in each listed source.
-  # 1 rules
-  - "PROCESS-NAME,com.hbo.hbonow"
-
-  # Hulu / HuluUSA / USMedia (shared sources)
-  # Present in each listed source.
-  # 1 rules
-  - "PROCESS-NAME,com.hulu.plus"
 
   # iQIYIIntl
   # 2 rules
@@ -492,10 +387,6 @@ payload:
   # Emby
   # 1 rules
   - "PROCESS-NAME,com.mb.android"
-
-  # Netflix
-  # 1 rules
-  - "PROCESS-NAME,com.netflix.mediaclient"
 
   # CBS / USMedia (shared sources)
   # Present in each listed source.
@@ -538,16 +429,9 @@ payload:
   - "PROCESS-NAME,mstsc.exe"
 
   # Telegram
-  # 3 rules
+  # 5 rules
   - "PROCESS-NAME,nekox.messenger"
   - "PROCESS-NAME,org.telegram.messenger"
   - "PROCESS-NAME,telegram-desktop"
-
-  # Twitch
-  # 1 rules
-  - "PROCESS-NAME,tv.twitch.android.app"
-
-  # Telegram
-  # 2 rules
   - "PROCESS-NAME,tw.nekomimi.nekogram"
   - "PROCESS-NAME,xyz.nextalone.nagram"

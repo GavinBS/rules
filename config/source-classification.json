@@ -3,27 +3,33 @@
   "source_commit": "0b6897dc17e0c513d25449c935a9694818e32f0c",
   "scope": "Complete source inventory; excluded modules are not added separately, but their rules may remain in other aggregates.",
   "defaults": {
-    "apple": "Use the independent Apple selector; earlier allowlist and filtering rules remain effective.",
-    "microsoft": "Use the independent Microsoft selector; shared infrastructure and other AI services retain ordinary routing.",
-    "google": "proxy",
-    "game": "proxy with SteamCN/GameDownloadCN direct-priority",
-    "unmatched": "GEOIP,CN,DIRECT; MATCH,PROXY (the default group can be changed through generator options)."
+    "overseas": "Dedicated Video, AI, Google, Apple, Microsoft, Meta and X selectors; other overseas traffic uses Proxy.",
+    "china_sites": "Reviewed regional endpoints use AppleCN, MicrosoftCN, GoogleCN, GameCN or ForeignCN.",
+    "china": "Domestic services, mainland TLD fallback, ChinaIPs coverage and GEOIP,CN use China.",
+    "control": "Allow and anti-deadlock infrastructure use DIRECT; filtering uses REJECT.",
+    "unmatched": "MATCH,Proxy; all 14 business policy names are configurable."
   },
   "counts": {
-    "direct": 265,
-    "proxy": 373,
+    "china": 258,
+    "infra-direct": 2,
+    "proxy": 364,
     "apple": 20,
-    "microsoft": 7,
+    "microsoft": 8,
+    "google": 7,
     "reject": 4,
     "allow": 3,
-    "exclude": 15
+    "exclude": 15,
+    "foreign-cn": 2,
+    "ai": 1,
+    "china-priority": 1,
+    "game-cn": 2
   },
   "entries": {
     "CCTV": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland,🇨🇳MainlandMedia,📺Media",
         "CCTV/README.md"
@@ -37,10 +43,10 @@
       "provider_name": "CCTV"
     },
     "CGB": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "CGB/README.md"
@@ -52,10 +58,10 @@
       "provider_name": "CGB"
     },
     "CIBN": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "CIBN/README.md"
@@ -67,10 +73,10 @@
       "provider_name": "CIBN"
     },
     "CMB": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "CMB/README.md"
@@ -82,10 +88,10 @@
       "provider_name": "CMB"
     },
     "CNKI": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "CNKI/README.md"
@@ -97,10 +103,10 @@
       "provider_name": "CNKI"
     },
     "CNNIC": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "CNNIC/README.md"
@@ -112,10 +118,10 @@
       "provider_name": "CNNIC"
     },
     "CaiNiao": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "CaiNiao/README.md"
@@ -127,10 +133,10 @@
       "provider_name": "CaiNiao"
     },
     "ChinaNews": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ChinaNews/README.md"
@@ -142,10 +148,10 @@
       "provider_name": "ChinaNews"
     },
     "ChinaTelecom": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ChinaTelecom/README.md"
@@ -157,10 +163,10 @@
       "provider_name": "ChinaTelecom"
     },
     "ChinaUnicom": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ChinaUnicom/README.md"
@@ -172,7 +178,7 @@
       "provider_name": "ChinaUnicom"
     },
     "Cloud/CloudCN": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_aggregate",
       "reason": "The CloudCN README explicitly includes this China-based cloud-service subset.",
@@ -188,10 +194,10 @@
       "provider_name": "Cloud/CloudCN"
     },
     "Deepin": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Deepin/README.md"
@@ -203,10 +209,10 @@
       "provider_name": "Deepin"
     },
     "DiDi": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "DiDi/README.md"
@@ -218,10 +224,10 @@
       "provider_name": "DiDi"
     },
     "DingTalk": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "DingTalk/README.md"
@@ -233,10 +239,10 @@
       "provider_name": "DingTalk"
     },
     "DouBan": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "DouBan/README.md"
@@ -248,10 +254,10 @@
       "provider_name": "DouBan"
     },
     "DouYin": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland,🇨🇳MainlandMedia,📺Media",
         "DouYin/README.md"
@@ -265,10 +271,10 @@
       "provider_name": "DouYin"
     },
     "Douyu": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland,🇨🇳MainlandMedia",
         "Douyu/README.md"
@@ -281,10 +287,10 @@
       "provider_name": "Douyu"
     },
     "FeiZhu": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "FeiZhu/README.md"
@@ -296,10 +302,10 @@
       "provider_name": "FeiZhu"
     },
     "FengHuangWang": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "FengHuangWang/README.md"
@@ -311,10 +317,10 @@
       "provider_name": "FengHuangWang"
     },
     "GaoDe": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "GaoDe/README.md"
@@ -326,10 +332,10 @@
       "provider_name": "GaoDe"
     },
     "HeMa": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "HeMa/README.md"
@@ -341,10 +347,10 @@
       "provider_name": "HeMa"
     },
     "Himalaya": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland,🇨🇳MainlandMedia,📺Media",
         "Himalaya/README.md"
@@ -358,10 +364,10 @@
       "provider_name": "Himalaya"
     },
     "Huawei": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Huawei/README.md"
@@ -373,10 +379,10 @@
       "provider_name": "Huawei"
     },
     "HunanTV": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "HunanTV/README.md"
@@ -388,10 +394,10 @@
       "provider_name": "HunanTV"
     },
     "Hupu": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Hupu/README.md"
@@ -403,10 +409,10 @@
       "provider_name": "Hupu"
     },
     "ICBC": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ICBC/README.md"
@@ -418,10 +424,10 @@
       "provider_name": "ICBC"
     },
     "IPTVMainland": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "The root Media index identifies this as mainland IPTV; use direct routing.",
+      "reason": "The root Media index identifies this as mainland IPTV; use China.",
       "evidence": [
         "README.md:📺Media",
         "IPTVMainland/README.md"
@@ -433,10 +439,10 @@
       "provider_name": "IPTVMainland"
     },
     "JianGuoYun": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "JianGuoYun/README.md"
@@ -448,10 +454,10 @@
       "provider_name": "JianGuoYun"
     },
     "JingDong": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "JingDong/README.md"
@@ -463,10 +469,10 @@
       "provider_name": "JingDong"
     },
     "China": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "China/README.md"
@@ -478,10 +484,10 @@
       "provider_name": "China"
     },
     "ChinaDNS": {
-      "group": "direct",
-      "priority_hint": "direct-priority",
+      "group": "infra-direct",
+      "priority_hint": "normal",
       "basis": "documented_exception",
-      "reason": "The Global index label does not determine routing. The source contains only dns.alidns.com, doh.360.cn, doh.pub and 1.12.12.12; these China-based DNS endpoints use priority direct routing to avoid a dependency on the default connection.",
+      "reason": "Pinned mainland DNS endpoints must remain on built-in DIRECT.",
       "evidence": [
         "README.md:🌏Global",
         "ChinaDNS/README.md"
@@ -493,10 +499,10 @@
       "provider_name": "ChinaDNS"
     },
     "ChinaIPs": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland,🇨🇳Mainland",
         "ChinaIPs/README.md"
@@ -509,10 +515,10 @@
       "provider_name": "ChinaIPs"
     },
     "ChinaMedia": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland,🇨🇳MainlandMedia,📺Media",
         "ChinaMedia/README.md"
@@ -526,7 +532,7 @@
       "provider_name": "ChinaMedia"
     },
     "Cloud/TencentCloud": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_aggregate",
       "reason": "The CloudCN README explicitly includes this China-based cloud-service subset.",
@@ -542,10 +548,10 @@
       "provider_name": "Cloud/TencentCloud"
     },
     "CSDN": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "CSDN/README.md"
@@ -557,10 +563,10 @@
       "provider_name": "CSDN"
     },
     "Keep": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Keep/README.md"
@@ -572,10 +578,10 @@
       "provider_name": "Keep"
     },
     "Kingsoft": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Kingsoft/README.md"
@@ -587,10 +593,10 @@
       "provider_name": "Kingsoft"
     },
     "KuaiDi100": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "KuaiDi100/README.md"
@@ -602,10 +608,10 @@
       "provider_name": "KuaiDi100"
     },
     "Lenovo": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Lenovo/README.md"
@@ -632,10 +638,10 @@
       "provider_name": "McDonalds"
     },
     "MeiTuan": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "MeiTuan/README.md"
@@ -647,10 +653,10 @@
       "provider_name": "MeiTuan"
     },
     "NetEase": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "NetEase/README.md"
@@ -662,10 +668,10 @@
       "provider_name": "NetEase"
     },
     "NetEaseMusic": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland,🇨🇳MainlandMedia,📺Media",
         "NetEaseMusic/README.md"
@@ -679,10 +685,10 @@
       "provider_name": "NetEaseMusic"
     },
     "PSBC": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "PSBC/README.md"
@@ -694,10 +700,10 @@
       "provider_name": "PSBC"
     },
     "Pinduoduo": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Pinduoduo/README.md"
@@ -709,10 +715,10 @@
       "provider_name": "Pinduoduo"
     },
     "PingAn": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "PingAn/README.md"
@@ -724,10 +730,10 @@
       "provider_name": "PingAn"
     },
     "SMZDM": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "SMZDM/README.md"
@@ -739,10 +745,10 @@
       "provider_name": "SMZDM"
     },
     "Sina": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Sina/README.md"
@@ -754,10 +760,10 @@
       "provider_name": "Sina"
     },
     "Sohu": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Sohu/README.md"
@@ -769,10 +775,10 @@
       "provider_name": "Sohu"
     },
     "SuNing": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "SuNing/README.md"
@@ -784,10 +790,10 @@
       "provider_name": "SuNing"
     },
     "TCL": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "TCL/README.md"
@@ -799,10 +805,10 @@
       "provider_name": "TCL"
     },
     "Tencent": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "The source README title and inclusion in ChinaMax identify this Tencent service as a candidate for direct routing.",
+      "reason": "The source README title and inclusion in ChinaMax identify this Tencent service as a candidate for the China policy.",
       "evidence": [
         "README.md:📺Media",
         "Tencent/README.md"
@@ -814,10 +820,10 @@
       "provider_name": "Tencent"
     },
     "TencentVideo": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland,🇨🇳MainlandMedia,📺Media",
         "TencentVideo/README.md"
@@ -831,10 +837,10 @@
       "provider_name": "TencentVideo"
     },
     "TongCheng": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "TongCheng/README.md"
@@ -846,10 +852,10 @@
       "provider_name": "TongCheng"
     },
     "UnionPay": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "UnionPay/README.md"
@@ -861,10 +867,10 @@
       "provider_name": "UnionPay"
     },
     "WeChat": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland,🇨🇳Mainland",
         "WeChat/README.md"
@@ -877,10 +883,10 @@
       "provider_name": "WeChat"
     },
     "Weibo": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Weibo/README.md"
@@ -892,10 +898,10 @@
       "provider_name": "Weibo"
     },
     "WenJuanXing": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "WenJuanXing/README.md"
@@ -907,10 +913,10 @@
       "provider_name": "WenJuanXing"
     },
     "XianYu": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "XianYu/README.md"
@@ -922,10 +928,10 @@
       "provider_name": "XianYu"
     },
     "XiaoHongShu": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "XiaoHongShu/README.md"
@@ -937,10 +943,10 @@
       "provider_name": "XiaoHongShu"
     },
     "XiaoMi": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "XiaoMi/README.md"
@@ -952,10 +958,10 @@
       "provider_name": "XiaoMi"
     },
     "XieCheng": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "XieCheng/README.md"
@@ -967,10 +973,10 @@
       "provider_name": "XieCheng"
     },
     "Xunlei": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Xunlei/README.md"
@@ -982,10 +988,10 @@
       "provider_name": "Xunlei"
     },
     "Youku": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland,🇨🇳MainlandMedia",
         "Youku/README.md"
@@ -998,10 +1004,10 @@
       "provider_name": "Youku"
     },
     "Zhihu": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Zhihu/README.md"
@@ -1013,10 +1019,10 @@
       "provider_name": "Zhihu"
     },
     "ZhongGuoShiHua": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ZhongGuoShiHua/README.md"
@@ -1028,10 +1034,10 @@
       "provider_name": "ZhongGuoShiHua"
     },
     "ZhongXingTongXun": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ZhongXingTongXun/README.md"
@@ -1043,10 +1049,10 @@
       "provider_name": "ZhongXingTongXun"
     },
     "iQIYI": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland,🇨🇳MainlandMedia,📺Media",
         "iQIYI/README.md"
@@ -1091,10 +1097,10 @@
       "provider_name": "Apple"
     },
     "Baidu": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Baidu/README.md"
@@ -1124,10 +1130,10 @@
       "provider_name": "AppleMusic"
     },
     "CCB": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "CCB/README.md"
@@ -1247,7 +1253,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Global/GlobalMedia category; use the default route for international services. The category does not establish a routing requirement.",
+      "reason": "The upstream list mixes Gemini with shared Google APIs. Reviewed AI endpoints use AI; shared matches retain ordinary routing.",
       "evidence": [
         "README.md:🌏Global,📟Google",
         "Gemini/README.md"
@@ -1291,10 +1297,10 @@
       "provider_name": "GitLab"
     },
     "Google": {
-      "group": "proxy",
+      "group": "google",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Global/GlobalMedia category; use the default route for international services. The category does not establish a routing requirement.",
+      "reason": "Google core services; reviewed AI, video, regional and shared scopes are routed separately.",
       "evidence": [
         "README.md:🌏Global,📟Google",
         "Google/README.md"
@@ -1307,10 +1313,10 @@
       "provider_name": "Google"
     },
     "GoogleDrive": {
-      "group": "proxy",
+      "group": "google",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Global/GlobalMedia category; use the default route for international services. The category does not establish a routing requirement.",
+      "reason": "Google core services; reviewed AI, video, regional and shared scopes are routed separately.",
       "evidence": [
         "README.md:🌏Global,📟Google",
         "GoogleDrive/README.md"
@@ -1323,10 +1329,10 @@
       "provider_name": "GoogleDrive"
     },
     "GoogleSearch": {
-      "group": "proxy",
+      "group": "google",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Google category; use the same default route as the Google aggregate in Global.",
+      "reason": "Google core services; reviewed AI, video, regional and shared scopes are routed separately.",
       "evidence": [
         "README.md:📟Google",
         "GoogleSearch/README.md"
@@ -1338,10 +1344,10 @@
       "provider_name": "GoogleSearch"
     },
     "GoogleVoice": {
-      "group": "proxy",
+      "group": "google",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Google category; use the same default route as the Google aggregate in Global.",
+      "reason": "Google core services; reviewed AI, video, regional and shared scopes are routed separately.",
       "evidence": [
         "README.md:📟Google",
         "GoogleVoice/README.md"
@@ -1567,10 +1573,10 @@
       "provider_name": "Python"
     },
     "BiliBili": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland,🇨🇳MainlandMedia,📺Media",
         "BiliBili/README.md"
@@ -1602,7 +1608,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Game/Roblox/README.md"
@@ -1629,10 +1635,10 @@
       "provider_name": "Speedtest"
     },
     "AliPay": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "AliPay/README.md"
@@ -1644,10 +1650,10 @@
       "provider_name": "AliPay"
     },
     "Alibaba": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Alibaba/README.md"
@@ -1736,10 +1742,10 @@
       "provider_name": "YouTube"
     },
     "115": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "115/README.md"
@@ -1751,10 +1757,10 @@
       "provider_name": "115"
     },
     "12306": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "12306/README.md"
@@ -1781,10 +1787,10 @@
       "provider_name": "1337x"
     },
     "17173": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "17173/README.md"
@@ -1796,10 +1802,10 @@
       "provider_name": "17173"
     },
     "178": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "178/README.md"
@@ -1811,10 +1817,10 @@
       "provider_name": "178"
     },
     "17zuoye": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "17zuoye/README.md"
@@ -1829,7 +1835,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "2KGames/README.md"
@@ -1841,10 +1847,10 @@
       "provider_name": "2KGames"
     },
     "360": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "360/README.md"
@@ -1856,10 +1862,10 @@
       "provider_name": "360"
     },
     "36kr": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "36kr/README.md"
@@ -1871,10 +1877,10 @@
       "provider_name": "36kr"
     },
     "3dm": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "3dm/README.md"
@@ -1886,10 +1892,10 @@
       "provider_name": "3dm"
     },
     "3Type": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "3Type/README.md"
@@ -1901,10 +1907,10 @@
       "provider_name": "3Type"
     },
     "4399": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "4399/README.md"
@@ -1931,10 +1937,10 @@
       "provider_name": "4chan"
     },
     "4Paradigm": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "4Paradigm/README.md"
@@ -1946,10 +1952,10 @@
       "provider_name": "4Paradigm"
     },
     "51Job": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "51Job/README.md"
@@ -1961,10 +1967,10 @@
       "provider_name": "51Job"
     },
     "51nod": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳MainlandMedia",
         "51nod/README.md"
@@ -1976,10 +1982,10 @@
       "provider_name": "51nod"
     },
     "56": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "56/README.md"
@@ -1991,10 +1997,10 @@
       "provider_name": "56"
     },
     "58TongCheng": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "58TongCheng/README.md"
@@ -2006,10 +2012,10 @@
       "provider_name": "58TongCheng"
     },
     "6JianFang": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "6JianFang/README.md"
@@ -2036,10 +2042,10 @@
       "provider_name": "6park"
     },
     "8btc": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "8btc/README.md"
@@ -2081,10 +2087,10 @@
       "provider_name": "9to5"
     },
     "ABC": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ABC/README.md"
@@ -2156,10 +2162,10 @@
       "provider_name": "Acer"
     },
     "AcFun": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "AcFun/README.md"
@@ -2429,10 +2435,10 @@
       "provider_name": "AFP"
     },
     "Agora": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Agora/README.md"
@@ -2444,10 +2450,10 @@
       "provider_name": "Agora"
     },
     "AiQiCha": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "AiQiCha/README.md"
@@ -2459,10 +2465,10 @@
       "provider_name": "AiQiCha"
     },
     "AirChina": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "AirChina/README.md"
@@ -2489,10 +2495,10 @@
       "provider_name": "AirWick"
     },
     "aiXcoder": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "aiXcoder/README.md"
@@ -2519,10 +2525,10 @@
       "provider_name": "Akamai"
     },
     "Ali213": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Ali213/README.md"
@@ -2564,10 +2570,10 @@
       "provider_name": "All4"
     },
     "AmazonCN": {
-      "group": "direct",
+      "group": "foreign-cn",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Pinned Amazon and AWS China regional domains.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "AmazonCN/README.md"
@@ -2729,10 +2735,10 @@
       "provider_name": "Anime"
     },
     "Anjuke": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Anjuke/README.md"
@@ -2774,10 +2780,10 @@
       "provider_name": "Anthropic"
     },
     "AnTianKeJi": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "AnTianKeJi/README.md"
@@ -2789,10 +2795,10 @@
       "provider_name": "AnTianKeJi"
     },
     "Antutu": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Antutu/README.md"
@@ -2819,10 +2825,10 @@
       "provider_name": "AOL"
     },
     "Apifox": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Apifox/README.md"
@@ -3157,10 +3163,10 @@
       "provider_name": "Bahamut"
     },
     "BaiDuTieBa": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "BaiDuTieBa/README.md"
@@ -3172,10 +3178,10 @@
       "provider_name": "BaiDuTieBa"
     },
     "BaiFenDian": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "BaiFenDian/README.md"
@@ -3187,10 +3193,10 @@
       "provider_name": "BaiFenDian"
     },
     "BaiShanYunKeJi": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "BaiShanYunKeJi/README.md"
@@ -3202,10 +3208,10 @@
       "provider_name": "BaiShanYunKeJi"
     },
     "BaoFengYingYin": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "BaoFengYingYin/README.md"
@@ -3217,10 +3223,10 @@
       "provider_name": "BaoFengYingYin"
     },
     "BardAI": {
-      "group": "proxy",
+      "group": "ai",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Google category; use the same default route as the Google aggregate in Global.",
+      "reason": "Pinned Bard and Gemini service endpoints use AI.",
       "evidence": [
         "README.md:📟Google",
         "BardAI/README.md"
@@ -3235,7 +3241,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Battle/README.md"
@@ -3294,10 +3300,10 @@
       "provider_name": "Bestbuy"
     },
     "BeStore": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "BeStore/README.md"
@@ -3309,10 +3315,10 @@
       "provider_name": "BeStore"
     },
     "BesTV": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "BesTV/README.md"
@@ -3324,10 +3330,10 @@
       "provider_name": "BesTV"
     },
     "BianFeng": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "BianFeng/README.md"
@@ -3372,7 +3378,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Blizzard/README.md"
@@ -3444,10 +3450,10 @@
       "provider_name": "BMW"
     },
     "BOC": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "BOC/README.md"
@@ -3459,10 +3465,10 @@
       "provider_name": "BOC"
     },
     "BOCOM": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "BOCOM/README.md"
@@ -3474,10 +3480,10 @@
       "provider_name": "BOCOM"
     },
     "Bootcss": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Bootcss/README.md"
@@ -3550,10 +3556,10 @@
       "provider_name": "Buypass"
     },
     "ByteDance": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ByteDance/README.md"
@@ -3580,10 +3586,10 @@
       "provider_name": "CableTV"
     },
     "CaiXinChuanMei": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "CaiXinChuanMei/README.md"
@@ -3611,10 +3617,10 @@
       "provider_name": "Cake"
     },
     "Camera360": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Camera360/README.md"
@@ -3641,10 +3647,10 @@
       "provider_name": "Canon"
     },
     "CAS": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "CAS/README.md"
@@ -3671,10 +3677,10 @@
       "provider_name": "CBS"
     },
     "CEB": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "CEB/README.md"
@@ -3686,10 +3692,10 @@
       "provider_name": "CEB"
     },
     "CETV": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "CETV/README.md"
@@ -3701,10 +3707,10 @@
       "provider_name": "CETV"
     },
     "ChengTongWangPan": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ChengTongWangPan/README.md"
@@ -3731,10 +3737,10 @@
       "provider_name": "ChinaIPsTest"
     },
     "ChinaIPsBGP": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ChinaIPsBGP/README.md"
@@ -3746,10 +3752,10 @@
       "provider_name": "ChinaIPsBGP"
     },
     "ChinaMax": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing. These aggregates include test subsets, and ChinaMax is marked experimental; retained for coverage.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China. These aggregates include test subsets, and ChinaMax is marked experimental; retained for coverage.",
       "evidence": [
         "README.md:🇨🇳Mainland,🇨🇳MainlandMedia",
         "ChinaMax/README.md"
@@ -3762,10 +3768,10 @@
       "provider_name": "ChinaMax"
     },
     "ChinaMaxNoIP": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing. These aggregates include test subsets, and ChinaMax is marked experimental; retained for coverage.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China. These aggregates include test subsets, and ChinaMax is marked experimental; retained for coverage.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ChinaMaxNoIP/README.md"
@@ -3777,10 +3783,10 @@
       "provider_name": "ChinaMaxNoIP"
     },
     "ChinaMaxNoMedia": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing. These aggregates include test subsets, and ChinaMax is marked experimental; retained for coverage.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China. These aggregates include test subsets, and ChinaMax is marked experimental; retained for coverage.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ChinaMaxNoMedia/README.md"
@@ -3792,10 +3798,10 @@
       "provider_name": "ChinaMaxNoMedia"
     },
     "ChinaMobile": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ChinaMobile/README.md"
@@ -3807,10 +3813,10 @@
       "provider_name": "ChinaMobile"
     },
     "ChinaNoMedia": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ChinaNoMedia/README.md"
@@ -3837,10 +3843,10 @@
       "provider_name": "ChinaTest"
     },
     "Chromecast": {
-      "group": "proxy",
+      "group": "google",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Google category; use the same default route as the Google aggregate in Global.",
+      "reason": "The pinned Chromecast API keyword follows international Google services after domain routing.",
       "evidence": [
         "README.md:📟Google",
         "Chromecast/README.md"
@@ -3867,10 +3873,10 @@
       "provider_name": "CHT"
     },
     "ChuangKeTie": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ChuangKeTie/README.md"
@@ -3882,10 +3888,10 @@
       "provider_name": "ChuangKeTie"
     },
     "ChunYou": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ChunYou/README.md"
@@ -3927,10 +3933,10 @@
       "provider_name": "Civitai"
     },
     "CKJR": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "CKJR/README.md"
@@ -3945,7 +3951,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Classic/README.md"
@@ -3972,7 +3978,7 @@
       "provider_name": "Claude"
     },
     "Cloud/360Cloud": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_aggregate",
       "reason": "The CloudCN README explicitly includes this China-based cloud-service subset.",
@@ -4020,7 +4026,7 @@
       "provider_name": "AmazonCloud"
     },
     "Cloud/BaiduCloud": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_aggregate",
       "reason": "The CloudCN README explicitly includes this China-based cloud-service subset.",
@@ -4068,7 +4074,7 @@
       "provider_name": "HiNet"
     },
     "Cloud/HuaweiCloud": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_aggregate",
       "reason": "The CloudCN README explicitly includes this China-based cloud-service subset.",
@@ -4084,7 +4090,7 @@
       "provider_name": "HuaweiCloud"
     },
     "Cloud/JingDongCloud": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_aggregate",
       "reason": "The CloudCN README explicitly includes this China-based cloud-service subset.",
@@ -4100,7 +4106,7 @@
       "provider_name": "JingDongCloud"
     },
     "Cloud/KingsoftCloud": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_aggregate",
       "reason": "The CloudCN README explicitly includes this China-based cloud-service subset.",
@@ -4116,7 +4122,7 @@
       "provider_name": "KingsoftCloud"
     },
     "Cloud/NeteaseCloud": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_aggregate",
       "reason": "The CloudCN README explicitly includes this China-based cloud-service subset.",
@@ -4147,10 +4153,10 @@
       "provider_name": "Cloudflare"
     },
     "Cloudflarecn": {
-      "group": "direct",
-      "priority_hint": "direct-priority",
+      "group": "foreign-cn",
+      "priority_hint": "normal",
       "basis": "documented_exception",
-      "reason": "The source lists China-based Cloudflare endpoints such as cloudflare-cn.com, cloudflarecn.net and cftest*.cn; evaluate them before ordinary routing aggregates.",
+      "reason": "Pinned Cloudflare China service and infrastructure domains.",
       "evidence": [
         "Cloudflarecn/README.md"
       ],
@@ -4174,10 +4180,10 @@
       "provider_name": "Clubhouse"
     },
     "ClubhouseIP": {
-      "group": "direct",
-      "priority_hint": "direct-priority",
+      "group": "china-priority",
+      "priority_hint": "normal",
       "basis": "documented_exception",
-      "reason": "The source README specifies direct routing for ClubhouseIP and the default route for Clubhouse. Preserve the voice/IP exception at priority direct routing.",
+      "reason": "Retain the pinned voice domain and IP exceptions on the early China policy.",
       "evidence": [
         "README.md:🌏Global",
         "ClubhouseIP/README.md"
@@ -4264,10 +4270,10 @@
       "provider_name": "Contentful"
     },
     "Coolapk": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Coolapk/README.md"
@@ -4384,10 +4390,10 @@
       "provider_name": "Dailymotion"
     },
     "DaMai": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "DaMai/README.md"
@@ -4399,10 +4405,10 @@
       "provider_name": "DaMai"
     },
     "Dandanplay": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Dandanplay/README.md"
@@ -4414,10 +4420,10 @@
       "provider_name": "Dandanplay"
     },
     "DanDanZan": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "DanDanZan/README.md"
@@ -4429,10 +4435,10 @@
       "provider_name": "DanDanZan"
     },
     "DangDang": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "DangDang/README.md"
@@ -4459,10 +4465,10 @@
       "provider_name": "DAZN"
     },
     "Dedao": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Dedao/README.md"
@@ -4522,7 +4528,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "DiabloIII/README.md"
@@ -4534,10 +4540,10 @@
       "provider_name": "DiabloIII"
     },
     "DianCeWangKe": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "DianCeWangKe/README.md"
@@ -4579,10 +4585,10 @@
       "provider_name": "DigitalOcean"
     },
     "DiLianWangLuo": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "DiLianWangLuo/README.md"
@@ -4594,10 +4600,10 @@
       "provider_name": "DiLianWangLuo"
     },
     "DingXiangYuan": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "DingXiangYuan/README.md"
@@ -4612,12 +4618,11 @@
       "group": "allow",
       "priority_hint": "before-reject",
       "basis": "documented_exception",
-      "reason": "Evaluate this allowlist before filtering. Limit 23 domain keywords to their own domain trees and Elsevier and ScienceDirect to five reviewed domain trees. Retain substring matching only for the 11 reviewed keywords.",
+      "reason": "Evaluate this allowlist before filtering. Scope 21 domain keywords to their domain trees and Elsevier and ScienceDirect to five reviewed domain trees. Keep the three scoped Apple, AppleCN and domestic Wanfang routes and retain 10 reviewed substrings.",
       "keywords_as_suffixes": [
         "amp-api.podcasts.apple.com",
         "anti-ad.net",
         "api-adservices.apple.com",
-        "api.smoot.apple.cn",
         "api.smoot.apple.com",
         "aw-s.tripcdn.com",
         "ax1x.com",
@@ -4629,7 +4634,6 @@
         "gsa.apple.com",
         "humb.apple.com",
         "icloud.com",
-        "ls.apple.com",
         "o.lencr.org",
         "push.apple.com",
         "ssl.apple.com",
@@ -4658,7 +4662,6 @@
         "vip.ffzy-play",
         "vip.kuaikan-cdn",
         "vip.lz-cdn",
-        "wanfangdata",
         "wb_ad",
         "westlawchina"
       ],
@@ -4670,7 +4673,28 @@
         "📵Advertising"
       ],
       "source": "Direct/Direct_No_Resolve.yaml",
-      "provider_name": "Direct"
+      "provider_name": "Direct",
+      "keyword_routes": {
+        "ls.apple.com": {
+          "group": "apple",
+          "suffixes": [
+            "ls.apple.com"
+          ]
+        },
+        "api.smoot.apple.cn": {
+          "group": "apple-cn",
+          "suffixes": [
+            "api.smoot.apple.cn"
+          ]
+        },
+        "wanfangdata": {
+          "group": "china-priority",
+          "suffixes": [
+            "wanfangdata.com",
+            "wanfangdata.com.cn"
+          ]
+        }
+      }
     },
     "DiscoveryPlus": {
       "group": "proxy",
@@ -4688,10 +4712,10 @@
       "provider_name": "DiscoveryPlus"
     },
     "DiSiFanShi": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "DiSiFanShi/README.md"
@@ -4749,10 +4773,10 @@
       "provider_name": "DNS"
     },
     "Domob": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Domob/README.md"
@@ -4854,10 +4878,10 @@
       "provider_name": "Duolingo"
     },
     "DuoWan": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "DuoWan/README.md"
@@ -4902,7 +4926,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "EA/README.md"
@@ -4914,10 +4938,10 @@
       "provider_name": "EA"
     },
     "EastMoney": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "EastMoney/README.md"
@@ -4986,10 +5010,10 @@
       "provider_name": "Electron"
     },
     "Eleme": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Eleme/README.md"
@@ -5080,7 +5104,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Epic/README.md"
@@ -5107,10 +5131,10 @@
       "provider_name": "Espn"
     },
     "FanFou": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "FanFou/README.md"
@@ -5122,10 +5146,10 @@
       "provider_name": "FanFou"
     },
     "FangZhengDianZi": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "FangZhengDianZi/README.md"
@@ -5152,10 +5176,10 @@
       "provider_name": "Faronics"
     },
     "FengXiaWangLuo": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "FengXiaWangLuo/README.md"
@@ -5182,10 +5206,10 @@
       "provider_name": "Figma"
     },
     "Fiio": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Fiio/README.md"
@@ -5333,10 +5357,10 @@
       "provider_name": "FuboTV"
     },
     "Funshion": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Funshion/README.md"
@@ -5351,7 +5375,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Game/README.md"
@@ -5366,7 +5390,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Game/Assassin'sCreed-Odyssey/README.md"
@@ -5381,7 +5405,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Game/Assassin'sCreed-Origins/README.md"
@@ -5396,7 +5420,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Game/GameDownload/README.md"
@@ -5408,10 +5432,10 @@
       "provider_name": "GameDownload"
     },
     "Game/GameDownloadCN": {
-      "group": "direct",
-      "priority_hint": "direct-priority",
+      "group": "game-cn",
+      "priority_hint": "normal",
       "basis": "documented_exception",
-      "reason": "Upstream GameDownloadCN covers China-based game downloads and CDNs; its direct route precedes Game, Steam and Xbox aggregates.",
+      "reason": "Pinned mainland game download endpoints; Microsoft update hosts use MicrosoftCN.",
       "evidence": [
         "README.md:🎮Game",
         "Game/GameDownloadCN/README.md"
@@ -5426,7 +5450,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Game/Nikke/README.md"
@@ -5456,7 +5480,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Garena/README.md"
@@ -5468,10 +5492,10 @@
       "provider_name": "Garena"
     },
     "Geely": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Geely/README.md"
@@ -5528,10 +5552,10 @@
       "provider_name": "GitBook"
     },
     "Gitee": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Gitee/README.md"
@@ -5608,7 +5632,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Gog/README.md"
@@ -5620,10 +5644,10 @@
       "provider_name": "Gog"
     },
     "GoogleEarth": {
-      "group": "proxy",
+      "group": "google",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Global/GlobalMedia category; use the default route for international services. The category does not establish a routing requirement.",
+      "reason": "Google core services; reviewed AI, video, regional and shared scopes are routed separately.",
       "evidence": [
         "README.md:🌏Global",
         "GoogleEarth/README.md"
@@ -5635,10 +5659,10 @@
       "provider_name": "GoogleEarth"
     },
     "GoogleFCM": {
-      "group": "proxy",
+      "group": "google",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Global/GlobalMedia category; use the default route for international services. The category does not establish a routing requirement.",
+      "reason": "Google core services; reviewed AI, video, regional and shared scopes are routed separately.",
       "evidence": [
         "README.md:🌏Global,📟Google",
         "GoogleFCM/README.md"
@@ -5651,10 +5675,10 @@
       "provider_name": "GoogleFCM"
     },
     "GovCN": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "GovCN/README.md"
@@ -5681,10 +5705,10 @@
       "provider_name": "Gucci"
     },
     "GuiGuDongLi": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "GuiGuDongLi/README.md"
@@ -5696,10 +5720,10 @@
       "provider_name": "GuiGuDongLi"
     },
     "HaiNanHangKong": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "HaiNanHangKong/README.md"
@@ -5726,10 +5750,10 @@
       "provider_name": "HamiVideo"
     },
     "HanYi": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "HanYi/README.md"
@@ -5821,7 +5845,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Hearthstone/README.md"
@@ -5836,7 +5860,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "HeroesoftheStorm/README.md"
@@ -5863,10 +5887,10 @@
       "provider_name": "Heroku"
     },
     "HibyMusic": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "HibyMusic/README.md"
@@ -5956,7 +5980,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "HoYoverse/README.md"
@@ -5983,10 +6007,10 @@
       "provider_name": "HP"
     },
     "Hpplay": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Hpplay/README.md"
@@ -5998,10 +6022,10 @@
       "provider_name": "Hpplay"
     },
     "HuanJu": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "HuanJu/README.md"
@@ -6013,10 +6037,10 @@
       "provider_name": "HuanJu"
     },
     "HuaShuTV": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "HuaShuTV/README.md"
@@ -6075,10 +6099,10 @@
       "provider_name": "HuluUSA"
     },
     "HuYa": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "HuYa/README.md"
@@ -6151,10 +6175,10 @@
       "provider_name": "Identrust"
     },
     "ifanr": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ifanr/README.md"
@@ -6166,10 +6190,10 @@
       "provider_name": "ifanr"
     },
     "iFlytek": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "iFlytek/README.md"
@@ -6346,10 +6370,10 @@
       "provider_name": "Jfrog"
     },
     "JianShu": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "JianShu/README.md"
@@ -6361,10 +6385,10 @@
       "provider_name": "JianShu"
     },
     "JiGuangTuiSong": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "JiGuangTuiSong/README.md"
@@ -6376,10 +6400,10 @@
       "provider_name": "JiGuangTuiSong"
     },
     "JinJiangWenXue": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "JinJiangWenXue/README.md"
@@ -6436,10 +6460,10 @@
       "provider_name": "Jsdelivr"
     },
     "JueJin": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "JueJin/README.md"
@@ -6496,10 +6520,10 @@
       "provider_name": "Kantv"
     },
     "KingSmith": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "KingSmith/README.md"
@@ -6541,10 +6565,10 @@
       "provider_name": "KKTV"
     },
     "KouDaiShiShang": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "KouDaiShiShang/README.md"
@@ -6556,10 +6580,10 @@
       "provider_name": "KouDaiShiShang"
     },
     "Ku6": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Ku6/README.md"
@@ -6571,10 +6595,10 @@
       "provider_name": "Ku6"
     },
     "KuaiShou": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "KuaiShou/README.md"
@@ -6586,10 +6610,10 @@
       "provider_name": "KuaiShou"
     },
     "KuangShi": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "KuangShi/README.md"
@@ -6601,10 +6625,10 @@
       "provider_name": "KuangShi"
     },
     "KugouKuwo": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "KugouKuwo/README.md"
@@ -6616,10 +6640,10 @@
       "provider_name": "KugouKuwo"
     },
     "KuKeMusic": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "KuKeMusic/README.md"
@@ -6646,10 +6670,10 @@
       "provider_name": "Lan"
     },
     "LanZouYun": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "LanZouYun/README.md"
@@ -6691,10 +6715,10 @@
       "provider_name": "LastPass"
     },
     "LeJu": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "LeJu/README.md"
@@ -6706,10 +6730,10 @@
       "provider_name": "LeJu"
     },
     "LeTV": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "LeTV/README.md"
@@ -6736,10 +6760,10 @@
       "provider_name": "LG"
     },
     "LianMeng": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "LianMeng/README.md"
@@ -6901,10 +6925,10 @@
       "provider_name": "LondonReal"
     },
     "LuDaShi": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "LuDaShi/README.md"
@@ -6916,10 +6940,10 @@
       "provider_name": "LuDaShi"
     },
     "LvMiLianChuang": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "LvMiLianChuang/README.md"
@@ -6964,7 +6988,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Majsoul/README.md"
@@ -6991,10 +7015,10 @@
       "provider_name": "Manorama"
     },
     "Maocloud": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Maocloud/README.md"
@@ -7006,10 +7030,10 @@
       "provider_name": "Maocloud"
     },
     "Marketing": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Marketing/README.md"
@@ -7036,10 +7060,10 @@
       "provider_name": "MEGA"
     },
     "MeiTu": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "MeiTu/README.md"
@@ -7051,10 +7075,10 @@
       "provider_name": "MeiTu"
     },
     "MeiZu": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "MeiZu/README.md"
@@ -7096,10 +7120,10 @@
       "provider_name": "MicrosoftEdge"
     },
     "Migu": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Migu/README.md"
@@ -7111,10 +7135,10 @@
       "provider_name": "Migu"
     },
     "MingLueZhaoHui": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "MingLueZhaoHui/README.md"
@@ -7141,10 +7165,10 @@
       "provider_name": "MIUIPrivacy"
     },
     "MiWu": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "MiWu/README.md"
@@ -7156,10 +7180,10 @@
       "provider_name": "MiWu"
     },
     "Mogujie": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Mogujie/README.md"
@@ -7171,10 +7195,10 @@
       "provider_name": "Mogujie"
     },
     "Mojitianqi": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Mojitianqi/README.md"
@@ -7321,10 +7345,10 @@
       "provider_name": "NBC"
     },
     "NGA": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland,🎮Game",
         "NGA/README.md"
@@ -7337,10 +7361,10 @@
       "provider_name": "NGA"
     },
     "NGAA": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "NGAA/README.md"
@@ -7400,7 +7424,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Nintendo/README.md"
@@ -7472,10 +7496,10 @@
       "provider_name": "Npmjs"
     },
     "NTPService": {
-      "group": "direct",
-      "priority_hint": "direct-priority",
+      "group": "infra-direct",
+      "priority_hint": "fixed-direct",
       "basis": "explicit_default",
-      "reason": "Evaluate NTP time synchronization in direct-priority before proxy-domain and service providers so time sync never depends on proxy availability.",
+      "reason": "Use fixed DIRECT for time synchronization before service selectors and broad routing so time sync does not depend on proxy availability.",
       "evidence": [
         "README.md:🖥️Other",
         "NTPService/README.md"
@@ -7562,10 +7586,10 @@
       "provider_name": "Olevod"
     },
     "OnePlus": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "OnePlus/README.md"
@@ -7580,7 +7604,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "OP/README.md"
@@ -7607,10 +7631,10 @@
       "provider_name": "Opera"
     },
     "OPPO": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "OPPO/README.md"
@@ -7655,7 +7679,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Origin/README.md"
@@ -7667,10 +7691,10 @@
       "provider_name": "Origin"
     },
     "OuPeng": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "OuPeng/README.md"
@@ -7700,7 +7724,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Overwatch/README.md"
@@ -7848,10 +7872,10 @@
       "provider_name": "Peacock"
     },
     "Picacg": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Picacg/README.md"
@@ -7911,7 +7935,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "PlayStation/README.md"
@@ -7938,10 +7962,10 @@
       "provider_name": "PotatoChat"
     },
     "PPTV": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "PPTV/README.md"
@@ -8061,7 +8085,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Purikonejp/README.md"
@@ -8073,10 +8097,10 @@
       "provider_name": "Purikonejp"
     },
     "QingCloud": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "QingCloud/README.md"
@@ -8088,10 +8112,10 @@
       "provider_name": "QingCloud"
     },
     "QiNiuYun": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "QiNiuYun/README.md"
@@ -8149,10 +8173,10 @@
       "provider_name": "QuickConnect"
     },
     "Qyyjt": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Qyyjt/README.md"
@@ -8242,7 +8266,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Riot/README.md"
@@ -8257,7 +8281,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Rockstar/README.md"
@@ -8284,10 +8308,10 @@
       "provider_name": "RTHK"
     },
     "RuanMei": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "RuanMei/README.md"
@@ -8374,10 +8398,10 @@
       "provider_name": "Sectigo"
     },
     "SFExpress": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "SFExpress/README.md"
@@ -8389,10 +8413,10 @@
       "provider_name": "SFExpress"
     },
     "ShangHaiJuXiao": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ShangHaiJuXiao/README.md"
@@ -8404,10 +8428,10 @@
       "provider_name": "ShangHaiJuXiao"
     },
     "Shanling": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Shanling/README.md"
@@ -8434,10 +8458,10 @@
       "provider_name": "Sharethis"
     },
     "ShenMa": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ShenMa/README.md"
@@ -8449,10 +8473,10 @@
       "provider_name": "ShenMa"
     },
     "ShiJiChaoXing": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ShiJiChaoXing/README.md"
@@ -8464,10 +8488,10 @@
       "provider_name": "ShiJiChaoXing"
     },
     "ShiNongZhiKe": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ShiNongZhiKe/README.md"
@@ -8600,10 +8624,10 @@
       "provider_name": "SmarTone"
     },
     "SMG": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "SMG/README.md"
@@ -8646,10 +8670,10 @@
       "provider_name": "Sony"
     },
     "SouFang": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "SouFang/README.md"
@@ -8756,7 +8780,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "StarCraftII/README.md"
@@ -8771,7 +8795,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Steam/README.md"
@@ -8783,10 +8807,10 @@
       "provider_name": "Steam"
     },
     "SteamCN": {
-      "group": "direct",
-      "priority_hint": "direct-priority",
+      "group": "game-cn",
+      "priority_hint": "normal",
       "basis": "documented_exception",
-      "reason": "China-based Steam/CDN exception; evaluate it before matching suffixes in Steam/Game aggregates.",
+      "reason": "Pinned Steam China distribution and service endpoints.",
       "evidence": [
         "README.md:🎮Game",
         "SteamCN/README.md"
@@ -8798,10 +8822,10 @@
       "provider_name": "SteamCN"
     },
     "Stripe": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Stripe/README.md"
@@ -8843,10 +8867,10 @@
       "provider_name": "SublimeText"
     },
     "SuiShiChuanMei": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "SuiShiChuanMei/README.md"
@@ -8861,7 +8885,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Supercell/README.md"
@@ -8903,10 +8927,10 @@
       "provider_name": "SystemOTA"
     },
     "TaiheMusic": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "TaiheMusic/README.md"
@@ -8918,10 +8942,10 @@
       "provider_name": "TaiheMusic"
     },
     "TaiKang": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "TaiKang/README.md"
@@ -8948,10 +8972,10 @@
       "provider_name": "TaiWanGood"
     },
     "TapTap": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "TapTap/README.md"
@@ -8963,10 +8987,10 @@
       "provider_name": "TapTap"
     },
     "Teambition": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Teambition/README.md"
@@ -9129,10 +9153,10 @@
       "provider_name": "Threads"
     },
     "TianTianKanKan": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "TianTianKanKan/README.md"
@@ -9144,10 +9168,10 @@
       "provider_name": "TianTianKanKan"
     },
     "TianWeiChengXin": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "TianWeiChengXin/README.md"
@@ -9159,10 +9183,10 @@
       "provider_name": "TianWeiChengXin"
     },
     "TianYaForum": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "TianYaForum/README.md"
@@ -9189,10 +9213,10 @@
       "provider_name": "TIDAL"
     },
     "TigerFintech": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "TigerFintech/README.md"
@@ -9312,10 +9336,10 @@
       "provider_name": "TVer"
     },
     "U17": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "U17/README.md"
@@ -9330,7 +9354,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "UBI/README.md"
@@ -9345,7 +9369,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Ubisoft/README.md"
@@ -9372,10 +9396,10 @@
       "provider_name": "Ubuntu"
     },
     "UC": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "UC/README.md"
@@ -9387,10 +9411,10 @@
       "provider_name": "UC"
     },
     "UCloud": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "UCloud/README.md"
@@ -9444,10 +9468,10 @@
       "provider_name": "Unity"
     },
     "UPYun": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "UPYun/README.md"
@@ -9474,10 +9498,10 @@
       "provider_name": "USMedia"
     },
     "Vancl": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Vancl/README.md"
@@ -9594,10 +9618,10 @@
       "provider_name": "Vimeo"
     },
     "VipShop": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "VipShop/README.md"
@@ -9639,10 +9663,10 @@
       "provider_name": "ViuTV"
     },
     "Vivo": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Vivo/README.md"
@@ -9699,10 +9723,10 @@
       "provider_name": "Voxmedia"
     },
     "W3schools": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "W3schools/README.md"
@@ -9714,10 +9738,10 @@
       "provider_name": "W3schools"
     },
     "Wanfang": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Wanfang/README.md"
@@ -9729,10 +9753,10 @@
       "provider_name": "Wanfang"
     },
     "WangSuKeJi": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "WangSuKeJi/README.md"
@@ -9744,10 +9768,10 @@
       "provider_name": "WangSuKeJi"
     },
     "WangXinKeJi": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "WangXinKeJi/README.md"
@@ -9759,10 +9783,10 @@
       "provider_name": "WangXinKeJi"
     },
     "WanKaHuanJu": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "WanKaHuanJu/README.md"
@@ -9774,10 +9798,10 @@
       "provider_name": "WanKaHuanJu"
     },
     "WanMeiShiJie": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "WanMeiShiJie/README.md"
@@ -9789,10 +9813,10 @@
       "provider_name": "WanMeiShiJie"
     },
     "WeiZhiYunDong": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "WeiZhiYunDong/README.md"
@@ -9834,10 +9858,10 @@
       "provider_name": "WeTV"
     },
     "WeType": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "The root Other category identifies WeChat Input, and the payload is wetype.weixin.qq.com; use direct routing for this China-based service.",
+      "reason": "The root Other category identifies WeChat Input, and the payload is wetype.weixin.qq.com; use China for this China-based service.",
       "evidence": [
         "README.md:🖥️Other",
         "WeType/README.md"
@@ -9864,10 +9888,10 @@
       "provider_name": "Whatsapp"
     },
     "WiFiMaster": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "WiFiMaster/README.md"
@@ -9897,7 +9921,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "WildRift/README.md"
@@ -9924,10 +9948,10 @@
       "provider_name": "WIX"
     },
     "WoLai": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "WoLai/README.md"
@@ -9957,7 +9981,7 @@
       "group": "proxy",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Upstream Game category; international games and platforms use the default route. Mainland gaming endpoints use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "WorldofWarcraft/README.md"
@@ -9969,10 +9993,10 @@
       "provider_name": "WorldofWarcraft"
     },
     "Wteam": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "Wteam/README.md"
@@ -9984,10 +10008,10 @@
       "provider_name": "Wteam"
     },
     "Xbox": {
-      "group": "proxy",
+      "group": "microsoft",
       "priority_hint": "normal",
       "basis": "explicit_default",
-      "reason": "Upstream Game category; international games and platforms use the default route. SteamCN and GameDownloadCN remain priority direct exceptions.",
+      "reason": "Xbox and Microsoft gaming services; reviewed mainland gaming domains use GameCN.",
       "evidence": [
         "README.md:🎮Game",
         "Xbox/README.md"
@@ -9999,10 +10023,10 @@
       "provider_name": "Xbox"
     },
     "XiamiMusic": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "XiamiMusic/README.md"
@@ -10014,10 +10038,10 @@
       "provider_name": "XiamiMusic"
     },
     "XiaoGouKeJi": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "XiaoGouKeJi/README.md"
@@ -10029,10 +10053,10 @@
       "provider_name": "XiaoGouKeJi"
     },
     "XiaoYuanKeJi": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "XiaoYuanKeJi/README.md"
@@ -10044,10 +10068,10 @@
       "provider_name": "XiaoYuanKeJi"
     },
     "XingKongWuXian": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "XingKongWuXian/README.md"
@@ -10059,10 +10083,10 @@
       "provider_name": "XingKongWuXian"
     },
     "XueErSi": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "XueErSi/README.md"
@@ -10074,10 +10098,10 @@
       "provider_name": "XueErSi"
     },
     "XueQiu": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "XueQiu/README.md"
@@ -10104,10 +10128,10 @@
       "provider_name": "Yandex"
     },
     "YiChe": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "YiChe/README.md"
@@ -10119,10 +10143,10 @@
       "provider_name": "YiChe"
     },
     "YiXiaKeJi": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "YiXiaKeJi/README.md"
@@ -10134,10 +10158,10 @@
       "provider_name": "YiXiaKeJi"
     },
     "YiZhiBo": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "YiZhiBo/README.md"
@@ -10149,10 +10173,10 @@
       "provider_name": "YiZhiBo"
     },
     "YouMengChuangXiang": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "YouMengChuangXiang/README.md"
@@ -10182,10 +10206,10 @@
       "provider_name": "YouTubeMusic"
     },
     "YouZan": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "YouZan/README.md"
@@ -10197,10 +10221,10 @@
       "provider_name": "YouZan"
     },
     "YuanFuDao": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "YuanFuDao/README.md"
@@ -10212,10 +10236,10 @@
       "provider_name": "YuanFuDao"
     },
     "YunFanJiaSu": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "YunFanJiaSu/README.md"
@@ -10227,10 +10251,10 @@
       "provider_name": "YunFanJiaSu"
     },
     "YYeTs": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "YYeTs/README.md"
@@ -10257,10 +10281,10 @@
       "provider_name": "Zalo"
     },
     "ZDNS": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ZDNS/README.md"
@@ -10317,10 +10341,10 @@
       "provider_name": "Zendesk"
     },
     "ZhangYue": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ZhangYue/README.md"
@@ -10332,10 +10356,10 @@
       "provider_name": "ZhangYue"
     },
     "zhanqi": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland,🇨🇳MainlandMedia",
         "zhanqi/README.md"
@@ -10364,10 +10388,10 @@
       "provider_name": "ZhihuAds"
     },
     "ZhiYinManKe": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ZhiYinManKe/README.md"
@@ -10379,10 +10403,10 @@
       "provider_name": "ZhiYinManKe"
     },
     "ZhiYunZhong": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ZhiYunZhong/README.md"
@@ -10394,10 +10418,10 @@
       "provider_name": "ZhiYunZhong"
     },
     "ZhongWeiShiJi": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ZhongWeiShiJi/README.md"
@@ -10409,10 +10433,10 @@
       "provider_name": "ZhongWeiShiJi"
     },
     "ZhongYuanYiShang": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ZhongYuanYiShang/README.md"
@@ -10424,10 +10448,10 @@
       "provider_name": "ZhongYuanYiShang"
     },
     "ZhuanZhuan": {
-      "group": "direct",
+      "group": "china",
       "priority_hint": "normal",
       "basis": "upstream_category",
-      "reason": "Upstream Mainland/MainlandMedia category; use direct routing for China-based services.",
+      "reason": "Upstream Mainland/MainlandMedia category; use China for domestic services.",
       "evidence": [
         "README.md:🇨🇳Mainland",
         "ZhuanZhuan/README.md"
@@ -10481,10 +10505,10 @@
   ],
   "review_notes": [
     "Global/Mainland in the root index are navigation categories, not mandatory routes. Documented or content-based exceptions include ChinaDNS, MIUIPrivacy and ClubhouseIP.",
-    "Apple and Microsoft use independent selectors; Google uses the default route. These choices follow the source categories and do not establish service access requirements.",
+    "Apple, Microsoft and Google core services have independent selectors. Reviewed shared infrastructure retains ordinary routing.",
     "ChinaMax is marked experimental and includes ChinaTest/ChinaIPsTest; AdGuardSDNSFilter is also marked experimental. Their inclusion does not imply a stable-only set without test data.",
     "Advertising includes Privacy/Hijacking. Exclusion means a module is not added separately; matching rules may remain in other aggregates.",
-    "SteamCN, GameDownloadCN, Cloudflarecn, ChinaDNS and ClubhouseIP precede ordinary routing aggregates and follow filtering. The ClubhouseIP and ChinaDNS IP exceptions also need this priority.",
+    "SteamCN and GameDownloadCN feed GameCN; Cloudflarecn and AmazonCN feed ForeignCN. ChinaDNS and NTPService use fixed DIRECT, and ClubhouseIP uses China priority.",
     "SystemOTA contains system-update endpoints and uses the Apple selector; updates are not blocked."
   ]
 }

@@ -63,11 +63,11 @@ class LocalSupplementTests(unittest.TestCase):
         self.assertEqual(result['audit'][0]['references'], [])
 
     def test_priority_entries_keep_labels_and_validate_source_comment_type(self):
-        self.assertEqual(GROUPS[0], 'proxy-priority')
-        self.entry.update(name='Primary', group='proxy-priority', source_comment=False)
+        self.assertEqual(GROUPS[:3], ('priority-ai', 'priority-proxy', 'priority-china'))
+        self.entry.update(name='Primary', group='priority-proxy', source_comment=False)
         result = self.load()
-        self.assertEqual(result['raw']['proxy-priority'], set(self.entry['rules']))
-        self.assertEqual(result['sources']['proxy-priority'],
+        self.assertEqual(result['raw']['priority-proxy'], set(self.entry['rules']))
+        self.assertEqual(result['sources']['priority-proxy'],
                          {'Local supplement / Primary': sorted(self.entry['rules'])})
         self.assertIs(result['audit'][0]['source_comment'], False)
         self.entry['source_comment'] = True
@@ -136,7 +136,7 @@ class LocalSupplementTests(unittest.TestCase):
 
     def test_cross_group_domain_overlap_is_rejected_in_either_order(self):
         other = deepcopy(self.entry)
-        other.update(name='Other AI', group='direct')
+        other.update(name='Other AI', group='china')
         for rule in ['DOMAIN,example.ai', 'DOMAIN,child.example.ai', 'DOMAIN-SUFFIX,child.example.ai']:
             other['rules'] = [rule]
             for entries in ([self.entry, other], [other, self.entry]):
@@ -190,14 +190,17 @@ class LocalSupplementTests(unittest.TestCase):
         entries = json.loads(path.read_text())['entries']
         result = load_local_supplement(path)
         self.assertTrue({'DOMAIN-SUFFIX,artificialanalysis.ai', 'DOMAIN-SUFFIX,context7.com'}
-                        <= result['raw']['proxy'])
-        priority = result['raw']['proxy-priority']
-        self.assertTrue({'DOMAIN-SUFFIX,anthropic.com', 'DOMAIN-SUFFIX,cloudflare.com',
-                         'DOMAIN-SUFFIX,teampowered.com'} <= priority)
+                        <= result['raw']['ai'])
+        priority = result['raw']['priority-proxy']
+        self.assertTrue({'DOMAIN-SUFFIX,cloudflare.com', 'DOMAIN-SUFFIX,teampowered.com'} <= priority)
+        self.assertIn('DOMAIN-SUFFIX,anthropic.com', result['raw']['priority-ai'])
+        self.assertNotIn('DOMAIN,storage.googleapis.com', result['raw']['priority-ai'])
+        self.assertIn('DOMAIN-SUFFIX,anthropic.com.cn', result['raw']['foreign-cn'])
+        self.assertIn('DOMAIN-SUFFIX,google.com.cn', result['raw']['google-cn'])
         self.assertTrue(all(rule.split(',')[0] in ('DOMAIN', 'DOMAIN-SUFFIX') for rule in priority))
         self.assertEqual(result['summary']['entry_count'], len(entries))
         self.assertEqual(result['summary']['rule_count'], sum(len(entry['rules']) for entry in entries))
-        self.assertEqual(result['summary']['by_group']['proxy-priority'], len(priority))
+        self.assertEqual(result['summary']['by_group']['priority-proxy'], len(priority))
         audits = {record['name']: record for record in result['audit']}
         self.assertIs(audits['Anthropic']['source_comment'], True)
         self.assertIs(audits['Primary']['source_comment'], False)

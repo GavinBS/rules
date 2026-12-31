@@ -1,4 +1,5 @@
 {
+  "ai_group": "AI",
   "ai_supplement": {
     "adopted_unique_count": 302,
     "decision_counts": {
@@ -17,9 +18,808 @@
   "all_sources_exact_unique_rules": 551025,
   "all_sources_rule_count": 1439933,
   "annotation_sections": {
+    "ai-classical": [
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "GlobalMedia"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "Gemini"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "OpenAI"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Copilot"
+        ]
+      }
+    ],
+    "ai-domain": [
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "AI / Adobe Firefly"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "AI / Amazon Q Developer"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "AI / Amazon Q Developer",
+          "AI / Kiro"
+        ]
+      },
+      {
+        "entries": 16,
+        "merged": false,
+        "sources": [
+          "AI / Anthropic"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Anthropic",
+          "Anthropic"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "AI / Anthropic",
+          "Anthropic",
+          "Claude"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Augment Code"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Black Forest Labs"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Bolt.new"
+        ]
+      },
+      {
+        "entries": 5,
+        "merged": false,
+        "sources": [
+          "AI / ByteDance AI"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "AI / ByteDance AI",
+          "TikTok"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Cerebras"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Character.AI"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Chutes"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Civitai",
+          "Civitai"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Cline"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / ClipDrop"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Cloudflare AI"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / CodeRabbit"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "AI / Cohere"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "AI / ComfyUI"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Command Code"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Continue"
+        ]
+      },
+      {
+        "entries": 5,
+        "merged": false,
+        "sources": [
+          "AI / Copilot"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Copilot",
+          "Copilot"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Copilot",
+          "GitHub"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / CrewAI"
+        ]
+      },
+      {
+        "entries": 5,
+        "merged": false,
+        "sources": [
+          "AI / Cursor"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / DeepInfra"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Descript"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Devin"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "AI / Dia Browser"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Dify"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / DuckDuckGo AI"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Eigent"
+        ]
+      },
+      {
+        "entries": 3,
+        "merged": false,
+        "sources": [
+          "AI / ElevenLabs"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Factory"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Fireworks AI"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Gamma"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Genspark"
+        ]
+      },
+      {
+        "entries": 43,
+        "merged": false,
+        "sources": [
+          "AI / Google AI"
+        ]
+      },
+      {
+        "entries": 4,
+        "merged": false,
+        "sources": [
+          "AI / Google AI",
+          "BardAI"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "AI / Google AI",
+          "BardAI",
+          "Gemini"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Google AI",
+          "BardAI",
+          "Google"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Grammarly"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Groq"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / H2O.ai"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Hermes Agent"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / HeyGen"
+        ]
+      },
+      {
+        "entries": 3,
+        "merged": false,
+        "sources": [
+          "AI / Hugging Face"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Ideogram"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "AI / Inflection / Pi"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Jasper"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / JetBrains AI"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "AI / JetBrains AI",
+          "Jetbrains"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "AI / Kilo"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Kiro"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / LangChain"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Leonardo AI"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / LM Studio"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / LMArena"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Lovable"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Lovart"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Luma AI"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "AI / Manus"
+        ]
+      },
+      {
+        "entries": 10,
+        "merged": false,
+        "sources": [
+          "AI / Meta AI"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Midjourney"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Mistral AI"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Novita AI"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Ollama"
+        ]
+      },
+      {
+        "entries": 4,
+        "merged": false,
+        "sources": [
+          "AI / OpenAI"
+        ]
+      },
+      {
+        "entries": 10,
+        "merged": false,
+        "sources": [
+          "AI / OpenAI",
+          "Copilot",
+          "OpenAI"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / OpenAI",
+          "OpenAI"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / OpenArt"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / OpenClaw"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / OpenCode"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / OpenRouter"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Otter.ai"
+        ]
+      },
+      {
+        "entries": 5,
+        "merged": false,
+        "sources": [
+          "AI / Perplexity"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Phind"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Pika"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "AI / Poe"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Qoder"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Recraft"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "AI / Replicate"
+        ]
+      },
+      {
+        "entries": 5,
+        "merged": false,
+        "sources": [
+          "AI / Replit"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "AI / Runway"
+        ]
+      },
+      {
+        "entries": 4,
+        "merged": false,
+        "sources": [
+          "AI / Sourcegraph"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Stability AI"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "AI / Suno"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Synthesia"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Tabnine"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "AI / Together AI"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Udio"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "AI / v0"
+        ]
+      },
+      {
+        "entries": 4,
+        "merged": false,
+        "sources": [
+          "AI / Windsurf"
+        ]
+      },
+      {
+        "entries": 4,
+        "merged": false,
+        "sources": [
+          "AI / xAI"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / xAI",
+          "Twitter"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / You.com"
+        ]
+      },
+      {
+        "entries": 3,
+        "merged": false,
+        "sources": [
+          "AI / YouMind"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Zed"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "Google"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Local supplement / Artificial Analysis"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Local supplement / Context7"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Local supplement / Cue"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "Local supplement / Google Colab"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Local supplement / Meta AI"
+        ]
+      }
+    ],
     "allow-classical": [
       {
-        "entries": 47,
+        "entries": 46,
         "merged": false,
         "sources": [
           "Direct"
@@ -43,7 +843,7 @@
         ]
       },
       {
-        "entries": 218,
+        "entries": 215,
         "merged": false,
         "sources": [
           "Direct"
@@ -151,16 +951,104 @@
         ]
       }
     ],
-    "apple-domain": [
+    "apple-cn-domain": [
       {
-        "entries": 373,
+        "entries": 24,
         "merged": false,
         "sources": [
           "Apple"
         ]
       },
       {
-        "entries": 25,
+        "entries": 4,
+        "merged": false,
+        "sources": [
+          "Apple",
+          "AppleDev"
+        ]
+      },
+      {
+        "entries": 12,
+        "merged": false,
+        "sources": [
+          "Apple",
+          "AppleFirmware"
+        ]
+      },
+      {
+        "entries": 6,
+        "merged": false,
+        "sources": [
+          "Apple",
+          "AppleFirmware",
+          "iCloud"
+        ]
+      },
+      {
+        "entries": 7,
+        "merged": false,
+        "sources": [
+          "Apple",
+          "AppleHardware"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "Apple",
+          "AppleMedia"
+        ]
+      },
+      {
+        "entries": 5,
+        "merged": false,
+        "sources": [
+          "Apple",
+          "Beats"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Apple",
+          "iCloud"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Apple",
+          "Local supplement / Apple mainland endpoints"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "iCloud"
+        ]
+      },
+      {
+        "entries": 8,
+        "merged": false,
+        "sources": [
+          "Local supplement / Apple mainland endpoints"
+        ]
+      }
+    ],
+    "apple-domain": [
+      {
+        "entries": 348,
+        "merged": false,
+        "sources": [
+          "Apple"
+        ]
+      },
+      {
+        "entries": 21,
         "merged": false,
         "sources": [
           "Apple",
@@ -177,7 +1065,7 @@
         ]
       },
       {
-        "entries": 120,
+        "entries": 108,
         "merged": false,
         "sources": [
           "Apple",
@@ -194,7 +1082,7 @@
         ]
       },
       {
-        "entries": 50,
+        "entries": 44,
         "merged": false,
         "sources": [
           "Apple",
@@ -203,7 +1091,7 @@
         ]
       },
       {
-        "entries": 226,
+        "entries": 219,
         "merged": false,
         "sources": [
           "Apple",
@@ -211,7 +1099,7 @@
         ]
       },
       {
-        "entries": 36,
+        "entries": 34,
         "merged": false,
         "sources": [
           "Apple",
@@ -254,7 +1142,7 @@
         ]
       },
       {
-        "entries": 713,
+        "entries": 707,
         "merged": false,
         "sources": [
           "Apple",
@@ -262,7 +1150,7 @@
         ]
       },
       {
-        "entries": 3,
+        "entries": 2,
         "merged": false,
         "sources": [
           "Apple",
@@ -291,13 +1179,6 @@
         ]
       },
       {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "iCloud"
-        ]
-      },
-      {
         "entries": 9,
         "merged": false,
         "sources": [
@@ -307,14 +1188,14 @@
     ],
     "apple-ipcidr": [
       {
-        "entries": 13,
+        "entries": 292,
         "merged": false,
         "sources": [
           "Apple"
         ]
       }
     ],
-    "direct-classical": [
+    "china-classical": [
       {
         "entries": 6,
         "merged": false,
@@ -443,7 +1324,7 @@
         ]
       }
     ],
-    "direct-domain-001": [
+    "china-domain-001": [
       {
         "entries": 8,
         "merged": false,
@@ -650,7 +1531,7 @@
         ]
       },
       {
-        "entries": 1133,
+        "entries": 1132,
         "merged": false,
         "sources": [
           "Alibaba"
@@ -861,7 +1742,7 @@
         ]
       },
       {
-        "entries": 45,
+        "entries": 42,
         "merged": false,
         "sources": [
           "BiliBili"
@@ -897,7 +1778,7 @@
         ]
       },
       {
-        "entries": 271,
+        "entries": 270,
         "merged": false,
         "sources": [
           "ByteDance"
@@ -1587,6 +2468,13 @@
         ]
       },
       {
+        "entries": 3,
+        "merged": false,
+        "sources": [
+          "Mainland TLD fallback"
+        ]
+      },
+      {
         "entries": 2,
         "merged": false,
         "sources": [
@@ -1907,7 +2795,7 @@
         ]
       },
       {
-        "entries": 1760,
+        "entries": 1759,
         "merged": false,
         "sources": [
           "Tencent"
@@ -2118,7 +3006,7 @@
         ]
       },
       {
-        "entries": 92,
+        "entries": 90,
         "merged": false,
         "sources": [
           "XiaoMi"
@@ -2300,14 +3188,14 @@
         ]
       },
       {
-        "entries": 27228,
+        "entries": 27233,
         "merged": false,
         "sources": [
           "ChinaMaxNoIP"
         ]
       }
     ],
-    "direct-domain-002": [
+    "china-domain-002": [
       {
         "entries": 35000,
         "merged": false,
@@ -2316,7 +3204,7 @@
         ]
       }
     ],
-    "direct-domain-003": [
+    "china-domain-003": [
       {
         "entries": 35000,
         "merged": false,
@@ -2325,9 +3213,9 @@
         ]
       }
     ],
-    "direct-domain-004": [
+    "china-domain-004": [
       {
-        "entries": 3649,
+        "entries": 3562,
         "merged": false,
         "sources": [
           "ChinaMaxNoIP"
@@ -2348,7 +3236,7 @@
         ]
       },
       {
-        "entries": 1822,
+        "entries": 1807,
         "merged": false,
         "sources": [
           "ChinaNoMedia"
@@ -2362,7 +3250,7 @@
         ]
       }
     ],
-    "direct-ipcidr": [
+    "china-ipcidr": [
       {
         "entries": 40,
         "merged": false,
@@ -2379,6 +3267,28 @@
         ]
       },
       {
+        "entries": 49,
+        "merged": false,
+        "sources": [
+          "AmazonIP"
+        ]
+      },
+      {
+        "entries": 7,
+        "merged": false,
+        "sources": [
+          "AmazonIP",
+          "Cloud/AmazonCloud"
+        ]
+      },
+      {
+        "entries": 144,
+        "merged": false,
+        "sources": [
+          "Apple"
+        ]
+      },
+      {
         "entries": 2,
         "merged": false,
         "sources": [
@@ -2386,10 +3296,24 @@
         ]
       },
       {
+        "entries": 4,
+        "merged": false,
+        "sources": [
+          "Cloud/AmazonCloud"
+        ]
+      },
+      {
         "entries": 11,
         "merged": false,
         "sources": [
           "Cloud/BaiduCloud"
+        ]
+      },
+      {
+        "entries": 6,
+        "merged": false,
+        "sources": [
+          "Cloud/HiNet"
         ]
       },
       {
@@ -2436,6 +3360,13 @@
         ]
       },
       {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Google"
+        ]
+      },
+      {
         "entries": 19,
         "merged": false,
         "sources": [
@@ -2465,14 +3396,14 @@
         ]
       },
       {
-        "entries": 9774,
+        "entries": 9425,
         "merged": false,
         "sources": [
           "ChinaIPs"
         ]
       },
       {
-        "entries": 1480,
+        "entries": 1469,
         "merged": false,
         "sources": [
           "ChinaIPsBGP"
@@ -2509,6 +3440,13 @@
         ]
       },
       {
+        "entries": 293,
+        "merged": false,
+        "sources": [
+          "Cloud/CloudGlobal"
+        ]
+      },
+      {
         "entries": 823,
         "merged": false,
         "sources": [
@@ -2516,12 +3454,28 @@
         ]
       }
     ],
-    "direct-priority-domain": [
+    "china-priority-domain": [
       {
-        "entries": 10,
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "Afdian",
+          "Local supplement / Afdian"
+        ]
+      },
+      {
+        "entries": 9,
         "merged": false,
         "sources": [
           "AI / Alibaba AI"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Alibaba AI",
+          "Alibaba"
         ]
       },
       {
@@ -2532,10 +3486,18 @@
         ]
       },
       {
-        "entries": 20,
+        "entries": 17,
         "merged": false,
         "sources": [
           "AI / ByteDance AI (China)"
+        ]
+      },
+      {
+        "entries": 3,
+        "merged": false,
+        "sources": [
+          "AI / ByteDance AI (China)",
+          "ByteDance"
         ]
       },
       {
@@ -2595,17 +3557,33 @@
         ]
       },
       {
-        "entries": 2,
+        "entries": 1,
         "merged": false,
         "sources": [
           "AI / Volcengine AI"
         ]
       },
       {
-        "entries": 3,
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AI / Volcengine AI",
+          "ByteDance"
+        ]
+      },
+      {
+        "entries": 1,
         "merged": false,
         "sources": [
           "AI / Xiaomi AI"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "AI / Xiaomi AI",
+          "XiaoMi"
         ]
       },
       {
@@ -2619,14 +3597,8 @@
         "entries": 3,
         "merged": false,
         "sources": [
-          "ChinaDNS"
-        ]
-      },
-      {
-        "entries": 14,
-        "merged": false,
-        "sources": [
-          "Cloudflarecn"
+          "BiliBili",
+          "Local supplement / BiliBili mainland playback"
         ]
       },
       {
@@ -2634,6 +3606,36 @@
         "merged": false,
         "sources": [
           "ClubhouseIP"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Direct"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Direct",
+          "Wanfang"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "iQIYIIntl",
+          "Local supplement / Mainland video API routing"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "Local supplement / Afdian"
         ]
       },
       {
@@ -2647,51 +3649,695 @@
         "entries": 3,
         "merged": false,
         "sources": [
-          "Local supplement / BiliBili mainland playback"
+          "Local supplement / Domestic personal domains"
         ]
       },
       {
-        "entries": 4,
+        "entries": 3,
         "merged": false,
         "sources": [
           "Local supplement / Mainland video API routing"
         ]
-      },
+      }
+    ],
+    "china-priority-ipcidr": [
       {
-        "entries": 82,
+        "entries": 84,
         "merged": false,
         "sources": [
-          "NTPService"
+          "ClubhouseIP"
+        ]
+      }
+    ],
+    "foreign-cn-domain": [
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "Acer"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Adidas"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Adobe"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Aerogard"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AirWick"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Amazon"
+        ]
+      },
+      {
+        "entries": 28,
+        "merged": false,
+        "sources": [
+          "Amazon",
+          "AmazonCN"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "Amazon",
+          "AmazonCN",
+          "AmazonPrimeVideo"
         ]
       },
       {
         "entries": 17,
         "merged": false,
         "sources": [
+          "AmazonCN"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AMD"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Arphic"
+        ]
+      },
+      {
+        "entries": 3,
+        "merged": false,
+        "sources": [
+          "Bestbuy"
+        ]
+      },
+      {
+        "entries": 3,
+        "merged": false,
+        "sources": [
+          "BMW"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "Canon"
+        ]
+      },
+      {
+        "entries": 4,
+        "merged": false,
+        "sources": [
+          "Cisco"
+        ]
+      },
+      {
+        "entries": 14,
+        "merged": false,
+        "sources": [
+          "Cloudflare",
+          "Cloudflarecn"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "Dell"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "DigiCert"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "DigiCert",
+          "TianWeiChengXin"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Duolingo"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "eBay"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "FlipBoard"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "Gigabyte"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Gucci"
+        ]
+      },
+      {
+        "entries": 4,
+        "merged": false,
+        "sources": [
+          "IKEA"
+        ]
+      },
+      {
+        "entries": 5,
+        "merged": false,
+        "sources": [
+          "Intel"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "LastFM"
+        ]
+      },
+      {
+        "entries": 3,
+        "merged": false,
+        "sources": [
+          "LinkedIn"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Local supplement / Anthropic China domain"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "McDonalds"
+        ]
+      },
+      {
+        "entries": 3,
+        "merged": false,
+        "sources": [
+          "Microsoft"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Movefree"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Mozilla"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "NaSDDNS"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "NaSDDNS",
+          "Synology"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Nike"
+        ]
+      },
+      {
+        "entries": 3,
+        "merged": false,
+        "sources": [
+          "Nvidia"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Oreilly"
+        ]
+      },
+      {
+        "entries": 12,
+        "merged": false,
+        "sources": [
+          "PayPal"
+        ]
+      },
+      {
+        "entries": 5,
+        "merged": false,
+        "sources": [
+          "Qualcomm"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Samsung"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Shopee"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Starbucks"
+        ]
+      },
+      {
+        "entries": 4,
+        "merged": false,
+        "sources": [
+          "Tesla"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "ThomsonReuters"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "TVB"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Ubuntu"
+        ]
+      },
+      {
+        "entries": 5,
+        "merged": false,
+        "sources": [
+          "Unity"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Verisign"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Verizon"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "VISA"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Westerndigital"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Proxy"
+        ]
+      }
+    ],
+    "game-cn-domain": [
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Battle",
+          "Blizzard"
+        ]
+      },
+      {
+        "entries": 4,
+        "merged": false,
+        "sources": [
+          "Blizzard"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "EA"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Microsoft",
+          "Xbox"
+        ]
+      },
+      {
+        "entries": 10,
+        "merged": false,
+        "sources": [
+          "Nintendo"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "Nintendo",
+          "Tencent"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "Riot"
+        ]
+      },
+      {
+        "entries": 7,
+        "merged": false,
+        "sources": [
+          "Sony"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "Steam"
+        ]
+      },
+      {
+        "entries": 15,
+        "merged": false,
+        "sources": [
           "SteamCN"
         ]
       },
       {
-        "entries": 8,
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Game/GameDownload"
+        ]
+      },
+      {
+        "entries": 2,
         "merged": false,
         "sources": [
           "Game/GameDownloadCN"
         ]
       }
     ],
-    "direct-priority-ipcidr": [
+    "google-classical": [
       {
         "entries": 1,
+        "merged": false,
+        "sources": [
+          "Google"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Chromecast"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Google"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Google",
+          "GoogleDrive"
+        ]
+      },
+      {
+        "entries": 5,
+        "merged": false,
+        "sources": [
+          "Google"
+        ]
+      }
+    ],
+    "google-cn-domain": [
+      {
+        "entries": 29,
+        "merged": false,
+        "sources": [
+          "Google"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Local supplement / Google China search domain"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "YouTube"
+        ]
+      }
+    ],
+    "google-domain": [
+      {
+        "entries": 565,
+        "merged": false,
+        "sources": [
+          "Google"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "Google",
+          "GoogleDrive"
+        ]
+      }
+    ],
+    "google-ipcidr": [
+      {
+        "entries": 14,
+        "merged": false,
+        "sources": [
+          "Google"
+        ]
+      },
+      {
+        "entries": 16,
+        "merged": false,
+        "sources": [
+          "GoogleFCM"
+        ]
+      }
+    ],
+    "infra-direct-domain": [
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "Apple time services",
+          "NTPService"
+        ]
+      },
+      {
+        "entries": 2,
         "merged": false,
         "sources": [
           "ChinaDNS"
         ]
       },
       {
-        "entries": 84,
+        "entries": 1,
         "merged": false,
         "sources": [
-          "ClubhouseIP"
+          "ChinaDNS",
+          "Tencent"
+        ]
+      },
+      {
+        "entries": 80,
+        "merged": false,
+        "sources": [
+          "NTPService"
+        ]
+      }
+    ],
+    "infra-direct-ipcidr": [
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "ChinaDNS"
+        ]
+      }
+    ],
+    "meta-classical": [
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "Facebook"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Instagram"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Whatsapp"
+        ]
+      }
+    ],
+    "meta-domain": [
+      {
+        "entries": 538,
+        "merged": false,
+        "sources": [
+          "Facebook"
+        ]
+      },
+      {
+        "entries": 3,
+        "merged": false,
+        "sources": [
+          "Facebook",
+          "Instagram"
+        ]
+      },
+      {
+        "entries": 3,
+        "merged": false,
+        "sources": [
+          "Facebook",
+          "Whatsapp"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Threads"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Global"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Proxy"
         ]
       }
     ],
@@ -2712,9 +4358,9 @@
         ]
       }
     ],
-    "microsoft-domain": [
+    "microsoft-cn-domain": [
       {
-        "entries": 9,
+        "entries": 1,
         "merged": false,
         "sources": [
           "Bing",
@@ -2722,14 +4368,46 @@
         ]
       },
       {
-        "entries": 30,
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "Local supplement / Microsoft mainland endpoints"
+        ]
+      },
+      {
+        "entries": 3,
+        "merged": false,
+        "sources": [
+          "Local supplement / Microsoft mainland endpoints",
+          "Microsoft"
+        ]
+      },
+      {
+        "entries": 104,
+        "merged": false,
+        "sources": [
+          "Microsoft"
+        ]
+      }
+    ],
+    "microsoft-domain": [
+      {
+        "entries": 8,
+        "merged": false,
+        "sources": [
+          "Bing",
+          "Microsoft"
+        ]
+      },
+      {
+        "entries": 29,
         "merged": false,
         "sources": [
           "GitHub"
         ]
       },
       {
-        "entries": 633,
+        "entries": 491,
         "merged": false,
         "sources": [
           "Microsoft"
@@ -2741,6 +4419,46 @@
         "sources": [
           "Microsoft",
           "OneDrive"
+        ]
+      },
+      {
+        "entries": 35,
+        "merged": false,
+        "sources": [
+          "Microsoft",
+          "Xbox"
+        ]
+      },
+      {
+        "entries": 2,
+        "merged": false,
+        "sources": [
+          "Xbox"
+        ]
+      }
+    ],
+    "priority-ai-domain": [
+      {
+        "entries": 31,
+        "merged": false,
+        "sources": [
+          "Local supplement / Anthropic"
+        ]
+      },
+      {
+        "entries": 17,
+        "merged": false,
+        "sources": [
+          "Local supplement / Personal AI"
+        ]
+      }
+    ],
+    "priority-proxy-domain": [
+      {
+        "entries": 53,
+        "merged": false,
+        "sources": [
+          "Local supplement / Primary"
         ]
       }
     ],
@@ -2827,15 +4545,6 @@
         "entries": 1,
         "merged": false,
         "sources": [
-          "Amazon",
-          "AmazonPrimeVideo",
-          "PrimeVideo"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
           "ProxyLite"
         ]
       },
@@ -2879,18 +4588,11 @@
         "entries": 1,
         "merged": false,
         "sources": [
-          "GlobalMedia"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
           "AsianMedia"
         ]
       },
       {
-        "entries": 2,
+        "entries": 1,
         "merged": false,
         "sources": [
           "Gemini"
@@ -2932,20 +4634,6 @@
         ]
       },
       {
-        "entries": 2,
-        "merged": false,
-        "sources": [
-          "Facebook"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "Gemini"
-        ]
-      },
-      {
         "entries": 1,
         "merged": false,
         "sources": [
@@ -2953,7 +4641,7 @@
         ]
       },
       {
-        "entries": 2,
+        "entries": 1,
         "merged": false,
         "sources": [
           "Google"
@@ -2978,13 +4666,6 @@
         "merged": false,
         "sources": [
           "Crypto"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "Instagram"
         ]
       },
       {
@@ -3034,13 +4715,6 @@
         "merged": false,
         "sources": [
           "PikPak"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "Netflix"
         ]
       },
       {
@@ -3097,27 +4771,6 @@
         "entries": 1,
         "merged": false,
         "sources": [
-          "OpenAI"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "Copilot"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "Chromecast"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
           "PayPal"
         ]
       },
@@ -3140,13 +4793,6 @@
         "merged": false,
         "sources": [
           "NaSDDNS"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "Google"
         ]
       },
       {
@@ -3220,38 +4866,10 @@
         ]
       },
       {
-        "entries": 1,
+        "entries": 2,
         "merged": false,
         "sources": [
           "GlobalMedia"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "Twitch"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "GlobalMedia"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "Global"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "Twitter"
         ]
       },
       {
@@ -3273,13 +4891,6 @@
         "entries": 1,
         "merged": false,
         "sources": [
-          "Whatsapp"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
           "Global"
         ]
       },
@@ -3288,13 +4899,6 @@
         "merged": false,
         "sources": [
           "GoogleSearch"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "YouTube"
         ]
       },
       {
@@ -3344,14 +4948,6 @@
         "entries": 1,
         "merged": false,
         "sources": [
-          "Google",
-          "GoogleDrive"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
           "Crypto"
         ]
       },
@@ -3360,13 +4956,6 @@
         "merged": false,
         "sources": [
           "RemoteDesktop"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "Google"
         ]
       },
       {
@@ -3422,21 +5011,6 @@
         "entries": 1,
         "merged": false,
         "sources": [
-          "Amazon",
-          "AmazonPrimeVideo"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "Google"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
           "BiliBiliIntl"
         ]
       },
@@ -3456,34 +5030,10 @@
         ]
       },
       {
-        "entries": 2,
+        "entries": 1,
         "merged": false,
         "sources": [
           "Disney"
-        ]
-      },
-      {
-        "entries": 3,
-        "merged": false,
-        "sources": [
-          "Google"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "HBO",
-          "HBOUSA"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "Hulu",
-          "HuluUSA",
-          "USMedia"
         ]
       },
       {
@@ -3513,13 +5063,6 @@
         "merged": false,
         "sources": [
           "Emby"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "Netflix"
         ]
       },
       {
@@ -3587,21 +5130,7 @@
         ]
       },
       {
-        "entries": 3,
-        "merged": false,
-        "sources": [
-          "Telegram"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "Twitch"
-        ]
-      },
-      {
-        "entries": 2,
+        "entries": 5,
         "merged": false,
         "sources": [
           "Telegram"
@@ -3667,7 +5196,7 @@
         ]
       },
       {
-        "entries": 5,
+        "entries": 3,
         "merged": false,
         "sources": [
           "Acer"
@@ -3710,14 +5239,14 @@
         ]
       },
       {
-        "entries": 19,
+        "entries": 18,
         "merged": false,
         "sources": [
           "Adidas"
         ]
       },
       {
-        "entries": 128,
+        "entries": 127,
         "merged": false,
         "sources": [
           "Adobe"
@@ -3763,17 +5292,10 @@
         ]
       },
       {
-        "entries": 3,
-        "merged": false,
-        "sources": [
-          "Aerogard"
-        ]
-      },
-      {
         "entries": 2,
         "merged": false,
         "sources": [
-          "Afdian"
+          "Aerogard"
         ]
       },
       {
@@ -3784,641 +5306,7 @@
         ]
       },
       {
-        "entries": 14,
-        "merged": false,
-        "sources": [
-          "AI / Anthropic"
-        ]
-      },
-      {
-        "entries": 2,
-        "merged": false,
-        "sources": [
-          "AI / Anthropic",
-          "Anthropic",
-          "Claude"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Augment Code"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Black Forest Labs"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Bolt.new"
-        ]
-      },
-      {
-        "entries": 5,
-        "merged": false,
-        "sources": [
-          "AI / ByteDance AI"
-        ]
-      },
-      {
-        "entries": 2,
-        "merged": false,
-        "sources": [
-          "AI / ByteDance AI",
-          "TikTok"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Cerebras"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Character.AI"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Chutes"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Civitai",
-          "Civitai"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Cline"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / ClipDrop"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / CodeRabbit"
-        ]
-      },
-      {
-        "entries": 2,
-        "merged": false,
-        "sources": [
-          "AI / Cohere"
-        ]
-      },
-      {
-        "entries": 2,
-        "merged": false,
-        "sources": [
-          "AI / ComfyUI"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Command Code"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Continue"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / CrewAI"
-        ]
-      },
-      {
-        "entries": 5,
-        "merged": false,
-        "sources": [
-          "AI / Cursor"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / DeepInfra"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Descript"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Devin"
-        ]
-      },
-      {
-        "entries": 2,
-        "merged": false,
-        "sources": [
-          "AI / Dia Browser"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Dify"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / DuckDuckGo AI"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Eigent"
-        ]
-      },
-      {
-        "entries": 3,
-        "merged": false,
-        "sources": [
-          "AI / ElevenLabs"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Factory"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Fireworks AI"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Gamma"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Genspark"
-        ]
-      },
-      {
-        "entries": 3,
-        "merged": false,
-        "sources": [
-          "AI / Google AI"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Google AI",
-          "BardAI",
-          "Gemini",
-          "Google"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Grammarly"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Groq"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / H2O.ai"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Hermes Agent"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / HeyGen"
-        ]
-      },
-      {
-        "entries": 3,
-        "merged": false,
-        "sources": [
-          "AI / Hugging Face"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Ideogram"
-        ]
-      },
-      {
-        "entries": 2,
-        "merged": false,
-        "sources": [
-          "AI / Inflection / Pi"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Jasper"
-        ]
-      },
-      {
-        "entries": 2,
-        "merged": false,
-        "sources": [
-          "AI / JetBrains AI",
-          "Jetbrains"
-        ]
-      },
-      {
-        "entries": 2,
-        "merged": false,
-        "sources": [
-          "AI / Kilo"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Kiro"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / LangChain"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Leonardo AI"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / LM Studio"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / LMArena"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Lovable"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Lovart"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Luma AI"
-        ]
-      },
-      {
-        "entries": 2,
-        "merged": false,
-        "sources": [
-          "AI / Manus"
-        ]
-      },
-      {
-        "entries": 6,
-        "merged": false,
-        "sources": [
-          "AI / Meta AI"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Midjourney"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Mistral AI"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Novita AI"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Ollama"
-        ]
-      },
-      {
-        "entries": 2,
-        "merged": false,
-        "sources": [
-          "AI / OpenAI"
-        ]
-      },
-      {
-        "entries": 6,
-        "merged": false,
-        "sources": [
-          "AI / OpenAI",
-          "Copilot",
-          "OpenAI"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / OpenArt"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / OpenClaw"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / OpenCode"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / OpenRouter"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Otter.ai"
-        ]
-      },
-      {
-        "entries": 3,
-        "merged": false,
-        "sources": [
-          "AI / Perplexity"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Phind"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Pika"
-        ]
-      },
-      {
-        "entries": 2,
-        "merged": false,
-        "sources": [
-          "AI / Poe"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Qoder"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Recraft"
-        ]
-      },
-      {
-        "entries": 2,
-        "merged": false,
-        "sources": [
-          "AI / Replicate"
-        ]
-      },
-      {
-        "entries": 5,
-        "merged": false,
-        "sources": [
-          "AI / Replit"
-        ]
-      },
-      {
-        "entries": 2,
-        "merged": false,
-        "sources": [
-          "AI / Runway"
-        ]
-      },
-      {
-        "entries": 4,
-        "merged": false,
-        "sources": [
-          "AI / Sourcegraph"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Stability AI"
-        ]
-      },
-      {
-        "entries": 2,
-        "merged": false,
-        "sources": [
-          "AI / Suno"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Synthesia"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Tabnine"
-        ]
-      },
-      {
-        "entries": 2,
-        "merged": false,
-        "sources": [
-          "AI / Together AI"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Udio"
-        ]
-      },
-      {
-        "entries": 2,
-        "merged": false,
-        "sources": [
-          "AI / v0"
-        ]
-      },
-      {
-        "entries": 4,
-        "merged": false,
-        "sources": [
-          "AI / Windsurf"
-        ]
-      },
-      {
-        "entries": 3,
-        "merged": false,
-        "sources": [
-          "AI / xAI"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / xAI",
-          "Twitter"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / You.com"
-        ]
-      },
-      {
-        "entries": 3,
-        "merged": false,
-        "sources": [
-          "AI / YouMind"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "AI / Zed"
-        ]
-      },
-      {
-        "entries": 40,
+        "entries": 39,
         "merged": false,
         "sources": [
           "AirWick"
@@ -4447,18 +5335,10 @@
         ]
       },
       {
-        "entries": 163,
+        "entries": 134,
         "merged": false,
         "sources": [
           "Amazon"
-        ]
-      },
-      {
-        "entries": 9,
-        "merged": false,
-        "sources": [
-          "Amazon",
-          "AmazonPrimeVideo"
         ]
       },
       {
@@ -4471,7 +5351,7 @@
         ]
       },
       {
-        "entries": 6,
+        "entries": 1,
         "merged": false,
         "sources": [
           "Amazon",
@@ -4503,7 +5383,7 @@
         ]
       },
       {
-        "entries": 4,
+        "entries": 3,
         "merged": false,
         "sources": [
           "AMD"
@@ -4517,7 +5397,7 @@
         ]
       },
       {
-        "entries": 4,
+        "entries": 1,
         "merged": false,
         "sources": [
           "AMP",
@@ -4605,6 +5485,14 @@
         "merged": false,
         "sources": [
           "Apple",
+          "Beats"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Apple",
           "Microsoft"
         ]
       },
@@ -4623,7 +5511,7 @@
         ]
       },
       {
-        "entries": 4,
+        "entries": 3,
         "merged": false,
         "sources": [
           "Arphic"
@@ -4674,7 +5562,7 @@
         ]
       },
       {
-        "entries": 3,
+        "entries": 2,
         "merged": false,
         "sources": [
           "Battle",
@@ -4699,7 +5587,7 @@
         ]
       },
       {
-        "entries": 82,
+        "entries": 79,
         "merged": false,
         "sources": [
           "Bestbuy"
@@ -4737,7 +5625,7 @@
         ]
       },
       {
-        "entries": 27,
+        "entries": 23,
         "merged": false,
         "sources": [
           "Blizzard"
@@ -4751,14 +5639,14 @@
         ]
       },
       {
-        "entries": 33,
+        "entries": 22,
         "merged": false,
         "sources": [
           "Blued"
         ]
       },
       {
-        "entries": 729,
+        "entries": 726,
         "merged": false,
         "sources": [
           "BMW"
@@ -4817,7 +5705,7 @@
         ]
       },
       {
-        "entries": 70,
+        "entries": 68,
         "merged": false,
         "sources": [
           "Canon"
@@ -4831,7 +5719,7 @@
         ]
       },
       {
-        "entries": 5,
+        "entries": 1,
         "merged": false,
         "sources": [
           "CBS",
@@ -4863,7 +5751,7 @@
         ]
       },
       {
-        "entries": 117,
+        "entries": 113,
         "merged": false,
         "sources": [
           "Cisco"
@@ -4873,11 +5761,12 @@
         "entries": 1,
         "merged": false,
         "sources": [
-          "Claude"
+          "Claude",
+          "Local supplement / Anthropic shared dependencies"
         ]
       },
       {
-        "entries": 42,
+        "entries": 28,
         "merged": false,
         "sources": [
           "Cloudflare"
@@ -4932,6 +5821,7 @@
           "Copilot",
           "DAZN",
           "Intercom",
+          "Local supplement / Anthropic shared dependencies",
           "OpenAI"
         ]
       },
@@ -4941,6 +5831,7 @@
         "sources": [
           "Copilot",
           "DAZN",
+          "Local supplement / Anthropic shared dependencies",
           "OpenAI"
         ]
       },
@@ -4959,11 +5850,12 @@
         "sources": [
           "Copilot",
           "Intercom",
+          "Local supplement / Anthropic shared dependencies",
           "OpenAI"
         ]
       },
       {
-        "entries": 12,
+        "entries": 11,
         "merged": false,
         "sources": [
           "Copilot",
@@ -4971,7 +5863,7 @@
         ]
       },
       {
-        "entries": 160,
+        "entries": 159,
         "merged": false,
         "sources": [
           "Crypto"
@@ -5039,13 +5931,6 @@
         ]
       },
       {
-        "entries": 5,
-        "merged": false,
-        "sources": [
-          "Dailymotion"
-        ]
-      },
-      {
         "entries": 7,
         "merged": false,
         "sources": [
@@ -5060,14 +5945,14 @@
         ]
       },
       {
-        "entries": 117,
+        "entries": 115,
         "merged": false,
         "sources": [
           "Dell"
         ]
       },
       {
-        "entries": 10,
+        "entries": 7,
         "merged": false,
         "sources": [
           "DigiCert"
@@ -5105,7 +5990,7 @@
         ]
       },
       {
-        "entries": 151,
+        "entries": 146,
         "merged": false,
         "sources": [
           "Disney"
@@ -5177,7 +6062,7 @@
         ]
       },
       {
-        "entries": 2,
+        "entries": 1,
         "merged": false,
         "sources": [
           "Duolingo"
@@ -5206,7 +6091,7 @@
         ]
       },
       {
-        "entries": 157,
+        "entries": 155,
         "merged": false,
         "sources": [
           "EA"
@@ -5221,7 +6106,7 @@
         ]
       },
       {
-        "entries": 44,
+        "entries": 43,
         "merged": false,
         "sources": [
           "eBay"
@@ -5285,29 +6170,6 @@
         ]
       },
       {
-        "entries": 536,
-        "merged": false,
-        "sources": [
-          "Facebook"
-        ]
-      },
-      {
-        "entries": 3,
-        "merged": false,
-        "sources": [
-          "Facebook",
-          "Instagram"
-        ]
-      },
-      {
-        "entries": 3,
-        "merged": false,
-        "sources": [
-          "Facebook",
-          "Whatsapp"
-        ]
-      },
-      {
         "entries": 18,
         "merged": false,
         "sources": [
@@ -5322,7 +6184,7 @@
         ]
       },
       {
-        "entries": 2,
+        "entries": 1,
         "merged": false,
         "sources": [
           "FlipBoard"
@@ -5419,7 +6281,7 @@
         ]
       },
       {
-        "entries": 4,
+        "entries": 2,
         "merged": false,
         "sources": [
           "Gigabyte"
@@ -5454,18 +6316,10 @@
         ]
       },
       {
-        "entries": 665,
+        "entries": 83,
         "merged": false,
         "sources": [
           "Google"
-        ]
-      },
-      {
-        "entries": 2,
-        "merged": false,
-        "sources": [
-          "Google",
-          "GoogleDrive"
         ]
       },
       {
@@ -5477,7 +6331,7 @@
         ]
       },
       {
-        "entries": 6,
+        "entries": 5,
         "merged": false,
         "sources": [
           "Gucci"
@@ -5527,15 +6381,6 @@
         "sources": [
           "HBO",
           "HBOHK",
-          "HBOUSA"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "HBO",
-          "HBOHK",
           "NowE",
           "PCCW"
         ]
@@ -5550,14 +6395,6 @@
         ]
       },
       {
-        "entries": 5,
-        "merged": false,
-        "sources": [
-          "HBO",
-          "HBOUSA"
-        ]
-      },
-      {
         "entries": 1,
         "merged": false,
         "sources": [
@@ -5566,7 +6403,7 @@
         ]
       },
       {
-        "entries": 2,
+        "entries": 1,
         "merged": false,
         "sources": [
           "HBOUSA"
@@ -5653,7 +6490,7 @@
         ]
       },
       {
-        "entries": 47,
+        "entries": 41,
         "merged": false,
         "sources": [
           "Hulu",
@@ -5683,7 +6520,7 @@
         ]
       },
       {
-        "entries": 94,
+        "entries": 90,
         "merged": false,
         "sources": [
           "IKEA"
@@ -5697,7 +6534,7 @@
         ]
       },
       {
-        "entries": 261,
+        "entries": 256,
         "merged": false,
         "sources": [
           "Intel"
@@ -5711,7 +6548,7 @@
         ]
       },
       {
-        "entries": 6,
+        "entries": 5,
         "merged": false,
         "sources": [
           "iQIYIIntl"
@@ -5819,7 +6656,7 @@
         ]
       },
       {
-        "entries": 28,
+        "entries": 27,
         "merged": false,
         "sources": [
           "LastFM"
@@ -5879,7 +6716,7 @@
         ]
       },
       {
-        "entries": 9,
+        "entries": 6,
         "merged": false,
         "sources": [
           "LinkedIn"
@@ -5907,10 +6744,10 @@
         ]
       },
       {
-        "entries": 1,
+        "entries": 4,
         "merged": false,
         "sources": [
-          "Local supplement / Artificial Analysis"
+          "Local supplement / Anthropic shared dependencies"
         ]
       },
       {
@@ -5918,13 +6755,6 @@
         "merged": false,
         "sources": [
           "Local supplement / cleanip.io"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "Local supplement / Context7"
         ]
       },
       {
@@ -5977,7 +6807,7 @@
         ]
       },
       {
-        "entries": 25,
+        "entries": 23,
         "merged": false,
         "sources": [
           "McDonalds"
@@ -5998,7 +6828,7 @@
         ]
       },
       {
-        "entries": 12,
+        "entries": 8,
         "merged": false,
         "sources": [
           "Microsoft"
@@ -6020,14 +6850,14 @@
         ]
       },
       {
-        "entries": 7,
+        "entries": 6,
         "merged": false,
         "sources": [
           "Movefree"
         ]
       },
       {
-        "entries": 18,
+        "entries": 17,
         "merged": false,
         "sources": [
           "Mozilla"
@@ -6049,14 +6879,14 @@
         ]
       },
       {
-        "entries": 21,
+        "entries": 18,
         "merged": false,
         "sources": [
           "NaSDDNS"
         ]
       },
       {
-        "entries": 2,
+        "entries": 1,
         "merged": false,
         "sources": [
           "NaSDDNS",
@@ -6086,26 +6916,10 @@
         ]
       },
       {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "NBC",
-          "Peacock"
-        ]
-      },
-      {
-        "entries": 28,
+        "entries": 6,
         "merged": false,
         "sources": [
           "Netflix"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "Netflix",
-          "Speedtest"
         ]
       },
       {
@@ -6116,7 +6930,7 @@
         ]
       },
       {
-        "entries": 11,
+        "entries": 10,
         "merged": false,
         "sources": [
           "Nike"
@@ -6130,7 +6944,7 @@
         ]
       },
       {
-        "entries": 125,
+        "entries": 113,
         "merged": false,
         "sources": [
           "Nintendo"
@@ -6158,7 +6972,7 @@
         ]
       },
       {
-        "entries": 60,
+        "entries": 57,
         "merged": false,
         "sources": [
           "Nvidia"
@@ -6214,7 +7028,7 @@
         ]
       },
       {
-        "entries": 6,
+        "entries": 5,
         "merged": false,
         "sources": [
           "Oreilly"
@@ -6257,7 +7071,7 @@
         ]
       },
       {
-        "entries": 245,
+        "entries": 233,
         "merged": false,
         "sources": [
           "PayPal"
@@ -6365,7 +7179,7 @@
         ]
       },
       {
-        "entries": 44,
+        "entries": 39,
         "merged": false,
         "sources": [
           "Qualcomm"
@@ -6393,7 +7207,7 @@
         ]
       },
       {
-        "entries": 2,
+        "entries": 1,
         "merged": false,
         "sources": [
           "Reabble"
@@ -6407,7 +7221,7 @@
         ]
       },
       {
-        "entries": 50,
+        "entries": 48,
         "merged": false,
         "sources": [
           "Riot"
@@ -6443,7 +7257,7 @@
         ]
       },
       {
-        "entries": 13,
+        "entries": 12,
         "merged": false,
         "sources": [
           "Samsung"
@@ -6471,7 +7285,7 @@
         ]
       },
       {
-        "entries": 21,
+        "entries": 20,
         "merged": false,
         "sources": [
           "Shopee"
@@ -6527,7 +7341,7 @@
         ]
       },
       {
-        "entries": 111,
+        "entries": 104,
         "merged": false,
         "sources": [
           "Sony"
@@ -6584,14 +7398,14 @@
         ]
       },
       {
-        "entries": 32,
+        "entries": 31,
         "merged": false,
         "sources": [
           "Starbucks"
         ]
       },
       {
-        "entries": 39,
+        "entries": 37,
         "merged": false,
         "sources": [
           "Steam"
@@ -6647,24 +7461,17 @@
         ]
       },
       {
-        "entries": 12,
+        "entries": 8,
         "merged": false,
         "sources": [
           "Tesla"
         ]
       },
       {
-        "entries": 31,
+        "entries": 29,
         "merged": false,
         "sources": [
           "ThomsonReuters"
-        ]
-      },
-      {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "Threads"
         ]
       },
       {
@@ -6710,7 +7517,7 @@
         ]
       },
       {
-        "entries": 10,
+        "entries": 9,
         "merged": false,
         "sources": [
           "TVB"
@@ -6724,20 +7531,6 @@
         ]
       },
       {
-        "entries": 8,
-        "merged": false,
-        "sources": [
-          "Twitch"
-        ]
-      },
-      {
-        "entries": 25,
-        "merged": false,
-        "sources": [
-          "Twitter"
-        ]
-      },
-      {
         "entries": 3,
         "merged": false,
         "sources": [
@@ -6745,7 +7538,7 @@
         ]
       },
       {
-        "entries": 53,
+        "entries": 52,
         "merged": false,
         "sources": [
           "Ubuntu"
@@ -6766,7 +7559,7 @@
         ]
       },
       {
-        "entries": 9,
+        "entries": 4,
         "merged": false,
         "sources": [
           "Unity"
@@ -6780,14 +7573,14 @@
         ]
       },
       {
-        "entries": 32,
+        "entries": 31,
         "merged": false,
         "sources": [
           "Verisign"
         ]
       },
       {
-        "entries": 178,
+        "entries": 177,
         "merged": false,
         "sources": [
           "Verizon"
@@ -6815,14 +7608,7 @@
         ]
       },
       {
-        "entries": 16,
-        "merged": false,
-        "sources": [
-          "Vimeo"
-        ]
-      },
-      {
-        "entries": 98,
+        "entries": 97,
         "merged": false,
         "sources": [
           "VISA"
@@ -6857,7 +7643,7 @@
         ]
       },
       {
-        "entries": 23,
+        "entries": 22,
         "merged": false,
         "sources": [
           "Westerndigital"
@@ -6900,13 +7686,6 @@
         ]
       },
       {
-        "entries": 2,
-        "merged": false,
-        "sources": [
-          "Xbox"
-        ]
-      },
-      {
         "entries": 33,
         "merged": false,
         "sources": [
@@ -6914,7 +7693,7 @@
         ]
       },
       {
-        "entries": 172,
+        "entries": 1,
         "merged": false,
         "sources": [
           "YouTube"
@@ -6956,7 +7735,7 @@
         ]
       },
       {
-        "entries": 13,
+        "entries": 3,
         "merged": false,
         "sources": [
           "AsianMedia"
@@ -6977,49 +7756,49 @@
         ]
       },
       {
-        "entries": 5,
+        "entries": 1,
         "merged": false,
         "sources": [
           "Game"
         ]
       },
       {
-        "entries": 6,
+        "entries": 4,
         "merged": false,
         "sources": [
           "Game/GameDownload"
         ]
       },
       {
-        "entries": 14730,
+        "entries": 14725,
         "merged": false,
         "sources": [
           "Global"
         ]
       },
       {
-        "entries": 43,
+        "entries": 42,
         "merged": false,
         "sources": [
           "GlobalMedia"
         ]
       },
       {
-        "entries": 225,
+        "entries": 223,
         "merged": false,
         "sources": [
           "GlobalScholar"
         ]
       },
       {
-        "entries": 1866,
+        "entries": 1777,
         "merged": false,
         "sources": [
           "IPTVOther"
         ]
       },
       {
-        "entries": 5521,
+        "entries": 5513,
         "merged": false,
         "sources": [
           "Proxy"
@@ -7066,14 +7845,14 @@
         ]
       },
       {
-        "entries": 1289,
+        "entries": 1287,
         "merged": false,
         "sources": [
           "AmazonIP"
         ]
       },
       {
-        "entries": 182,
+        "entries": 253,
         "merged": false,
         "sources": [
           "AmazonIP",
@@ -7102,7 +7881,7 @@
         ]
       },
       {
-        "entries": 2,
+        "entries": 3,
         "merged": false,
         "sources": [
           "AmazonIP",
@@ -7259,21 +8038,21 @@
         ]
       },
       {
-        "entries": 481,
+        "entries": 513,
         "merged": false,
         "sources": [
           "Cloud/AmazonCloud"
         ]
       },
       {
-        "entries": 65,
+        "entries": 107,
         "merged": false,
         "sources": [
           "Cloud/HiNet"
         ]
       },
       {
-        "entries": 20,
+        "entries": 22,
         "merged": false,
         "sources": [
           "Cloudflare"
@@ -7348,46 +8127,10 @@
         ]
       },
       {
-        "entries": 1,
-        "merged": false,
-        "sources": [
-          "Game/Nikke"
-        ]
-      },
-      {
-        "entries": 2,
-        "merged": false,
-        "sources": [
-          "Google"
-        ]
-      },
-      {
-        "entries": 3,
-        "merged": false,
-        "sources": [
-          "Google",
-          "YouTube"
-        ]
-      },
-      {
-        "entries": 16,
-        "merged": false,
-        "sources": [
-          "GoogleFCM"
-        ]
-      },
-      {
         "entries": 11,
         "merged": false,
         "sources": [
           "iQIYIIntl"
-        ]
-      },
-      {
-        "entries": 2,
-        "merged": false,
-        "sources": [
-          "JOOX"
         ]
       },
       {
@@ -7476,7 +8219,7 @@
         ]
       },
       {
-        "entries": 7,
+        "entries": 5,
         "merged": false,
         "sources": [
           "TeamViewer"
@@ -7541,21 +8284,21 @@
         ]
       },
       {
-        "entries": 6,
+        "entries": 1,
         "merged": false,
         "sources": [
           "AsianMedia"
         ]
       },
       {
-        "entries": 340,
+        "entries": 983,
         "merged": false,
         "sources": [
           "Cloud/CloudGlobal"
         ]
       },
       {
-        "entries": 3,
+        "entries": 18,
         "merged": false,
         "sources": [
           "Global"
@@ -7569,7 +8312,7 @@
         ]
       },
       {
-        "entries": 505,
+        "entries": 328,
         "merged": false,
         "sources": [
           "IPTVOther"
@@ -7583,26 +8326,10 @@
         ]
       },
       {
-        "entries": 33,
+        "entries": 16,
         "merged": false,
         "sources": [
           "ProxyLite"
-        ]
-      }
-    ],
-    "proxy-priority-domain": [
-      {
-        "entries": 41,
-        "merged": false,
-        "sources": [
-          "Local supplement / Anthropic"
-        ]
-      },
-      {
-        "entries": 76,
-        "merged": false,
-        "sources": [
-          "Local supplement / Primary"
         ]
       }
     ],
@@ -8413,18 +9140,287 @@
           "AdvertisingLite"
         ]
       }
+    ],
+    "video-classical": [
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Amazon",
+          "AmazonPrimeVideo",
+          "PrimeVideo"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Netflix"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Twitch"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "YouTube"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Amazon",
+          "AmazonPrimeVideo"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Disney"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "HBO",
+          "HBOUSA"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Hulu",
+          "HuluUSA",
+          "USMedia"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Netflix"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Twitch"
+        ]
+      }
+    ],
+    "video-domain": [
+      {
+        "entries": 8,
+        "merged": false,
+        "sources": [
+          "Amazon",
+          "AmazonPrimeVideo"
+        ]
+      },
+      {
+        "entries": 5,
+        "merged": false,
+        "sources": [
+          "Amazon",
+          "AmazonPrimeVideo",
+          "PrimeVideo"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "AmazonPrimeVideo"
+        ]
+      },
+      {
+        "entries": 5,
+        "merged": false,
+        "sources": [
+          "AmazonPrimeVideo",
+          "PrimeVideo"
+        ]
+      },
+      {
+        "entries": 4,
+        "merged": false,
+        "sources": [
+          "CBS",
+          "ParamountPlus",
+          "USMedia"
+        ]
+      },
+      {
+        "entries": 5,
+        "merged": false,
+        "sources": [
+          "Dailymotion"
+        ]
+      },
+      {
+        "entries": 5,
+        "merged": false,
+        "sources": [
+          "Disney"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "HBO",
+          "HBOHK",
+          "HBOUSA"
+        ]
+      },
+      {
+        "entries": 6,
+        "merged": false,
+        "sources": [
+          "HBO",
+          "HBOUSA"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "HBOAsia",
+          "HBOHK",
+          "HBOUSA"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "HBOUSA"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Hulu"
+        ]
+      },
+      {
+        "entries": 7,
+        "merged": false,
+        "sources": [
+          "Hulu",
+          "HuluUSA",
+          "USMedia"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "NBC",
+          "Peacock"
+        ]
+      },
+      {
+        "entries": 24,
+        "merged": false,
+        "sources": [
+          "Netflix"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Netflix",
+          "Speedtest"
+        ]
+      },
+      {
+        "entries": 3,
+        "merged": false,
+        "sources": [
+          "ParamountPlus"
+        ]
+      },
+      {
+        "entries": 5,
+        "merged": false,
+        "sources": [
+          "Reviewed service endpoints"
+        ]
+      },
+      {
+        "entries": 8,
+        "merged": false,
+        "sources": [
+          "Twitch"
+        ]
+      },
+      {
+        "entries": 16,
+        "merged": false,
+        "sources": [
+          "Vimeo"
+        ]
+      },
+      {
+        "entries": 170,
+        "merged": false,
+        "sources": [
+          "YouTube"
+        ]
+      }
+    ],
+    "x-classical": [
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Global"
+        ]
+      },
+      {
+        "entries": 1,
+        "merged": false,
+        "sources": [
+          "Twitter"
+        ]
+      }
+    ],
+    "x-domain": [
+      {
+        "entries": 25,
+        "merged": false,
+        "sources": [
+          "Twitter"
+        ]
+      }
     ]
   },
+  "apple_cn_group": "AppleCN",
   "apple_group": "Apple",
   "apple_routing": {
     "policy_file": "apple-routing.json",
-    "policy_sha256": "5a3af9dd09234d23c7b7d13d56300c5daa6bd6873a35a89947cbc96ff8b71900",
+    "policy_sha256": "3f7ad3b75260ff5b7bb54cf6497e810fb4f8f21576a5f9f16e734b970167626c",
     "removed_from_normal": {
-      "direct": 197,
-      "proxy": 1506
+      "china": 197,
+      "proxy": 1500
     },
     "shared_rules": [
       "DOMAIN-SUFFIX,akadns.net",
+      "DOMAIN-SUFFIX,chinaclothesstore.com",
       "DOMAIN-SUFFIX,crashlytics.com",
       "DOMAIN-SUFFIX,digicert.com"
     ]
@@ -8434,110 +9430,404 @@
     "DOMAIN-SUFFIX,time.asia.apple.com,DIRECT"
   ],
   "by_group_before_compaction": {
+    "ai": {
+      "classical": 5,
+      "domain": 255,
+      "ipcidr": 0
+    },
     "allow": {
-      "classical": 47,
-      "domain": 492,
+      "classical": 46,
+      "domain": 489,
       "ipcidr": 18
     },
     "apple": {
       "classical": 20,
-      "domain": 1726,
-      "ipcidr": 13
+      "domain": 1662,
+      "ipcidr": 292
     },
-    "direct": {
-      "classical": 28,
-      "domain": 114144,
-      "ipcidr": 21542
-    },
-    "direct-priority": {
+    "apple-cn": {
       "classical": 0,
-      "domain": 230,
-      "ipcidr": 85
+      "domain": 73,
+      "ipcidr": 0
+    },
+    "china": {
+      "classical": 28,
+      "domain": 114026,
+      "ipcidr": 21854
+    },
+    "china-priority": {
+      "classical": 0,
+      "domain": 125,
+      "ipcidr": 84
+    },
+    "foreign-cn": {
+      "classical": 0,
+      "domain": 159,
+      "ipcidr": 0
+    },
+    "game-cn": {
+      "classical": 0,
+      "domain": 61,
+      "ipcidr": 0
+    },
+    "google": {
+      "classical": 9,
+      "domain": 602,
+      "ipcidr": 40
+    },
+    "google-cn": {
+      "classical": 0,
+      "domain": 39,
+      "ipcidr": 0
+    },
+    "infra-direct": {
+      "classical": 0,
+      "domain": 88,
+      "ipcidr": 1
+    },
+    "meta": {
+      "classical": 4,
+      "domain": 548,
+      "ipcidr": 0
     },
     "microsoft": {
       "classical": 4,
-      "domain": 709,
+      "domain": 604,
+      "ipcidr": 0
+    },
+    "microsoft-cn": {
+      "classical": 0,
+      "domain": 110,
+      "ipcidr": 0
+    },
+    "priority-ai": {
+      "classical": 0,
+      "domain": 48,
+      "ipcidr": 0
+    },
+    "priority-china": {
+      "classical": 0,
+      "domain": 0,
+      "ipcidr": 0
+    },
+    "priority-proxy": {
+      "classical": 0,
+      "domain": 53,
       "ipcidr": 0
     },
     "proxy": {
-      "classical": 151,
-      "domain": 37305,
-      "ipcidr": 7078
-    },
-    "proxy-priority": {
-      "classical": 0,
-      "domain": 117,
-      "ipcidr": 0
+      "classical": 121,
+      "domain": 35249,
+      "ipcidr": 7625
     },
     "reject": {
       "classical": 278,
       "domain": 331303,
       "ipcidr": 491
+    },
+    "video": {
+      "classical": 10,
+      "domain": 285,
+      "ipcidr": 0
+    },
+    "x": {
+      "classical": 2,
+      "domain": 25,
+      "ipcidr": 0
     }
   },
   "by_group_input_count": {
-    "allow": 561,
-    "apple": 3016,
-    "direct": 399955,
-    "direct-priority": 320,
-    "microsoft": 732,
-    "proxy": 64478,
-    "proxy-priority": 117,
-    "reject": 438440
+    "ai": 449,
+    "allow": 557,
+    "apple": 3187,
+    "apple-cn": 122,
+    "china": 400518,
+    "china-priority": 345,
+    "foreign-cn": 270,
+    "game-cn": 106,
+    "google": 654,
+    "google-cn": 84,
+    "infra-direct": 100,
+    "meta": 1146,
+    "microsoft": 661,
+    "microsoft-cn": 116,
+    "priority-ai": 48,
+    "priority-proxy": 53,
+    "proxy": 60935,
+    "reject": 438440,
+    "video": 925,
+    "x": 75
   },
+  "china_group": "China",
   "classification_commit": "0b6897dc17e0c513d25449c935a9694818e32f0c",
   "classified_sources": 687,
   "domain_shard_max_rules": 35000,
   "exact_cross_group_overlaps": [
+    {
+      "exact_rule_overlap": 32,
+      "examples": [
+        "DOMAIN,anthropic-com.ghost.io",
+        "DOMAIN,anthropic.auth0.com",
+        "DOMAIN,anthropic.com.cdn.cloudflare.net",
+        "DOMAIN,servd-anthropic-website.b-cdn.net",
+        "DOMAIN-SUFFIX,anthropic.com",
+        "DOMAIN-SUFFIX,civitai.com",
+        "DOMAIN-SUFFIX,clau.de",
+        "DOMAIN-SUFFIX,claude.ai"
+      ],
+      "groups": [
+        "ai",
+        "priority-ai"
+      ]
+    },
+    {
+      "exact_rule_overlap": 2,
+      "examples": [
+        "DOMAIN-SUFFIX,dm-event.net",
+        "DOMAIN-SUFFIX,dmxleo.com"
+      ],
+      "groups": [
+        "video",
+        "reject"
+      ]
+    },
+    {
+      "exact_rule_overlap": 11,
+      "examples": [
+        "DOMAIN,alt1-mtalk.google.com",
+        "DOMAIN,alt2-mtalk.google.com",
+        "DOMAIN,alt3-mtalk.google.com",
+        "DOMAIN,alt4-mtalk.google.com",
+        "DOMAIN,alt5-mtalk.google.com",
+        "DOMAIN,alt6-mtalk.google.com",
+        "DOMAIN,alt7-mtalk.google.com",
+        "DOMAIN,alt8-mtalk.google.com"
+      ],
+      "groups": [
+        "google",
+        "allow"
+      ]
+    },
+    {
+      "exact_rule_overlap": 22,
+      "examples": [
+        "DOMAIN-SUFFIX,0emm.com",
+        "DOMAIN-SUFFIX,2mdn.net",
+        "DOMAIN-SUFFIX,admeld.com",
+        "DOMAIN-SUFFIX,admob.com",
+        "DOMAIN-SUFFIX,adsensecustomsearchads.com",
+        "DOMAIN-SUFFIX,app-analytics-services.com",
+        "DOMAIN-SUFFIX,app-measurement.com",
+        "DOMAIN-SUFFIX,apps5.oingo.com"
+      ],
+      "groups": [
+        "google",
+        "reject"
+      ]
+    },
+    {
+      "exact_rule_overlap": 2,
+      "examples": [
+        "DOMAIN,itunes.apple.com",
+        "DOMAIN-SUFFIX,icloud.com"
+      ],
+      "groups": [
+        "apple",
+        "allow"
+      ]
+    },
+    {
+      "exact_rule_overlap": 5,
+      "examples": [
+        "DOMAIN-SUFFIX,footprintdns.com",
+        "DOMAIN-SUFFIX,localytics.com",
+        "DOMAIN-SUFFIX,msads.net",
+        "DOMAIN-SUFFIX,optimizely.com",
+        "DOMAIN-SUFFIX,uservoice.com"
+      ],
+      "groups": [
+        "microsoft",
+        "reject"
+      ]
+    },
+    {
+      "exact_rule_overlap": 3,
+      "examples": [
+        "DOMAIN-SUFFIX,click-url.com",
+        "DOMAIN-SUFFIX,fbthirdpartypixel.com",
+        "DOMAIN-SUFFIX,liverail.com"
+      ],
+      "groups": [
+        "meta",
+        "reject"
+      ]
+    },
+    {
+      "exact_rule_overlap": 2,
+      "examples": [
+        "DOMAIN-SUFFIX,ads-twitter.com",
+        "DOMAIN-SUFFIX,tellapart.com"
+      ],
+      "groups": [
+        "x",
+        "reject"
+      ]
+    },
+    {
+      "exact_rule_overlap": 409,
+      "examples": [
+        "DOMAIN,156zy.suyunbo.tv",
+        "DOMAIN,1hdru-hls-otcnet.cdnvideo.ru",
+        "DOMAIN,30515.hlsplay.aodianyun.com",
+        "DOMAIN,30539.hlsplay.aodianyun.com",
+        "DOMAIN,30814.hlsplay.aodianyun.com",
+        "DOMAIN,31182.hlsplay.aodianyun.com",
+        "DOMAIN,34766.hlsplay.aodianyun.com",
+        "DOMAIN,3g.dzsm.com"
+      ],
+      "groups": [
+        "proxy",
+        "china"
+      ]
+    },
+    {
+      "exact_rule_overlap": 7,
+      "examples": [
+        "DOMAIN-SUFFIX,ant.dev",
+        "DOMAIN-SUFFIX,anthropic.team",
+        "DOMAIN-SUFFIX,antspace.dev",
+        "DOMAIN-SUFFIX,chatbotclaude.com",
+        "DOMAIN-SUFFIX,claude.dev",
+        "DOMAIN-SUFFIX,claudeacademy.com",
+        "DOMAIN-SUFFIX,claudestudio.com"
+      ],
+      "groups": [
+        "proxy",
+        "priority-ai"
+      ]
+    },
+    {
+      "exact_rule_overlap": 26,
+      "examples": [
+        "DOMAIN-SUFFIX,bitwarden.com",
+        "DOMAIN-SUFFIX,brew.sh",
+        "DOMAIN-SUFFIX,broadcom.com",
+        "DOMAIN-SUFFIX,cloudflare.com",
+        "DOMAIN-SUFFIX,debian.org",
+        "DOMAIN-SUFFIX,dmit.io",
+        "DOMAIN-SUFFIX,docker.com",
+        "DOMAIN-SUFFIX,e-hentai.org"
+      ],
+      "groups": [
+        "proxy",
+        "priority-proxy"
+      ]
+    },
+    {
+      "exact_rule_overlap": 42,
+      "examples": [
+        "DOMAIN,origin-a.akamaihd.net",
+        "DOMAIN-SUFFIX,acg.rip",
+        "DOMAIN-SUFFIX,acm.org",
+        "DOMAIN-SUFFIX,avistaz.to",
+        "DOMAIN-SUFFIX,blackwell-synergy.com",
+        "DOMAIN-SUFFIX,cabdirect.org",
+        "DOMAIN-SUFFIX,cnki.net",
+        "DOMAIN-SUFFIX,diskstation.me"
+      ],
+      "groups": [
+        "proxy",
+        "allow"
+      ]
+    },
+    {
+      "exact_rule_overlap": 229,
+      "examples": [
+        "DOMAIN,assets.adobedtm.com",
+        "DOMAIN,cdp.cloud.unity3d.com",
+        "DOMAIN,sstats.adobe.com",
+        "DOMAIN-SUFFIX,2cnt.net",
+        "DOMAIN-SUFFIX,2o7.net",
+        "DOMAIN-SUFFIX,52av.be",
+        "DOMAIN-SUFFIX,aboluowang.com",
+        "DOMAIN-SUFFIX,adbecrsl.com"
+      ],
+      "groups": [
+        "proxy",
+        "reject"
+      ]
+    },
+    {
+      "exact_rule_overlap": 15,
+      "examples": [
+        "DOMAIN-SUFFIX,2mdn-cn.net",
+        "DOMAIN-SUFFIX,admob-cn.com",
+        "DOMAIN-SUFFIX,app-measurement-cn.com",
+        "DOMAIN-SUFFIX,dartsearch-cn.net",
+        "DOMAIN-SUFFIX,doubleclick-cn.net",
+        "DOMAIN-SUFFIX,ggpht.cn",
+        "DOMAIN-SUFFIX,google-analytics-cn.com",
+        "DOMAIN-SUFFIX,googleadservices-cn.com"
+      ],
+      "groups": [
+        "google-cn",
+        "reject"
+      ]
+    },
+    {
+      "exact_rule_overlap": 3,
+      "examples": [
+        "DOMAIN-SUFFIX,ctexcel.com",
+        "DOMAIN-SUFFIX,jstor.org",
+        "DOMAIN-SUFFIX,oracle.com"
+      ],
+      "groups": [
+        "china",
+        "priority-proxy"
+      ]
+    },
+    {
+      "exact_rule_overlap": 51,
+      "examples": [
+        "DOMAIN,analytics.strava.com",
+        "DOMAIN,origin-a.akamaihd.net",
+        "DOMAIN-SUFFIX,acm.org",
+        "DOMAIN-SUFFIX,animebytes.tv",
+        "DOMAIN-SUFFIX,awesome-hd.me",
+        "DOMAIN-SUFFIX,baomitu.com",
+        "DOMAIN-SUFFIX,bootcss.com",
+        "DOMAIN-SUFFIX,broadcasthe.net"
+      ],
+      "groups": [
+        "china",
+        "allow"
+      ]
+    },
+    {
+      "exact_rule_overlap": 285,
+      "examples": [
+        "DOMAIN,apd-pcdnwxlogin.teg.tencent-cloud.net",
+        "DOMAIN,api.iplay.163.com",
+        "DOMAIN,crab.baidu.com",
+        "DOMAIN,dlswbr.baidu.com",
+        "DOMAIN,mam.netease.com",
+        "DOMAIN,nsclick.baidu.com",
+        "DOMAIN,sofire.bdstatic.com",
+        "DOMAIN,soup.v.qq.com"
+      ],
+      "groups": [
+        "china",
+        "reject"
+      ]
+    },
     {
       "exact_rule_overlap": 1,
       "examples": [
         "DOMAIN-SUFFIX,jstor.org"
       ],
       "groups": [
-        "proxy-priority",
+        "priority-proxy",
         "allow"
-      ]
-    },
-    {
-      "exact_rule_overlap": 2,
-      "examples": [
-        "DOMAIN-SUFFIX,sentry.io",
-        "DOMAIN-SUFFIX,statsigapi.net"
-      ],
-      "groups": [
-        "proxy-priority",
-        "reject"
-      ]
-    },
-    {
-      "exact_rule_overlap": 73,
-      "examples": [
-        "DOMAIN,anthropic-com.ghost.io",
-        "DOMAIN,anthropic.auth0.com",
-        "DOMAIN,anthropic.com.cdn.cloudflare.net",
-        "DOMAIN,cdn.usefathom.com",
-        "DOMAIN,servd-anthropic-website.b-cdn.net",
-        "DOMAIN-SUFFIX,ant.dev",
-        "DOMAIN-SUFFIX,anthropic.com",
-        "DOMAIN-SUFFIX,anthropic.team"
-      ],
-      "groups": [
-        "proxy-priority",
-        "proxy"
-      ]
-    },
-    {
-      "exact_rule_overlap": 4,
-      "examples": [
-        "DOMAIN-SUFFIX,ctexcel.com",
-        "DOMAIN-SUFFIX,jstor.org",
-        "DOMAIN-SUFFIX,oracle.com",
-        "DOMAIN-SUFFIX,workbuddy.ai"
-      ],
-      "groups": [
-        "proxy-priority",
-        "direct"
       ]
     },
     {
@@ -8554,150 +9844,6 @@
       "groups": [
         "allow",
         "reject"
-      ]
-    },
-    {
-      "exact_rule_overlap": 2,
-      "examples": [
-        "DOMAIN,itunes.apple.com",
-        "DOMAIN-SUFFIX,icloud.com"
-      ],
-      "groups": [
-        "allow",
-        "apple"
-      ]
-    },
-    {
-      "exact_rule_overlap": 53,
-      "examples": [
-        "DOMAIN,alt1-mtalk.google.com",
-        "DOMAIN,alt2-mtalk.google.com",
-        "DOMAIN,alt3-mtalk.google.com",
-        "DOMAIN,alt4-mtalk.google.com",
-        "DOMAIN,alt5-mtalk.google.com",
-        "DOMAIN,alt6-mtalk.google.com",
-        "DOMAIN,alt7-mtalk.google.com",
-        "DOMAIN,alt8-mtalk.google.com"
-      ],
-      "groups": [
-        "allow",
-        "proxy"
-      ]
-    },
-    {
-      "exact_rule_overlap": 51,
-      "examples": [
-        "DOMAIN,analytics.strava.com",
-        "DOMAIN,origin-a.akamaihd.net",
-        "DOMAIN-SUFFIX,acm.org",
-        "DOMAIN-SUFFIX,animebytes.tv",
-        "DOMAIN-SUFFIX,awesome-hd.me",
-        "DOMAIN-SUFFIX,baomitu.com",
-        "DOMAIN-SUFFIX,bootcss.com",
-        "DOMAIN-SUFFIX,broadcasthe.net"
-      ],
-      "groups": [
-        "allow",
-        "direct"
-      ]
-    },
-    {
-      "exact_rule_overlap": 5,
-      "examples": [
-        "DOMAIN-SUFFIX,footprintdns.com",
-        "DOMAIN-SUFFIX,localytics.com",
-        "DOMAIN-SUFFIX,msads.net",
-        "DOMAIN-SUFFIX,optimizely.com",
-        "DOMAIN-SUFFIX,uservoice.com"
-      ],
-      "groups": [
-        "reject",
-        "microsoft"
-      ]
-    },
-    {
-      "exact_rule_overlap": 273,
-      "examples": [
-        "DOMAIN,assets.adobedtm.com",
-        "DOMAIN,cdp.cloud.unity3d.com",
-        "DOMAIN,sstats.adobe.com",
-        "DOMAIN,tx2play1.douyucdn.cn",
-        "DOMAIN-SUFFIX,0emm.com",
-        "DOMAIN-SUFFIX,2cnt.net",
-        "DOMAIN-SUFFIX,2mdn-cn.net",
-        "DOMAIN-SUFFIX,2mdn.net"
-      ],
-      "groups": [
-        "reject",
-        "proxy"
-      ]
-    },
-    {
-      "exact_rule_overlap": 284,
-      "examples": [
-        "DOMAIN,apd-pcdnwxlogin.teg.tencent-cloud.net",
-        "DOMAIN,api.iplay.163.com",
-        "DOMAIN,crab.baidu.com",
-        "DOMAIN,dlswbr.baidu.com",
-        "DOMAIN,mam.netease.com",
-        "DOMAIN,nsclick.baidu.com",
-        "DOMAIN,sofire.bdstatic.com",
-        "DOMAIN,soup.v.qq.com"
-      ],
-      "groups": [
-        "reject",
-        "direct"
-      ]
-    },
-    {
-      "exact_rule_overlap": 23,
-      "examples": [
-        "DOMAIN,cache.video.iqiyi.com",
-        "DOMAIN,mobileso.bz.mgtv.com",
-        "DOMAIN,uplaypc-s-ubisoft.cdn.ubionline.com.cn",
-        "DOMAIN,xz.pphimalayanrt.com",
-        "DOMAIN-SUFFIX,cf-ns.com",
-        "DOMAIN-SUFFIX,cf-ns.net",
-        "DOMAIN-SUFFIX,cf-ns.site",
-        "DOMAIN-SUFFIX,cf-ns.tech"
-      ],
-      "groups": [
-        "direct-priority",
-        "proxy"
-      ]
-    },
-    {
-      "exact_rule_overlap": 46,
-      "examples": [
-        "DOMAIN-SUFFIX,biliapi.com",
-        "DOMAIN-SUFFIX,biliapi.net",
-        "DOMAIN-SUFFIX,bilibili.com",
-        "DOMAIN-SUFFIX,cf-ns.com",
-        "DOMAIN-SUFFIX,cf-ns.net",
-        "DOMAIN-SUFFIX,cf-ns.site",
-        "DOMAIN-SUFFIX,cf-ns.tech",
-        "DOMAIN-SUFFIX,cftest7.com"
-      ],
-      "groups": [
-        "direct-priority",
-        "direct"
-      ]
-    },
-    {
-      "exact_rule_overlap": 663,
-      "examples": [
-        "DOMAIN,156zy.suyunbo.tv",
-        "DOMAIN,1hdru-hls-otcnet.cdnvideo.ru",
-        "DOMAIN,30515.hlsplay.aodianyun.com",
-        "DOMAIN,30539.hlsplay.aodianyun.com",
-        "DOMAIN,30814.hlsplay.aodianyun.com",
-        "DOMAIN,31182.hlsplay.aodianyun.com",
-        "DOMAIN,34766.hlsplay.aodianyun.com",
-        "DOMAIN,3g.dzsm.com"
-      ],
-      "groups": [
-        "proxy",
-        "direct"
       ]
     }
   ],
@@ -8718,17 +9864,604 @@
     "STUN",
     "ZhihuAds"
   ],
-  "generated_at": "2026-12-13T20:42:26+08:00",
-  "included_exact_unique_rules_across_groups": 514323,
-  "included_rule_count_with_source_overlap": 907619,
+  "foreign_cn_group": "ForeignCN",
+  "foreign_cn_routing": {
+    "mainland_domains": {
+      "3gvod.zjgonline.com.cn": "china",
+      "4008-517-517.cn": "foreign-cn",
+      "aadrm.cn": "microsoft-cn",
+      "aboutamazon.cn": "foreign-cn",
+      "acer.com.cn": "foreign-cn",
+      "adidas.com.cn": "foreign-cn",
+      "adobedc.cn": "foreign-cn",
+      "aerogard.com.cn": "foreign-cn",
+      "airwick.com.cn": "foreign-cn",
+      "alexafund.cn": "foreign-cn",
+      "alexafund.com.cn": "foreign-cn",
+      "alphabet.com.cn": "foreign-cn",
+      "alphabet.net.cn": "foreign-cn",
+      "amazon.cn": "foreign-cn",
+      "amazonaws.com.cn": "foreign-cn",
+      "amazonbusiness.cn": "foreign-cn",
+      "amazonbusiness.com.cn": "foreign-cn",
+      "amazonchoice.cn": "foreign-cn",
+      "amazonchoice.com.cn": "foreign-cn",
+      "amazonchoices.cn": "foreign-cn",
+      "amazonchoices.com.cn": "foreign-cn",
+      "amazoninspire.cn": "foreign-cn",
+      "amazoninspire.com.cn": "foreign-cn",
+      "amazonlaunchpad.cn": "foreign-cn",
+      "amazonlaunchpad.com.cn": "foreign-cn",
+      "amazonlending.com.cn": "foreign-cn",
+      "amazonnow.cn": "foreign-cn",
+      "amazonnow.com.cn": "foreign-cn",
+      "amazonprimevideo.cn": "foreign-cn",
+      "amazonprimevideo.com.cn": "foreign-cn",
+      "amazonworkdocs.cn": "foreign-cn",
+      "amazonworkdocs.com.cn": "foreign-cn",
+      "amd.com.cn": "foreign-cn",
+      "anfutong.cn": "foreign-cn",
+      "anfutong.com.cn": "foreign-cn",
+      "aod.xjbs.com.cn": "china",
+      "aoruszone.cn": "foreign-cn",
+      "apihub-internal.cn": "microsoft-cn",
+      "apple-appstore.cn": "apple-cn",
+      "apple-dns.cn": "apple-cn",
+      "apple-dns.com.cn": "apple-cn",
+      "apple-ibooks.cn": "apple-cn",
+      "apple-icloud.cn": "apple-cn",
+      "apple-itunes.cn": "apple-cn",
+      "apple-maps.cn": "apple-cn",
+      "apple-store.cn": "apple-cn",
+      "apple.cn": "apple-cn",
+      "apple.com.cn": "apple-cn",
+      "apple.xn--fiqs8s": "apple-cn",
+      "appleappstore.cn": "apple-cn",
+      "applecenter.cn": "apple-cn",
+      "applecenter.com.cn": "apple-cn",
+      "applecomputer.cn": "apple-cn",
+      "applecomputer.com.cn": "apple-cn",
+      "appledns.cn": "apple-cn",
+      "appledns.com.cn": "apple-cn",
+      "appleicloud.cn": "apple-cn",
+      "applepaycash.cn": "apple-cn",
+      "applepaycash.com.cn": "apple-cn",
+      "applepaysupplies.cn": "apple-cn",
+      "applepaysupplies.com.cn": "apple-cn",
+      "applesiri.cn": "apple-cn",
+      "applestore.cn": "apple-cn",
+      "applestore.com.cn": "apple-cn",
+      "appletv4.cn": "apple-cn",
+      "appletv4.com.cn": "apple-cn",
+      "appserviceenvironment.cn": "microsoft-cn",
+      "appstoreapple.cn": "apple-cn",
+      "arphic.com.cn": "foreign-cn",
+      "assoc-amazon.cn": "foreign-cn",
+      "audiolive.rbc.cn": "china",
+      "azcrmc-test.cn": "microsoft-cn",
+      "azcrmc.cn": "microsoft-cn",
+      "azk8s.cn": "microsoft-cn",
+      "aznbcontent.cn": "microsoft-cn",
+      "aztask.cn": "microsoft-cn",
+      "azure-api.cn": "microsoft-cn",
+      "azure-apihub.cn": "microsoft-cn",
+      "azure-automation.cn": "microsoft-cn",
+      "azure-connectedvehicles-stage.cn": "microsoft-cn",
+      "azure-connectedvehicles.cn": "microsoft-cn",
+      "azure-devices-provisioning.cn": "microsoft-cn",
+      "azure-devices.cn": "microsoft-cn",
+      "azure-dns.cn": "microsoft-cn",
+      "azure.cn": "microsoft-cn",
+      "azurecr-test.cn": "microsoft-cn",
+      "azurecr.cn": "microsoft-cn",
+      "azurehdinsight.cn": "microsoft-cn",
+      "azureiotsuite.cn": "microsoft-cn",
+      "azuremresolver.cn": "microsoft-cn",
+      "azureprivatedns.cn": "microsoft-cn",
+      "azurerms.cn": "microsoft-cn",
+      "azuresandbox.cn": "microsoft-cn",
+      "b2clogin.cn": "microsoft-cn",
+      "b3itech.cn": "microsoft-cn",
+      "battlenet.com.cn": "game-cn",
+      "beats1.cn": "apple-cn",
+      "beats1.com.cn": "apple-cn",
+      "beats2.com.cn": "apple-cn",
+      "beats4.cn": "apple-cn",
+      "beatsbydre.com.cn": "apple-cn",
+      "beatsep.cn": "apple-cn",
+      "beibao.cn": "foreign-cn",
+      "beibao.com.cn": "foreign-cn",
+      "bestbuy.cn": "foreign-cn",
+      "bestbuy.com.cn": "foreign-cn",
+      "bing.com.cn": "microsoft-cn",
+      "biying.cn": "microsoft-cn",
+      "biying.com.cn": "microsoft-cn",
+      "blizzard.cn": "game-cn",
+      "blizzardgames.cn": "game-cn",
+      "blued.cn": "china",
+      "bluedgames.cn": "china",
+      "bluedimg.cn": "china",
+      "blzstatic.cn": "game-cn",
+      "bmw.com.cn": "foreign-cn",
+      "budimg.cn": "china",
+      "canon.cn": "foreign-cn",
+      "canon.com.cn": "foreign-cn",
+      "cczylive.chuangwanghulian.cn": "china",
+      "cegid-cloud.cn": "microsoft-cn",
+      "cftest5.cn": "foreign-cn",
+      "cftest6.cn": "foreign-cn",
+      "chinacloud-mobile.cn": "microsoft-cn",
+      "chinacloudapi.cn": "microsoft-cn",
+      "chinacloudapp.cn": "microsoft-cn",
+      "chinacloudsites.cn": "microsoft-cn",
+      "cisco.cn": "foreign-cn",
+      "cisco.com.cn": "foreign-cn",
+      "clearlinux.cn": "foreign-cn",
+      "cn-playnow.com.cn": "game-cn",
+      "cqnygl001.morequick.cn": "china",
+      "csgo.wmsj.cn": "game-cn",
+      "danlancare.cn": "china",
+      "danlanlove.cn": "china",
+      "dcocsp.cn": "foreign-cn",
+      "dell.com.cn": "foreign-cn",
+      "digicert.cn": "foreign-cn",
+      "dnsapi.cn": "china",
+      "dota2.wmsj.cn": "game-cn",
+      "dslive.grtn.cn": "china",
+      "dungeonkeeper.cn": "game-cn",
+      "dungeonkeeper.com.cn": "game-cn",
+      "duolingo.cn": "foreign-cn",
+      "dynamics.cn": "microsoft-cn",
+      "ebay.cn": "foreign-cn",
+      "ecgapp.com.cn": "apple-cn",
+      "ethereum.cn": "china",
+      "faceshift.cn": "apple-cn",
+      "file.ncntv.com.cn": "china",
+      "file.xsbnrtv.cn": "china",
+      "firefox.com.cn": "foreign-cn",
+      "flipchina.cn": "foreign-cn",
+      "founderpc.cn": "foreign-cn",
+      "futu.cn": "china",
+      "futubull.cn": "china",
+      "g.cn": "google-cn",
+      "gcbsc.v.live.baishancdnx.cn": "china",
+      "geforce.cn": "foreign-cn",
+      "ggpht.cn": "google-cn",
+      "gigabyte.cn": "foreign-cn",
+      "gkecnapps.cn": "google-cn",
+      "google.cn": "google-cn",
+      "googleapis.cn": "google-cn",
+      "googlecnapps.cn": "google-cn",
+      "gputechconf.cn": "foreign-cn",
+      "gstatic.cn": "google-cn",
+      "gstaticcnapps.cn": "google-cn",
+      "gucci.cn": "foreign-cn",
+      "haiyan.liveyun.hoge.cn": "china",
+      "hd1.91kds.cn": "china",
+      "hdinsightservices.cn": "microsoft-cn",
+      "heptio.cn": "foreign-cn",
+      "heremaps.cn": "foreign-cn",
+      "hls.hsrtv.cn": "china",
+      "hls.nntv.cn": "china",
+      "hls.weathertv.cn": "china",
+      "homepod.cn": "apple-cn",
+      "icloud-apple.cn": "apple-cn",
+      "icloud-content.com.cn": "apple-cn",
+      "icloud.cn": "apple-cn",
+      "icloud.com.cn": "apple-cn",
+      "icloud.net.cn": "apple-cn",
+      "icloudapple.cn": "apple-cn",
+      "ikea.cn": "foreign-cn",
+      "ingka-dt.cn": "foreign-cn",
+      "ingka-internal.cn": "foreign-cn",
+      "ingka-system.cn": "foreign-cn",
+      "insidear.cn": "apple-cn",
+      "intel.cn": "foreign-cn",
+      "intel.com.cn": "foreign-cn",
+      "intelrealsense.cn": "foreign-cn",
+      "iphone-8.com.cn": "apple-cn",
+      "ipod.com.cn": "apple-cn",
+      "irisdt.cn": "china",
+      "irisgw.cn": "china",
+      "itunes-apple.cn": "apple-cn",
+      "itunesapple.cn": "apple-cn",
+      "itunesradio.cn": "apple-cn",
+      "itunesradio.com.cn": "apple-cn",
+      "jiangjinlive.cbg.cn": "china",
+      "jinrieluosi.cn": "china",
+      "joinms.com.cn": "microsoft-cn",
+      "js1.amtb.cn": "china",
+      "jxgz1.jilu8.cn": "china",
+      "kaixianlive.cbg.cn": "china",
+      "kindle.cn": "foreign-cn",
+      "kindleoasis.cn": "foreign-cn",
+      "kindleoasis.com.cn": "foreign-cn",
+      "lastfm.cn": "foreign-cn",
+      "leagueoflegends.cn": "game-cn",
+      "legendofzelda.cn": "game-cn",
+      "legendofzelda.com.cn": "game-cn",
+      "licdn.cn": "foreign-cn",
+      "linkedin.cn": "foreign-cn",
+      "live-rtmp.lotustv.duolaibo.cn": "china",
+      "live.0561rtv.cn": "china",
+      "live.cn": "microsoft-cn",
+      "live.dxhmt.cn": "china",
+      "live.hd.hdbs.cn": "china",
+      "live.jmtv.com.cn": "china",
+      "live.lytv.net.cn": "china",
+      "live.nbs.cn": "china",
+      "live.pybtv.cn": "china",
+      "live.scbtv.cn": "china",
+      "live.shaoxing.com.cn": "china",
+      "live.wifizs.cn": "china",
+      "live.xtgdw.cn": "china",
+      "live1.cloud.nbtv.cn": "china",
+      "live1.hrtonline.cn": "china",
+      "live1.lytv.com.cn": "china",
+      "live2.hzitv.cn": "china",
+      "livecdn1.news.cn": "china",
+      "livephotos.cn": "apple-cn",
+      "livephotos.com.cn": "apple-cn",
+      "longbridge.cn": "china",
+      "longportapp.cn": "china",
+      "lpl.com.cn": "game-cn",
+      "lync.cn": "microsoft-cn",
+      "lzlive.vojs.cn": "china",
+      "m3u8.channel.wsrtv.com.cn": "china",
+      "macbookair.cn": "apple-cn",
+      "macbookair.com.cn": "apple-cn",
+      "magnoliaav.com.cn": "foreign-cn",
+      "mail.icloud.com.cn": "apple-cn",
+      "management-azure-devices-provisioning.cn": "microsoft-cn",
+      "management-azure-devices.cn": "microsoft-cn",
+      "mariokart.cn": "game-cn",
+      "mariokart.com.cn": "game-cn",
+      "mcdonalds.com.cn": "foreign-cn",
+      "mgmt-azure-api.cn": "microsoft-cn",
+      "microsoft-online.cn": "microsoft-cn",
+      "microsoft-online.com.cn": "microsoft-cn",
+      "microsoft-smb.cn": "microsoft-cn",
+      "microsoftazurestatus.cn": "microsoft-cn",
+      "microsoftmetrics.cn": "microsoft-cn",
+      "microsoftnews.cn": "microsoft-cn",
+      "microsoftol.com.cn": "microsoft-cn",
+      "microsoftonline-i.cn": "microsoft-cn",
+      "microsoftonline-m-i.cn": "microsoft-cn",
+      "microsoftonline-m.cn": "microsoft-cn",
+      "microsoftonline-p-i.cn": "microsoft-cn",
+      "microsoftonline-p-i.net.cn": "microsoft-cn",
+      "microsoftonline-p.cn": "microsoft-cn",
+      "microsoftonline-p.net.cn": "microsoft-cn",
+      "microsoftonline.cn": "microsoft-cn",
+      "microsoftreactor.cn": "microsoft-cn",
+      "microsoftreactor.com.cn": "microsoft-cn",
+      "microsoftstore.com.cn": "microsoft-cn",
+      "microsofttranslator-int.cn": "microsoft-cn",
+      "miitomo.com.cn": "game-cn",
+      "mmais.com.cn": "microsoft-cn",
+      "mms.ldntv.cn": "china",
+      "mncmsidlab1.cn": "microsoft-cn",
+      "movefree.cn": "foreign-cn",
+      "msappproxy.cn": "microsoft-cn",
+      "msauth.cn": "microsoft-cn",
+      "msauthimages.cn": "microsoft-cn",
+      "msftauth.cn": "microsoft-cn",
+      "msftauthimages.cn": "microsoft-cn",
+      "msftcenterone.cn": "microsoft-cn",
+      "msftcloudes.cn": "microsoft-cn",
+      "msidentity.cn": "microsoft-cn",
+      "msidlabpbmc.cn": "microsoft-cn",
+      "msminico.cn": "microsoft-cn",
+      "msminico.com.cn": "microsoft-cn",
+      "msn.cn": "microsoft-cn",
+      "msn.com.cn": "microsoft-cn",
+      "msopentech.cn": "microsoft-cn",
+      "mspil.cn": "microsoft-cn",
+      "msra.cn": "microsoft-cn",
+      "msxiaona.cn": "microsoft-cn",
+      "multiplay.cn": "foreign-cn",
+      "nanchuanlive.cbg.cn": "china",
+      "network-auth.cn": "foreign-cn",
+      "ngcdn001.cnr.cn": "china",
+      "ngcdn002.cnr.cn": "china",
+      "ngcdn003.cnr.cn": "china",
+      "ngcdn004.cnr.cn": "china",
+      "ngcdn005.cnr.cn": "china",
+      "ngcdn006.cnr.cn": "china",
+      "ngcdn007.cnr.cn": "china",
+      "ngcdn008.cnr.cn": "china",
+      "ngcdn010.cnr.cn": "china",
+      "ngcdn011.cnr.cn": "china",
+      "ngcdn012.cnr.cn": "china",
+      "ngcdn013.cnr.cn": "china",
+      "ngcdn014.cnr.cn": "china",
+      "ngcdn016.cnr.cn": "china",
+      "ngcdn017.cnr.cn": "china",
+      "ngcdn025.cnr.cn": "china",
+      "nikeinc.com.cn": "foreign-cn",
+      "nintendolabo.cn": "game-cn",
+      "nintendoswitch.cn": "game-cn",
+      "nintendoswitch.com.cn": "game-cn",
+      "nvidia.cn": "foreign-cn",
+      "o365files.cn": "microsoft-cn",
+      "office365-net.cn": "microsoft-cn",
+      "office365.cn": "microsoft-cn",
+      "officedev.cn": "microsoft-cn",
+      "officeplus.cn": "microsoft-cn",
+      "officewebapps.cn": "microsoft-cn",
+      "onmschina.cn": "microsoft-cn",
+      "openapi-quote.longbridge.cn": "china",
+      "openapi-trade.longbridge.cn": "china",
+      "openapi.longbridge.cn": "china",
+      "oreilly.com.cn": "foreign-cn",
+      "ourbluecity.cn": "china",
+      "outlook.cn": "microsoft-cn",
+      "ovi.com.cn": "foreign-cn",
+      "p2.weizan.cn": "china",
+      "paypal.com.cn": "foreign-cn",
+      "paypal.net.cn": "foreign-cn",
+      "paypal.org.cn": "foreign-cn",
+      "paypalcommunity.cn": "foreign-cn",
+      "paypalhere.cn": "foreign-cn",
+      "paypalhere.com.cn": "foreign-cn",
+      "pbiwebcontent.cn": "microsoft-cn",
+      "pengshuilive.cbg.cn": "china",
+      "pili-live-rtmp.wdit.com.cn": "china",
+      "playfabapi.cn": "microsoft-cn",
+      "powerapps.cn": "microsoft-cn",
+      "powerappsportals.cn": "microsoft-cn",
+      "powerautomate.cn": "microsoft-cn",
+      "powerbi.cn": "microsoft-cn",
+      "primeday.cn": "foreign-cn",
+      "primeday.com.cn": "foreign-cn",
+      "qceventscenter.com.cn": "foreign-cn",
+      "qualcomm.cn": "foreign-cn",
+      "qualcommventures.cn": "foreign-cn",
+      "quickconnect.cn": "foreign-cn",
+      "qxlmlive.cbg.cn": "china",
+      "reabble.cn": "china",
+      "reactorms.com.cn": "microsoft-cn",
+      "researchkit.cn": "apple-cn",
+      "researchkit.com.cn": "apple-cn",
+      "reutersagency.cn": "foreign-cn",
+      "samsungeshop.com.cn": "foreign-cn",
+      "sandisk.cn": "foreign-cn",
+      "satellitepull.cnr.cn": "china",
+      "schwab.com.cn": "foreign-cn",
+      "sharepoint.cn": "microsoft-cn",
+      "shbu.live.bestvcdn.com.cn": "china",
+      "shopee.cn": "foreign-cn",
+      "sk.cri.cn": "china",
+      "skytigris.cn": "china",
+      "snapdragon.cn": "foreign-cn",
+      "sony.cn": "game-cn",
+      "sony.com.cn": "game-cn",
+      "sonyged.com.cn": "game-cn",
+      "sonyselect.cn": "game-cn",
+      "sonyselect.com.cn": "game-cn",
+      "sonystyle.com.cn": "game-cn",
+      "source07.v.news.cn": "china",
+      "starbucks.com.cn": "foreign-cn",
+      "stream.haixitv.cn": "china",
+      "stream.hhek.cn": "china",
+      "stream.jzgbdst.cn": "china",
+      "stream.lytv.net.cn": "china",
+      "stream.nmtv.cn": "china",
+      "stream.smntv.cn": "china",
+      "stream.wfcmw.cn": "china",
+      "stream.wifizs.cn": "china",
+      "stream1.jlntv.cn": "china",
+      "stream2.xiancity.cn": "china",
+      "stream3.liveyun.hoge.cn": "china",
+      "stream3.xiancity.cn": "china",
+      "stream4.jlntv.cn": "china",
+      "stream4.liveyun.hoge.cn": "china",
+      "supermariobros.com.cn": "game-cn",
+      "supersmashbros.cn": "game-cn",
+      "supersmashbros.com.cn": "game-cn",
+      "swiftui.cn": "apple-cn",
+      "swiftui.com.cn": "apple-cn",
+      "syncshop.cn": "microsoft-cn",
+      "synology.cn": "foreign-cn",
+      "szlive.grtn.cn": "china",
+      "tesla-cdn.thron.cn": "foreign-cn",
+      "tesla.com.cn": "foreign-cn",
+      "teslamotors.cn": "foreign-cn",
+      "teslamotors.com.cn": "foreign-cn",
+      "thomsonreuters.cn": "foreign-cn",
+      "tigerbbs.cn": "china",
+      "tmpstream.hyrtv.cn": "china",
+      "tpddns.cn": "china",
+      "trafficmanager.cn": "microsoft-cn",
+      "trustcenter.cn": "microsoft-cn",
+      "tv.scwlqw.cn": "china",
+      "tvbc.com.cn": "foreign-cn",
+      "tvdrs.weblz.com.cn": "china",
+      "tvdrs.wsrtv.com.cn": "china",
+      "tx2play1.douyucdn.cn": "china",
+      "ubuntu.org.cn": "foreign-cn",
+      "unity.cn": "foreign-cn",
+      "unity3dcloud.cn": "foreign-cn",
+      "unitychina.cn": "foreign-cn",
+      "unityedu.cn": "foreign-cn",
+      "unityedu.com.cn": "foreign-cn",
+      "uplaypc-s-ubisoft.cdn.ubionline.com.cn": "game-cn",
+      "v2.91kds.cn": "china",
+      "verisign.com.cn": "foreign-cn",
+      "vfile.cfrtv.cn": "china",
+      "visa.com.cn": "foreign-cn",
+      "wanfangdata.com.cn": "china",
+      "wanzhoulive.cbg.cn": "china",
+      "webex.com.cn": "foreign-cn",
+      "windowsazure.cn": "microsoft-cn",
+      "windowsazurestatus.cn": "microsoft-cn",
+      "windowslive.cn": "microsoft-cn",
+      "winmp.cn": "microsoft-cn",
+      "www.sgmsw.cn": "china",
+      "xboxlive.cn": "game-cn",
+      "xhalive.qwmedia.cn": "china",
+      "xiaogegelive.cn": "china",
+      "xn--bnq297cix3a.cn": "foreign-cn",
+      "xn--czrs0t4phtr3a.cn": "apple-cn",
+      "xn--fiqs8sxootzz.cn": "apple-cn",
+      "xn--mts47c3w9b1qr.cn": "game-cn",
+      "xn--ohq11k7pl25iyo8a.cn": "apple-cn",
+      "xn--ztsq84g.cn": "foreign-cn",
+      "xoom.net.cn": "foreign-cn",
+      "xtracloud.cn": "foreign-cn",
+      "yahoo.cn": "foreign-cn",
+      "yamaxun.cn": "foreign-cn",
+      "yijian-app.cn": "china",
+      "z.cn": "foreign-cn",
+      "zbbf2.ahtv.cn": "china",
+      "zhijianfengyi.cn": "china"
+    },
+    "policy_file": "foreign-cn-routing.json",
+    "policy_sha256": "fedf6a983fda67a4e2d9630f7cb2d9dc073365260c29e83608f3ba04f7a86a9b",
+    "regional_rules": {
+      "DOMAIN,licdn.cn.cdn20.com": "foreign-cn",
+      "DOMAIN-SUFFIX,265.com": "google-cn",
+      "DOMAIN-SUFFIX,2mdn-cn.net": "google-cn",
+      "DOMAIN-SUFFIX,admob-cn.com": "google-cn",
+      "DOMAIN-SUFFIX,amazonaws-china.com": "foreign-cn",
+      "DOMAIN-SUFFIX,app-measurement-cn.com": "google-cn",
+      "DOMAIN-SUFFIX,biying.com": "microsoft-cn",
+      "DOMAIN-SUFFIX,dartsearch-cn.net": "google-cn",
+      "DOMAIN-SUFFIX,digicert-cn.com": "foreign-cn",
+      "DOMAIN-SUFFIX,doubleclick-cn.net": "google-cn",
+      "DOMAIN-SUFFIX,google-analytics-cn.com": "google-cn",
+      "DOMAIN-SUFFIX,googleadservices-cn.com": "google-cn",
+      "DOMAIN-SUFFIX,googleapis-cn.com": "google-cn",
+      "DOMAIN-SUFFIX,googleapps-cn.com": "google-cn",
+      "DOMAIN-SUFFIX,googleflights-cn.net": "google-cn",
+      "DOMAIN-SUFFIX,googleoptimize-cn.com": "google-cn",
+      "DOMAIN-SUFFIX,googlesyndication-cn.com": "google-cn",
+      "DOMAIN-SUFFIX,googletagmanager-cn.com": "google-cn",
+      "DOMAIN-SUFFIX,googletagservices-cn.com": "google-cn",
+      "DOMAIN-SUFFIX,googletraveladservices-cn.com": "google-cn",
+      "DOMAIN-SUFFIX,googlevads-cn.com": "google-cn",
+      "DOMAIN-SUFFIX,gstatic-cn.com": "google-cn",
+      "DOMAIN-SUFFIX,gvt1-cn.com": "google-cn",
+      "DOMAIN-SUFFIX,gvt2-cn.com": "google-cn",
+      "DOMAIN-SUFFIX,qiao-cn.com": "google-cn",
+      "DOMAIN-SUFFIX,recaptcha-cn.net": "google-cn",
+      "DOMAIN-SUFFIX,wowchina.com": "game-cn"
+    }
+  },
+  "game_cn_group": "GameCN",
+  "generated_at": "2026-12-31T15:50:28+08:00",
+  "google_cn_group": "GoogleCN",
+  "google_group": "Google",
+  "google_routing": {
+    "policy_file": "google-routing.json",
+    "policy_sha256": "455b7fc3f251ec764bc5c909b0707e5f3c1206b392f7edff33e428a811c6c6b5",
+    "removed_from_normal": {
+      "china": 38,
+      "proxy": 570
+    },
+    "shared_rules": [
+      "DOMAIN-KEYWORD,appspot",
+      "DOMAIN-KEYWORD,blogspot",
+      "DOMAIN-KEYWORD,google",
+      "DOMAIN-KEYWORD,www.google.",
+      "DOMAIN-SUFFIX,ampproject.org",
+      "DOMAIN-SUFFIX,appspot.com",
+      "DOMAIN-SUFFIX,blogspot.ae",
+      "DOMAIN-SUFFIX,blogspot.al",
+      "DOMAIN-SUFFIX,blogspot.am",
+      "DOMAIN-SUFFIX,blogspot.ba",
+      "DOMAIN-SUFFIX,blogspot.be",
+      "DOMAIN-SUFFIX,blogspot.bg",
+      "DOMAIN-SUFFIX,blogspot.bj",
+      "DOMAIN-SUFFIX,blogspot.ca",
+      "DOMAIN-SUFFIX,blogspot.cf",
+      "DOMAIN-SUFFIX,blogspot.ch",
+      "DOMAIN-SUFFIX,blogspot.cl",
+      "DOMAIN-SUFFIX,blogspot.co.at",
+      "DOMAIN-SUFFIX,blogspot.co.id",
+      "DOMAIN-SUFFIX,blogspot.co.il",
+      "DOMAIN-SUFFIX,blogspot.co.ke",
+      "DOMAIN-SUFFIX,blogspot.co.nz",
+      "DOMAIN-SUFFIX,blogspot.co.uk",
+      "DOMAIN-SUFFIX,blogspot.co.za",
+      "DOMAIN-SUFFIX,blogspot.com",
+      "DOMAIN-SUFFIX,blogspot.com.ar",
+      "DOMAIN-SUFFIX,blogspot.com.au",
+      "DOMAIN-SUFFIX,blogspot.com.br",
+      "DOMAIN-SUFFIX,blogspot.com.by",
+      "DOMAIN-SUFFIX,blogspot.com.co",
+      "DOMAIN-SUFFIX,blogspot.com.cy",
+      "DOMAIN-SUFFIX,blogspot.com.ee",
+      "DOMAIN-SUFFIX,blogspot.com.eg",
+      "DOMAIN-SUFFIX,blogspot.com.es",
+      "DOMAIN-SUFFIX,blogspot.com.mt",
+      "DOMAIN-SUFFIX,blogspot.com.ng",
+      "DOMAIN-SUFFIX,blogspot.com.tr",
+      "DOMAIN-SUFFIX,blogspot.com.uy",
+      "DOMAIN-SUFFIX,blogspot.cv",
+      "DOMAIN-SUFFIX,blogspot.cz",
+      "DOMAIN-SUFFIX,blogspot.de",
+      "DOMAIN-SUFFIX,blogspot.dk",
+      "DOMAIN-SUFFIX,blogspot.fi",
+      "DOMAIN-SUFFIX,blogspot.fr",
+      "DOMAIN-SUFFIX,blogspot.gr",
+      "DOMAIN-SUFFIX,blogspot.hk",
+      "DOMAIN-SUFFIX,blogspot.hr",
+      "DOMAIN-SUFFIX,blogspot.hu",
+      "DOMAIN-SUFFIX,blogspot.ie",
+      "DOMAIN-SUFFIX,blogspot.in",
+      "DOMAIN-SUFFIX,blogspot.is",
+      "DOMAIN-SUFFIX,blogspot.it",
+      "DOMAIN-SUFFIX,blogspot.jp",
+      "DOMAIN-SUFFIX,blogspot.kr",
+      "DOMAIN-SUFFIX,blogspot.li",
+      "DOMAIN-SUFFIX,blogspot.lt",
+      "DOMAIN-SUFFIX,blogspot.lu",
+      "DOMAIN-SUFFIX,blogspot.md",
+      "DOMAIN-SUFFIX,blogspot.mk",
+      "DOMAIN-SUFFIX,blogspot.mx",
+      "DOMAIN-SUFFIX,blogspot.my",
+      "DOMAIN-SUFFIX,blogspot.nl",
+      "DOMAIN-SUFFIX,blogspot.no",
+      "DOMAIN-SUFFIX,blogspot.pe",
+      "DOMAIN-SUFFIX,blogspot.pt",
+      "DOMAIN-SUFFIX,blogspot.qa",
+      "DOMAIN-SUFFIX,blogspot.re",
+      "DOMAIN-SUFFIX,blogspot.ro",
+      "DOMAIN-SUFFIX,blogspot.rs",
+      "DOMAIN-SUFFIX,blogspot.ru",
+      "DOMAIN-SUFFIX,blogspot.se",
+      "DOMAIN-SUFFIX,blogspot.sg",
+      "DOMAIN-SUFFIX,blogspot.si",
+      "DOMAIN-SUFFIX,blogspot.sk",
+      "DOMAIN-SUFFIX,blogspot.sn",
+      "DOMAIN-SUFFIX,blogspot.td",
+      "DOMAIN-SUFFIX,blogspot.tw",
+      "DOMAIN-SUFFIX,blogspot.ug",
+      "DOMAIN-SUFFIX,blogspot.vn",
+      "DOMAIN-SUFFIX,cloudfunctions.net",
+      "DOMAIN-SUFFIX,crashlytics.com",
+      "DOMAIN-SUFFIX,firebaseapp.com",
+      "DOMAIN-SUFFIX,firebaseio.com",
+      "DOMAIN-SUFFIX,flutterapp.com",
+      "DOMAIN-SUFFIX,gcr.io",
+      "DOMAIN-SUFFIX,page.link",
+      "DOMAIN-SUFFIX,run.app",
+      "DOMAIN-SUFFIX,txcloud.net",
+      "DOMAIN-SUFFIX,web.app",
+      "DOMAIN-SUFFIX,webpkgcache.com"
+    ]
+  },
+  "included_exact_unique_rules_across_groups": 515598,
+  "included_rule_count_with_source_overlap": 908791,
   "included_sources": 672,
   "included_unique_rule_types": {
-    "DOMAIN": 31315,
-    "DOMAIN-KEYWORD": 399,
+    "DOMAIN": 31287,
+    "DOMAIN-KEYWORD": 398,
     "DOMAIN-SUFFIX": 453419,
     "IP-ASN": 9,
-    "IP-CIDR": 22422,
-    "IP-CIDR6": 6644,
+    "IP-CIDR": 23673,
+    "IP-CIDR6": 6697,
     "PROCESS-NAME": 115
   },
   "legacy_duplicate_directories": [
@@ -8737,25 +10470,41 @@
   ],
   "local_supplement": {
     "by_group": {
+      "ai": 6,
       "allow": 0,
-      "direct": 0,
-      "direct-priority": 33,
-      "proxy": 6,
-      "proxy-priority": 117,
-      "reject": 0
+      "apple": 0,
+      "apple-cn": 9,
+      "china": 0,
+      "china-priority": 40,
+      "foreign-cn": 1,
+      "game-cn": 0,
+      "google": 0,
+      "google-cn": 1,
+      "meta": 0,
+      "microsoft": 0,
+      "microsoft-cn": 5,
+      "priority-ai": 48,
+      "priority-china": 0,
+      "priority-proxy": 53,
+      "proxy": 12,
+      "reject": 0,
+      "video": 0,
+      "x": 0
     },
-    "entry_count": 11,
+    "entry_count": 22,
     "file": "local-supplement.json",
-    "rule_count": 156,
-    "sha256": "7ea7788519e640232fd5f4de538124826dd0aee38dc6369c30b074eb6b57e386"
+    "rule_count": 175,
+    "sha256": "243d040a84f834e0773526ee6dd00fe6adc4cf392496a7af1b65413bfbc9a5f5"
   },
+  "meta_group": "Meta",
+  "microsoft_cn_group": "MicrosoftCN",
   "microsoft_group": "Microsoft",
   "microsoft_routing": {
     "policy_file": "microsoft-routing.json",
-    "policy_sha256": "64b5f010136b1b0840873204f581a69316c85ff1f599e26c4c8383d56ceb1725",
+    "policy_sha256": "09f174b7c4ab1c225681ed3dc4189da2c2357afee4b0fa4066e4323dbe51d8e6",
     "removed_from_normal": {
-      "direct": 75,
-      "proxy": 487
+      "china": 75,
+      "proxy": 485
     },
     "shared_rules": [
       "DOMAIN,api.statsig.com",
@@ -8780,9 +10529,6 @@
       "DOMAIN-SUFFIX,challenges.cloudflare.com",
       "DOMAIN-SUFFIX,chatgpt.com",
       "DOMAIN-SUFFIX,chatgpt.livekit.cloud",
-      "DOMAIN-SUFFIX,chinacloudapi.cn",
-      "DOMAIN-SUFFIX,chinacloudapp.cn",
-      "DOMAIN-SUFFIX,chinacloudsites.cn",
       "DOMAIN-SUFFIX,client-api.arkoselabs.com",
       "DOMAIN-SUFFIX,cloudapp.net",
       "DOMAIN-SUFFIX,edgesuite.net",
@@ -8803,7 +10549,6 @@
       "DOMAIN-SUFFIX,segment.io",
       "DOMAIN-SUFFIX,sentry.io",
       "DOMAIN-SUFFIX,stripe.com",
-      "DOMAIN-SUFFIX,trafficmanager.cn",
       "DOMAIN-SUFFIX,trafficmanager.net",
       "DOMAIN-SUFFIX,turn.livekit.cloud",
       "DOMAIN-SUFFIX,windows.net",
@@ -8814,38 +10559,65 @@
     ]
   },
   "notes": [
-    "Counts include cross-policy overlap; no cross-policy suffix or CIDR merging is performed.",
-    "Source annotations preserve the lexicographic order of deduplicated classical rules within each provider.",
-    "Allowlist keywords in keywords_as_suffixes and keyword_replacements become domain suffixes before compaction. reviewed_keywords lists retained substring matches.",
-    "An IP section names sources covering its whole range, or marks cross-source merging; partial overlap is not sole attribution.",
-    "Exclusion means not appending that module separately; stable aggregate files can contain overlapping or inherited rules.",
-    "PotatoChat resolving IP rules remain classical; all ipcidr providers are referenced with no-resolve.",
-    "YAML artifacts are generated offline and do not define proxy-groups; all referenced proxy and service groups must already exist in the main configuration.",
-    "Service-covered rules are removed from ordinary proxy/direct buckets; reviewed shared infrastructure stays outside service groups. Earlier priority/allow/reject exceptions remain unchanged.",
-    "Service domains precede service keywords/processes and ordinary parent domains; service CIDRs remain after all domains. New service ASN or resolving CIDR rules require review.",
-    "Runtime memory, loading latency and end-to-end Stash import have not been measured.",
+    "Mainland TLD fallback is confined to China. Reviewed foreign China sites have their own policies.",
+    "Apple, Google and Proxy CIDRs are partitioned against pinned ChinaIPs.",
+    "Counts include cross-policy overlap. Earlier layers take precedence.",
+    "Source sections describe contributing lists; exclusions omit modules as independent inputs.",
+    "An IP section names sources covering its whole range or marks cross-source merging.",
+    "All IP providers use no-resolve. Resolving IP entries remain classical.",
+    "Reviewed allow keywords are scoped through keywords_as_suffixes, keyword_replacements, and keyword_routes. reviewed_keywords lists retained substrings.",
+    "The configuration references existing Stash policies. Runtime import and memory were not measured.",
     "classified_sources, included_sources and all_sources_* count the primary upstream; ai_supplement describes the reviewed AI source. Bucket counts include all enabled sources.",
-    "local_supplement describes independently maintained domain additions. Personal proxy-priority domains precede allow/reject; other additions join existing policy buckets. No upstream dependency is added.",
-    "Large direct/reject domain sets are published in numbered files; ordered payloads and routing precedence are unchanged."
+    "local_supplement describes independently maintained domain additions. Personal priority domains precede allow, reject, and fixed DNS/NTP. Other additions join existing policy buckets. No upstream dependency is added.",
+    "Numbered China and reject domain files preserve payload order and routing precedence."
   ],
   "policy_bucket_rules_before_compaction": {
-    "allow": 557,
-    "apple": 1759,
-    "direct": 135714,
-    "direct-priority": 315,
-    "microsoft": 713,
-    "proxy": 44534,
-    "proxy-priority": 117,
-    "reject": 332072
+    "ai": 260,
+    "allow": 553,
+    "apple": 1974,
+    "apple-cn": 73,
+    "china": 135908,
+    "china-priority": 209,
+    "foreign-cn": 159,
+    "game-cn": 61,
+    "google": 651,
+    "google-cn": 39,
+    "infra-direct": 89,
+    "meta": 552,
+    "microsoft": 608,
+    "microsoft-cn": 110,
+    "priority-ai": 48,
+    "priority-china": 0,
+    "priority-proxy": 53,
+    "proxy": 42995,
+    "reject": 332072,
+    "video": 295,
+    "x": 27
   },
-  "provider_count": 32,
-  "provider_entries_after_compaction": 480763,
+  "policy_groups": {
+    "ai": "AI",
+    "apple": "Apple",
+    "apple-cn": "AppleCN",
+    "china": "China",
+    "foreign-cn": "ForeignCN",
+    "game-cn": "GameCN",
+    "google": "Google",
+    "google-cn": "GoogleCN",
+    "meta": "Meta",
+    "microsoft": "Microsoft",
+    "microsoft-cn": "MicrosoftCN",
+    "proxy": "Proxy",
+    "video": "Video",
+    "x": "X"
+  },
+  "provider_count": 51,
+  "provider_entries_after_compaction": 481672,
   "provider_shards": {
-    "direct-domain": [
-      "direct-domain-001",
-      "direct-domain-002",
-      "direct-domain-003",
-      "direct-domain-004"
+    "china-domain": [
+      "china-domain-001",
+      "china-domain-002",
+      "china-domain-003",
+      "china-domain-004"
     ],
     "reject-domain": [
       "reject-domain-001",
@@ -8861,26 +10633,41 @@
     ]
   },
   "providers": {
-    "allow-classical": 47,
-    "allow-domain": 491,
+    "ai-classical": 5,
+    "ai-domain": 244,
+    "allow-classical": 46,
+    "allow-domain": 488,
     "allow-ipcidr": 18,
     "apple-classical": 20,
-    "apple-domain": 1573,
-    "apple-ipcidr": 13,
-    "direct-classical": 28,
-    "direct-domain-001": 35000,
-    "direct-domain-002": 35000,
-    "direct-domain-003": 35000,
-    "direct-domain-004": 5682,
-    "direct-ipcidr": 12477,
-    "direct-priority-domain": 226,
-    "direct-priority-ipcidr": 85,
+    "apple-cn-domain": 71,
+    "apple-domain": 1509,
+    "apple-ipcidr": 292,
+    "china-classical": 28,
+    "china-domain-001": 35000,
+    "china-domain-002": 35000,
+    "china-domain-003": 35000,
+    "china-domain-004": 5580,
+    "china-ipcidr": 12621,
+    "china-priority-domain": 111,
+    "china-priority-ipcidr": 84,
+    "foreign-cn-domain": 159,
+    "game-cn-domain": 49,
+    "google-classical": 9,
+    "google-cn-domain": 31,
+    "google-domain": 567,
+    "google-ipcidr": 30,
+    "infra-direct-domain": 85,
+    "infra-direct-ipcidr": 1,
+    "meta-classical": 4,
+    "meta-domain": 547,
     "microsoft-classical": 4,
-    "microsoft-domain": 679,
-    "proxy-classical": 151,
-    "proxy-domain": 30562,
-    "proxy-ipcidr": 4323,
-    "proxy-priority-domain": 117,
+    "microsoft-cn-domain": 110,
+    "microsoft-domain": 572,
+    "priority-ai-domain": 48,
+    "priority-proxy-domain": 53,
+    "proxy-classical": 121,
+    "proxy-domain": 28681,
+    "proxy-ipcidr": 4902,
     "reject-classical": 278,
     "reject-domain-001": 35000,
     "reject-domain-002": 35000,
@@ -8892,16 +10679,21 @@
     "reject-domain-008": 35000,
     "reject-domain-009": 35000,
     "reject-domain-010": 3500,
-    "reject-ipcidr": 489
+    "reject-ipcidr": 489,
+    "video-classical": 10,
+    "video-domain": 278,
+    "x-classical": 2,
+    "x-domain": 25
   },
-  "proxy_group": "PROXY",
+  "proxy_group": "Proxy",
   "publication": {
     "branch": "main",
     "repository": "GavinBS/rules",
     "rules_base_url": "https://raw.githubusercontent.com/GavinBS/rules/main/rules"
   },
   "rule_order": [
-    "proxy-priority-domain",
+    "priority-ai-domain",
+    "priority-proxy-domain",
     "allow-domain",
     "allow-classical",
     "allow-ipcidr",
@@ -8917,27 +10709,47 @@
     "reject-domain-010",
     "reject-classical",
     "reject-ipcidr",
-    "direct-priority-domain",
-    "direct-priority-ipcidr",
+    "infra-direct-domain",
+    "infra-direct-ipcidr",
+    "china-priority-domain",
+    "china-priority-ipcidr",
+    "apple-cn-domain",
+    "microsoft-cn-domain",
+    "google-cn-domain",
+    "game-cn-domain",
+    "foreign-cn-domain",
+    "video-domain",
+    "ai-domain",
+    "google-domain",
     "apple-domain",
     "microsoft-domain",
+    "meta-domain",
+    "x-domain",
     "apple-classical",
     "microsoft-classical",
     "proxy-domain",
-    "direct-domain-001",
-    "direct-domain-002",
-    "direct-domain-003",
-    "direct-domain-004",
+    "china-domain-001",
+    "china-domain-002",
+    "china-domain-003",
+    "china-domain-004",
+    "video-classical",
+    "ai-classical",
+    "google-classical",
+    "meta-classical",
+    "x-classical",
     "proxy-classical",
-    "direct-classical",
+    "china-classical",
     "apple-ipcidr",
+    "google-ipcidr",
     "proxy-ipcidr",
-    "direct-ipcidr"
+    "china-ipcidr"
   ],
   "scanned_rule_directories": 689,
   "source_commit": "0b6897dc17e0c513d25449c935a9694818e32f0c",
   "source_commits": {
     "VPSDance/ai-proxy-rules": "90a2e0b38aae31065c5c48ca2c90502176473ec2",
     "blackmatrix7/ios_rule_script": "0b6897dc17e0c513d25449c935a9694818e32f0c"
-  }
+  },
+  "video_group": "Video",
+  "x_group": "X"
 }

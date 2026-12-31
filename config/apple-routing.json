@@ -12,6 +12,10 @@
     {
       "rule": "DOMAIN-SUFFIX,crashlytics.com",
       "reason": "Shared telemetry-service parent domain also listed by Google; retain ordinary routing and earlier filtering rules."
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,chinaclothesstore.com",
+      "reason": "An unrelated store domain appears in the Apple and Beats lists; preserve ordinary Proxy routing."
     }
   ]
 }

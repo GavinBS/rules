@@ -105,7 +105,7 @@ jobs:
       - name: Verify reviewed AI supplement rules and drift checks
         run: python3 -B tests/test_ai_supplement.py
 
-      - name: Verify Apple and Microsoft routing and reviewed shared rules
+      - name: Verify service routing and reviewed shared rules
         run: python3 -B tests/test_service_routing.py
 
       - name: Verify independent local supplement entries
@@ -117,12 +117,12 @@ jobs:
       - name: Verify service routing validation
         run: python3 -B tests/test_service_routing_validation.py
 
-      - name: Verify rule review summaries and workflow safeguards
+      - name: Verify rule diff review generation
         run: python3 -B tests/test_review_rule_diff.py
 
       - name: Build and validate before publishing local artifacts
         # The publisher validates in isolation before touching the listed outputs.
-        # Unclassified sources or unreviewed AI rule changes stop before push.
+        # Unclassified sources and unreviewed policy changes stop before packaging.
         run: |
           python3 -B scripts/publish_stash_rules.py \
             --source "$GITHUB_WORKSPACE/upstream/ios_rule_script/rule/Clash" \
@@ -131,12 +131,25 @@ jobs:
             --local-supplement "$GITHUB_WORKSPACE/config/local-supplement.json" \
             --apple-policy "$GITHUB_WORKSPACE/config/apple-routing.json" \
             --microsoft-policy "$GITHUB_WORKSPACE/config/microsoft-routing.json" \
+            --google-policy "$GITHUB_WORKSPACE/config/google-routing.json" \
+            --foreign-cn-policy "$GITHUB_WORKSPACE/config/foreign-cn-routing.json" \
             --output "$GITHUB_WORKSPACE" \
             --repository "$GITHUB_REPOSITORY" \
             --branch main \
-            --proxy-group PROXY \
+            --proxy-group Proxy \
             --apple-group Apple \
-            --microsoft-group Microsoft
+            --microsoft-group Microsoft \
+            --ai-group AI \
+            --video-group Video \
+            --google-group Google \
+            --meta-group Meta \
+            --x-group X \
+            --apple-cn-group AppleCN \
+            --microsoft-cn-group MicrosoftCN \
+            --google-cn-group GoogleCN \
+            --game-cn-group GameCN \
+            --foreign-cn-group ForeignCN \
+            --china-group China
 
       - name: Check routing against the new published shards
         run: python3 -B tests/test_published_routing.py
@@ -175,7 +188,7 @@ jobs:
           IOS_SHA: ${{ steps.revision.outputs.ios_sha }}
           AI_SHA: ${{ steps.revision.outputs.ai_sha }}
         run: |
-          git add -- rules/ stash.yaml README.md reports/ UPSTREAM-LICENSE.txt LICENSES/ai-proxy-rules-MIT.txt config/upstream.json
+          git add -- rules/ stash.yaml README.md docs/policy-groups.md reports/ UPSTREAM-LICENSE.txt LICENSES/ai-proxy-rules-MIT.txt config/upstream.json
           if git diff --cached --quiet; then
             echo 'has_changes=false' >> "$GITHUB_OUTPUT"
             exit 0
@@ -241,7 +254,19 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/update-artifact"
           [[ "$BUNDLE_SHA256" =~ ^[0-9a-f]{64}$ && "$SUMMARY_SHA256" =~ ^[0-9a-f]{64}$ ]]
-          printf '%s  update.bundle\n%s  pr-summary.md\n' "$BUNDLE_SHA256" "$SUMMARY_SHA256" | sha256sum --check --strict
+          python3 -I -B - <<'PY'
+          import hashlib
+          import os
+          from pathlib import Path
+
+          for filename, variable in (('update.bundle', 'BUNDLE_SHA256'), ('pr-summary.md', 'SUMMARY_SHA256')):
+              with Path(filename).open('rb') as artifact:
+                  digest = hashlib.sha256()
+                  for chunk in iter(lambda: artifact.read(1024 * 1024), b''):
+                      digest.update(chunk)
+              if digest.hexdigest() != os.environ[variable]:
+                  raise SystemExit(f'Artifact digest mismatch: {filename}')
+          PY
 
       - name: Verify the commit and allowlisted publication paths before checkout
         env:
@@ -262,14 +287,19 @@ jobs:
           import sys
 
           fixed = {
-              'stash.yaml', 'README.md', 'UPSTREAM-LICENSE.txt', 'LICENSES/ai-proxy-rules-MIT.txt',
+              'stash.yaml', 'README.md', 'docs/policy-groups.md', 'UPSTREAM-LICENSE.txt', 'LICENSES/ai-proxy-rules-MIT.txt',
               'config/upstream.json', 'reports/report.json', 'reports/publish-manifest.json',
               'reports/source-audit.json', 'reports/validation.txt',
           }
           rule = re.compile(
-              r'rules/(?:(?:allow|reject|direct-priority|proxy|direct|apple|microsoft)-(?:domain|ipcidr|classical)'
-              r'|proxy-priority-domain|(?:direct|reject)-domain-(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,}))\.yaml'
+              r'rules/(?:'
+              r'(?:allow|reject|proxy|china|apple|google)-(?:domain|ipcidr|classical)'
+              r'|(?:infra-direct|china-priority)-(?:domain|ipcidr)'
+              r'|(?:video|ai|microsoft|meta|x)-(?:domain|classical)'
+              r'|(?:priority-(?:ai|proxy|china)|(?:apple|microsoft|google|game|foreign)-cn)-domain'
+              r'|(?:china|reject)-domain-(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,}))\.yaml'
           )
+
           def diff(format_flag):
               command = ['git', 'diff', format_flag, '--no-renames', '-z', sys.argv[1], '--']
               return subprocess.check_output(command).decode('utf-8').split('\0')[:-1]

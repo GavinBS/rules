@@ -1,0 +1,14 @@
+# x-classical | 2 rules
+# Policy: X; earlier configuration rules take precedence.
+# Classical rules are deduplicated and sorted lexicographically with options preserved.
+# Generated from reviewed inputs; source sections do not imply exclusive ownership.
+# Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
+payload:
+  # Global (aggregate)
+  # Remaining entries from a broader collection.
+  # 1 rules
+  - "DOMAIN-KEYWORD,twimg"
+
+  # Twitter
+  # 1 rules
+  - "DOMAIN-KEYWORD,twitter"

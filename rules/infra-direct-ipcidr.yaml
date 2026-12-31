@@ -1,0 +1,9 @@
+# infra-direct-ipcidr | 1 rules
+# Policy: DIRECT; earlier configuration rules take precedence.
+# IP ranges; keep no-resolve on the RULE-SET reference.
+# Generated from reviewed inputs; source sections do not imply exclusive ownership.
+# Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
+payload:
+  # ChinaDNS
+  # 1 rules
+  - "1.12.12.12/32"

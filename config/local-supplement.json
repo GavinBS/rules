@@ -3,7 +3,7 @@
   "entries": [
     {
       "name": "Artificial Analysis",
-      "group": "proxy",
+      "group": "ai",
       "rules": [
         "DOMAIN-SUFFIX,artificialanalysis.ai"
       ],
@@ -15,7 +15,7 @@
     },
     {
       "name": "Context7",
-      "group": "proxy",
+      "group": "ai",
       "rules": [
         "DOMAIN-SUFFIX,context7.com"
       ],
@@ -24,6 +24,106 @@
         "https://context7.com/docs/resources/troubleshooting"
       ],
       "reviewed_on": "2026-11-27"
+    },
+    {
+      "name": "Cue",
+      "group": "ai",
+      "rules": [
+        "DOMAIN-SUFFIX,cue.im"
+      ],
+      "reason": "The Manus personal agent uses the Cue service domain for its website and help center. Use the service suffix for independent AI routing.",
+      "references": [
+        "https://cue.im/",
+        "https://help.cue.im/en/articles/17212554-what-is-cue-and-how-do-i-get-started"
+      ],
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "name": "Meta AI",
+      "group": "ai",
+      "rules": [
+        "DOMAIN,ai.facebook.com"
+      ],
+      "reason": "The AI at Meta profile identifies this exact AI research hostname under the shared Facebook parent domain.",
+      "references": [
+        "https://huggingface.co/facebook"
+      ],
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "name": "Anthropic China domain",
+      "group": "foreign-cn",
+      "rules": [
+        "DOMAIN-SUFFIX,anthropic.com.cn"
+      ],
+      "reason": "Explicit regional Anthropic domain carried by local policy.",
+      "references": [],
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "name": "Google China search domain",
+      "group": "google-cn",
+      "rules": [
+        "DOMAIN-SUFFIX,google.com.cn"
+      ],
+      "reason": "Explicit Google mainland search suffix.",
+      "references": [],
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "name": "Apple mainland endpoints",
+      "group": "apple-cn",
+      "rules": [
+        "DOMAIN,api-cn.apple-mapkit.com",
+        "DOMAIN,cdn-cn1.apple-mapkit.com",
+        "DOMAIN,cdn-cn2.apple-mapkit.com",
+        "DOMAIN,cdn-cn3.apple-mapkit.com",
+        "DOMAIN,cdn-cn4.apple-mapkit.com",
+        "DOMAIN,gsp4-cn.ls.apple.com",
+        "DOMAIN,mesu-china.apple.com.akadns.net",
+        "DOMAIN,support-china.apple-support.akadns.net",
+        "DOMAIN-SUFFIX,gsp4-cn.ls.apple.com.edgekey.net"
+      ],
+      "reason": "Reviewed regional Apple Maps, update and support endpoints.",
+      "references": [
+        "https://github.com/v2fly/domain-list-community/blob/master/data/apple",
+        "https://git.awo.design/aw/meta-rules-dat/src/branch/meta/geo/geosite/apple-cn.list"
+      ],
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "name": "Microsoft mainland endpoints",
+      "group": "microsoft-cn",
+      "rules": [
+        "DOMAIN-SUFFIX,joinms.com",
+        "DOMAIN-SUFFIX,msignitechina.com",
+        "DOMAIN-SUFFIX,msxiaobing.com",
+        "DOMAIN,dl.delivery.mp.microsoft.com",
+        "DOMAIN,tlu.dl.delivery.mp.microsoft.com"
+      ],
+      "reason": "Reviewed Microsoft China service domains and mainland update hosts from GameDownloadCN.",
+      "references": [
+        "https://icp.365jz.com/joinms.com/",
+        "https://www.whoxy.com/whois/msxiaobing.com"
+      ],
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "name": "Afdian",
+      "group": "china-priority",
+      "rules": [
+        "DOMAIN-SUFFIX,afdian.com",
+        "DOMAIN-SUFFIX,afdian.net",
+        "DOMAIN-SUFFIX,afdiancdn.com",
+        "DOMAIN-SUFFIX,ifdian.net"
+      ],
+      "reason": "Route the mainland Afdian platform domains and the CDN from the pinned Afdian source directly.",
+      "references": [
+        "https://guide.afdian.com/",
+        "https://play.google.com/store/apps/details?id=net.afdian.afdian",
+        "https://banshi.whlyj.beijing.gov.cn/publish/7444938274354348.pdf"
+      ],
+      "reviewed_on": "2026-12-30"
     },
     {
       "name": "cleanip.io",
@@ -75,7 +175,7 @@
     },
     {
       "name": "BiliBili mainland playback",
-      "group": "direct-priority",
+      "group": "china-priority",
       "rules": [
         "DOMAIN-SUFFIX,bilibili.com",
         "DOMAIN-SUFFIX,biliapi.com",
@@ -87,7 +187,7 @@
     },
     {
       "name": "Mainland video API routing",
-      "group": "direct-priority",
+      "group": "china-priority",
       "rules": [
         "DOMAIN,api.mgtv.com",
         "DOMAIN,mobileso.bz.mgtv.com",
@@ -104,7 +204,7 @@
     },
     {
       "name": "Alibaba mainland DNS and OSS",
-      "group": "direct-priority",
+      "group": "china-priority",
       "rules": [
         "DOMAIN,alidns.aliyuncs.com",
         "DOMAIN-SUFFIX,oss-cn-hangzhou.aliyuncs.com",
@@ -143,11 +243,10 @@
     },
     {
       "name": "Anthropic",
-      "group": "proxy-priority",
+      "group": "priority-ai",
       "rules": [
         "DOMAIN-SUFFIX,ant.dev",
         "DOMAIN-SUFFIX,anthropic.com",
-        "DOMAIN-SUFFIX,anthropic.com.cn",
         "DOMAIN-SUFFIX,anthropic.team",
         "DOMAIN-SUFFIX,antspace.dev",
         "DOMAIN-SUFFIX,chatbotclaude.com",
@@ -171,49 +270,70 @@
         "DOMAIN,anthropic-com.ghost.io",
         "DOMAIN,anthropic.auth0.com",
         "DOMAIN,anthropic.com.cdn.cloudflare.net",
-        "DOMAIN,browser-intake-us5-datadoghq.com",
-        "DOMAIN,cdn.growthbook.io",
-        "DOMAIN,cdn.usefathom.com",
         "DOMAIN,servd-anthropic-website.b-cdn.net",
-        "DOMAIN,storage.googleapis.com",
-        "DOMAIN-SUFFIX,intercom.io",
-        "DOMAIN-SUFFIX,intercomcdn.com",
-        "DOMAIN-SUFFIX,interface.feedback",
         "DOMAIN-SUFFIX,lcicat.org",
         "DOMAIN-SUFFIX,lcicollections.org",
         "DOMAIN-SUFFIX,mcpservertest.online",
         "DOMAIN-SUFFIX,muthos.com",
-        "DOMAIN-SUFFIX,sentry.io",
-        "DOMAIN-SUFFIX,sillylittleguy.org",
-        "DOMAIN-SUFFIX,statsigapi.net"
+        "DOMAIN-SUFFIX,sillylittleguy.org"
       ],
-      "reason": "Manually maintained Anthropic domain rules use the highest-priority selected route, before direct and filtering rules; only DOMAIN and DOMAIN-SUFFIX are included.",
+      "reason": "Personal priority for Anthropic, Claude and reviewed service endpoints.",
       "references": [],
       "reviewed_on": "2026-11-27"
     },
     {
-      "name": "Primary",
-      "group": "proxy-priority",
+      "name": "Anthropic shared dependencies",
+      "group": "proxy",
+      "rules": [
+        "DOMAIN,browser-intake-us5-datadoghq.com",
+        "DOMAIN,cdn.growthbook.io",
+        "DOMAIN,cdn.usefathom.com",
+        "DOMAIN-SUFFIX,intercom.io",
+        "DOMAIN-SUFFIX,intercomcdn.com",
+        "DOMAIN-SUFFIX,interface.feedback",
+        "DOMAIN-SUFFIX,sentry.io",
+        "DOMAIN-SUFFIX,statsigapi.net"
+      ],
+      "reason": "Shared analytics, support and feedback dependencies follow ordinary routing and filtering.",
+      "references": [],
+      "reviewed_on": "2026-11-27"
+    },
+    {
+      "name": "Personal AI",
+      "group": "priority-ai",
       "rules": [
         "DOMAIN-SUFFIX,arliai.com",
-        "DOMAIN-SUFFIX,atmeta.com",
         "DOMAIN-SUFFIX,llama.com",
         "DOMAIN-SUFFIX,llamameta.net",
         "DOMAIN-SUFFIX,meta.ai",
-        "DOMAIN-SUFFIX,meta.com",
         "DOMAIN-SUFFIX,metaaiusercontent.com",
         "DOMAIN-SUFFIX,metaaivm.com",
         "DOMAIN-SUFFIX,muse.ai",
+        "DOMAIN-SUFFIX,civitai.com",
+        "DOMAIN-SUFFIX,civitai.red",
+        "DOMAIN-SUFFIX,comfy.org",
+        "DOMAIN-SUFFIX,cursor.com",
+        "DOMAIN-SUFFIX,cursor.sh",
+        "DOMAIN-SUFFIX,grok.com",
+        "DOMAIN-SUFFIX,huggingface.co",
+        "DOMAIN-SUFFIX,runpod.io",
+        "DOMAIN-SUFFIX,venice.ai",
+        "DOMAIN-SUFFIX,x.ai"
+      ],
+      "reason": "Personal priority for reviewed overseas AI and related tools.",
+      "references": [],
+      "reviewed_on": "2026-11-27",
+      "source_comment": false
+    },
+    {
+      "name": "Primary",
+      "group": "priority-proxy",
+      "rules": [
         "DOMAIN-SUFFIX,bitwarden.com",
         "DOMAIN-SUFFIX,brew.sh",
         "DOMAIN-SUFFIX,broadcom.com",
-        "DOMAIN-SUFFIX,civitai.com",
-        "DOMAIN-SUFFIX,civitai.red",
         "DOMAIN-SUFFIX,cloudflare.com",
-        "DOMAIN-SUFFIX,comfy.org",
         "DOMAIN-SUFFIX,ctexcel.com",
-        "DOMAIN-SUFFIX,cursor.com",
-        "DOMAIN-SUFFIX,cursor.sh",
         "DOMAIN-SUFFIX,debian.org",
         "DOMAIN-SUFFIX,dbeaver.io",
         "DOMAIN-SUFFIX,dbeaver.com",
@@ -232,10 +352,7 @@
         "DOMAIN-SUFFIX,freedownloadmanager.org",
         "DOMAIN-SUFFIX,fcix.net",
         "DOMAIN-SUFFIX,giffgaff.com",
-        "DOMAIN-SUFFIX,grok.com",
         "DOMAIN-SUFFIX,guatizi.com",
-        "DOMAIN-SUFFIX,huangguoai.com",
-        "DOMAIN-SUFFIX,huggingface.co",
         "DOMAIN-SUFFIX,immersivetranslate.com",
         "DOMAIN-SUFFIX,ip.me",
         "DOMAIN-SUFFIX,jable.tv",
@@ -243,7 +360,6 @@
         "DOMAIN-SUFFIX,joeyblog.net",
         "DOMAIN-SUFFIX,jstor.org",
         "DOMAIN-SUFFIX,link.com",
-        "DOMAIN-SUFFIX,linux.do",
         "DOMAIN-SUFFIX,meiguodizhi.com",
         "DOMAIN-SUFFIX,mullvad.net",
         "DOMAIN-SUFFIX,multilogin.com",
@@ -254,28 +370,49 @@
         "DOMAIN-SUFFIX,osuosl.org",
         "DOMAIN-SUFFIX,oyunfor.com",
         "DOMAIN-SUFFIX,proton.me",
-        "DOMAIN-SUFFIX,runpod.io",
         "DOMAIN-SUFFIX,sexlikereal.com",
         "DOMAIN-SUFFIX,steamcommunity.com",
         "DOMAIN-SUFFIX,teampowered.com",
         "DOMAIN-SUFFIX,themoviedb.org",
         "DOMAIN-SUFFIX,tinymediamanager.org",
         "DOMAIN-SUFFIX,vultr.com",
-        "DOMAIN-SUFFIX,venice.ai",
         "DOMAIN-SUFFIX,whatismyipaddress.com",
         "DOMAIN-SUFFIX,who.is",
-        "DOMAIN-SUFFIX,workbuddy.ai",
-        "DOMAIN-SUFFIX,x.ai",
-        "DOMAIN-SUFFIX,x.com",
         "DOMAIN-SUFFIX,xvideos.com",
         "DOMAIN-SUFFIX,y-too.net",
         "DOMAIN-SUFFIX,yfamilys.com",
         "DOMAIN-SUFFIX,zgovps.com"
       ],
-      "reason": "Manually maintained Primary domain rules use the highest-priority selected route, before direct and filtering rules; only DOMAIN and DOMAIN-SUFFIX are included.",
+      "reason": "Personal priority for selected overseas domains.",
       "references": [],
       "reviewed_on": "2026-11-27",
       "source_comment": false
+    },
+    {
+      "name": "Domestic personal domains",
+      "group": "china-priority",
+      "rules": [
+        "DOMAIN-SUFFIX,huangguoai.com",
+        "DOMAIN-SUFFIX,linux.do",
+        "DOMAIN-SUFFIX,workbuddy.ai"
+      ],
+      "reason": "Domestic AI and community domains use the early China policy.",
+      "references": [],
+      "reviewed_on": "2026-11-27",
+      "source_comment": false
+    },
+    {
+      "name": "Google Colab",
+      "group": "ai",
+      "rules": [
+        "DOMAIN-SUFFIX,colab.research.google.com",
+        "DOMAIN-SUFFIX,colab.google"
+      ],
+      "reason": "Colab notebooks use these service-specific hostnames ahead of the Google core suffix.",
+      "references": [
+        "https://colab.research.google.com/"
+      ],
+      "reviewed_on": "2026-12-31"
     }
   ]
 }

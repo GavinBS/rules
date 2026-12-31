@@ -1,0 +1,30 @@
+# google-classical | 9 rules
+# Policy: Google; earlier configuration rules take precedence.
+# Classical rules are deduplicated and sorted lexicographically with options preserved.
+# Generated from reviewed inputs; source sections do not imply exclusive ownership.
+# Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
+payload:
+  # Google
+  # 1 rules
+  - "DOMAIN-KEYWORD,gmail"
+
+  # Chromecast
+  # 1 rules
+  - "DOMAIN-KEYWORD,pa.google"
+
+  # Google
+  # 1 rules
+  - "DOMAIN-KEYWORD,recaptcha"
+
+  # Google / GoogleDrive (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "PROCESS-NAME,BackupandSync"
+
+  # Google
+  # 5 rules
+  - "PROCESS-NAME,GoogleDriveFS.exe"
+  - "PROCESS-NAME,com.android.vending"
+  - "PROCESS-NAME,com.google.android.gms"
+  - "PROCESS-NAME,com.google.android.gsf"
+  - "PROCESS-NAME,com.google.android.play.games"

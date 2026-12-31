@@ -8,6 +8,7 @@ import json
 import re
 
 DEFAULT_MAX_RULES = 35_000
+PUBLICATION_DOMAIN_SETS = ('china-domain', 'reject-domain')
 SHARD_WARNING_PERCENT = 85
 _NAME = re.compile(r'[a-z][a-z0-9-]*-domain\Z')
 _SECTION_COUNT = re.compile(rb'  # ([1-9][0-9]*) rules\n\Z')

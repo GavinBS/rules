@@ -1,0 +1,49 @@
+# video-classical | 10 rules
+# Policy: Video; earlier configuration rules take precedence.
+# Classical rules are deduplicated and sorted lexicographically with options preserved.
+# Generated from reviewed inputs; source sections do not imply exclusive ownership.
+# Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
+payload:
+  # Amazon / AmazonPrimeVideo / PrimeVideo (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "DOMAIN-KEYWORD,avoddashs"
+
+  # Netflix
+  # 1 rules
+  - "DOMAIN-KEYWORD,netflixdnstest"
+
+  # Twitch
+  # 1 rules
+  - "DOMAIN-KEYWORD,ttvnw"
+
+  # YouTube
+  # 1 rules
+  - "DOMAIN-KEYWORD,youtube"
+
+  # Amazon / AmazonPrimeVideo (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "PROCESS-NAME,com.amazon.avod.thirdpartyclient"
+
+  # Disney
+  # 1 rules
+  - "PROCESS-NAME,com.disney.disneyplus"
+
+  # HBO / HBOUSA (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "PROCESS-NAME,com.hbo.hbonow"
+
+  # Hulu / HuluUSA / USMedia (shared sources)
+  # Present in each listed source.
+  # 1 rules
+  - "PROCESS-NAME,com.hulu.plus"
+
+  # Netflix
+  # 1 rules
+  - "PROCESS-NAME,com.netflix.mediaclient"
+
+  # Twitch
+  # 1 rules
+  - "PROCESS-NAME,tv.twitch.android.app"

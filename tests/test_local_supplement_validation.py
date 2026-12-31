@@ -128,19 +128,19 @@ class LocalSupplementValidationTests(unittest.TestCase):
         self.assertTrue(all(not rules for rules in raw.values()))
 
     def test_cross_group_domain_overlap_is_rejected(self):
-        self.entries.append(dict(self.entries[0], name='Other service', group='direct',
+        self.entries.append(dict(self.entries[0], name='Other service', group='china',
                                  rules=['DOMAIN,api.one.example']))
         self.fixture()
         with self.assertRaisesRegex(AssertionError, 'Conflicting local supplement groups'):
             self.validate()
 
     def test_personal_proxy_group_and_hidden_source_comment_keep_audit(self):
-        self.entries[0].update(group='proxy-priority', source_comment=False)
+        self.entries[0].update(group='priority-proxy', source_comment=False)
         self.fixture()
-        self.payloads = {'proxy-priority-domain': ['+.one.example', 'api.two.example']}
-        self.report['annotation_sections']['proxy-priority-domain'] = self.report['annotation_sections'].pop('proxy-domain')
+        self.payloads = {'priority-proxy-domain': ['+.one.example', 'api.two.example']}
+        self.report['annotation_sections']['priority-proxy-domain'] = self.report['annotation_sections'].pop('proxy-domain')
         raw = self.validate()
-        self.assertEqual(raw['proxy-priority'], set(self.entries[0]['rules']))
+        self.assertEqual(raw['priority-proxy'], set(self.entries[0]['rules']))
         self.assertEqual(raw['proxy'], set())
         self.assertIs(self.audit[0]['source_comment'], False)
         mutated = deepcopy(self.audit)

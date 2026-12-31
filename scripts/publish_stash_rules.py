@@ -20,17 +20,30 @@ import sys
 import tempfile
 from urllib.parse import quote
 
-from domain_shards import DEFAULT_MAX_RULES, shard_capacity_warnings, split_annotation_sections, split_domain_file
+from build_stash_rules import (
+    LEGACY_RULE_OUTPUTS, POLICY_DEFAULTS, POLICY_GUIDE, RULE_ORDER, add_policy_arguments, render_policy_guide,
+)
+from service_routing import read_policy_json
+from domain_shards import (
+    DEFAULT_MAX_RULES, PUBLICATION_DOMAIN_SETS, shard_capacity_warnings,
+    split_annotation_sections, split_domain_file,
+)
 
 WORKSPACE = Path(__file__).resolve().parents[1]
 MANIFEST = 'reports/publish-manifest.json'
 REPORT = 'reports/report.json'
+SHARD_NUMBER = r'(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,})'
+CURRENT_RULES = {f'rules/{group}-{behavior}.yaml' for group, behavior in RULE_ORDER}
+CURRENT_RULE_PATTERN = '|'.join(map(re.escape, sorted(CURRENT_RULES))) + (
+    rf'|rules/(?:china|reject)-domain-{SHARD_NUMBER}\.yaml'
+)
+CURRENT_RULE_FILE = re.compile(rf'(?:{CURRENT_RULE_PATTERN})\Z')
 RULE_FILE = re.compile(
-    r'rules/(?:(?:allow|reject|direct-priority|proxy|direct|apple|microsoft)-(?:domain|ipcidr|classical)'
-    r'|proxy-priority-domain|(?:direct|reject)-domain-(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,}))\.yaml\Z'
+    rf'(?:{CURRENT_RULE_PATTERN}|' + '|'.join(map(re.escape, sorted(LEGACY_RULE_OUTPUTS)))
+    + rf'|rules/direct-domain-{SHARD_NUMBER}\.yaml)\Z'
 )
 FIXED_FILES = {MANIFEST, REPORT, 'reports/source-audit.json', 'reports/validation.txt',
-               'stash.yaml', 'README.md', 'UPSTREAM-LICENSE.txt', 'LICENSES/ai-proxy-rules-MIT.txt'}
+               'stash.yaml', 'README.md', POLICY_GUIDE, 'UPSTREAM-LICENSE.txt', 'LICENSES/ai-proxy-rules-MIT.txt'}
 RUBY_CONFIG_READER = "require 'yaml'; require 'json'; puts JSON.generate(ARGV.map { |p| YAML.safe_load(File.read(p)) })"
 RUBY_SHARD_READER = r'''
 require 'yaml'
@@ -139,7 +152,7 @@ def shard_publication(files, report, base_url, max_rules=DEFAULT_MAX_RULES):
     """Split the two largest domain buckets only at the publication boundary."""
     originals, shards = {}, {}
     before = files['stash.yaml']
-    for name in ('direct-domain', 'reject-domain'):
+    for name in PUBLICATION_DOMAIN_SETS:
         relative = f'rules/{name}.yaml'
         if relative not in files:
             continue
@@ -150,6 +163,8 @@ def shard_publication(files, report, base_url, max_rules=DEFAULT_MAX_RULES):
         shards[name] = [part for part, _ in parts]
         for part, content in parts:
             files[f'rules/{part}.yaml'] = content
+    report['provider_shards'] = shards
+    report['domain_shard_max_rules'] = max_rules
     if not shards:
         return
     files['stash.yaml'] = expand_shard_config(before, shards, base_url)
@@ -162,9 +177,7 @@ def shard_publication(files, report, base_url, max_rules=DEFAULT_MAX_RULES):
     for name, parts in shards.items():
         sections = split_annotation_sections(report['annotation_sections'].pop(name), [counts[part] for part in parts])
         report['annotation_sections'].update(zip(parts, sections))
-    report['provider_shards'] = shards
-    report['domain_shard_max_rules'] = max_rules
-    report['notes'].append('Large direct/reject domain sets are published in numbered files; ordered payloads and routing precedence are unchanged.')
+    report['notes'].append('Numbered China and reject domain files preserve payload order and routing precedence.')
     files['reports/validation.txt'] += (
         f'PASS publication shards: {len(counts)} files from {len(shards)} domain sets; '
         f'each <= {max_rules} rules; ordered payloads and routing preserved.\n'
@@ -222,7 +235,7 @@ def prior_managed_files(output):
     path = managed_path(output, MANIFEST)
     if not path.exists():
         return {}
-    manifest = json.loads(path.read_text())
+    manifest, _ = read_policy_json(path)
     if (not isinstance(manifest, dict) or manifest.get('schema_version') != 1
             or not isinstance(manifest.get('files'), dict)):
         raise ValueError('Unrecognized publication manifest; inspect it before rebuilding')
@@ -278,6 +291,7 @@ def assemble_publication(stage, output, repository, branch, validation, domain_m
         print(warning, file=sys.stderr)
         files['reports/validation.txt'] += (warning + '\n').encode('utf-8')
     files['README.md'] = config_readme(files['stash.yaml'])
+    files[POLICY_GUIDE] = render_policy_guide(report)
     for relative in files:
         managed_path(output, relative)
 
@@ -327,6 +341,9 @@ def verified_stale_path(output, relative, expected_hash):
 
 def apply_publication(output, files, check=False):
     previous = prior_managed_files(output)
+    for relative in files:
+        if relative not in FIXED_FILES and not CURRENT_RULE_FILE.fullmatch(relative):
+            raise ValueError(f'Not a current publication path: {relative!r}')
     # Validate every target and stale path before writing even the first file.
     paths = {relative: managed_path(output, relative) for relative in files.keys() | previous.keys()}
     new_paths = files.keys() - previous.keys() - {MANIFEST}
@@ -372,11 +389,14 @@ def publish(args):
         # Preserve final policy path components so readers can reject symlinks.
         common.extend(['--ai-source', str(args.ai_source.absolute()), '--ai-policy', str(args.ai_policy.absolute())])
         common.extend(['--local-supplement', str(args.local_supplement.absolute())])
-        common.extend(['--apple-policy', str(args.apple_policy.absolute()), '--apple-group', args.apple_group])
-        common.extend(['--microsoft-policy', str(args.microsoft_policy.absolute()), '--microsoft-group', args.microsoft_group])
+        for group in ('apple', 'microsoft', 'google', 'foreign-cn'):
+            path = getattr(args, group.replace('-', '_') + '_policy')
+            common.extend([f'--{group}-policy', str(path.absolute())])
+        for group in POLICY_DEFAULTS:
+            common.extend([f'--{group}-group', getattr(args, group.replace('-', '_') + '_group')])
         subprocess.run(
             [sys.executable, '-B', str(WORKSPACE / 'scripts/build_stash_rules.py'), *common,
-             '--proxy-group', args.proxy_group, '--base-url', base_url],
+             '--base-url', base_url],
             check=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
         )
         checked = subprocess.run(
@@ -399,15 +419,11 @@ def main():
     parser.add_argument('--ai-source', type=Path, default=WORKSPACE / 'upstream/ai-proxy-rules')
     parser.add_argument('--ai-policy', type=Path, default=WORKSPACE / 'config/ai-supplement.json')
     parser.add_argument('--local-supplement', type=Path, default=WORKSPACE / 'config/local-supplement.json')
-    parser.add_argument('--apple-policy', type=Path, default=WORKSPACE / 'config/apple-routing.json')
-    parser.add_argument('--microsoft-policy', type=Path, default=WORKSPACE / 'config/microsoft-routing.json')
     parser.add_argument('--classification', type=Path, default=WORKSPACE / 'config/source-classification.json')
     parser.add_argument('--output', type=Path, default=WORKSPACE)
     parser.add_argument('--repository', default='GavinBS/rules')
     parser.add_argument('--branch', default='main')
-    parser.add_argument('--proxy-group', default='PROXY')
-    parser.add_argument('--apple-group', default='Apple')
-    parser.add_argument('--microsoft-group', default='Microsoft')
+    add_policy_arguments(parser)
     parser.add_argument('--check', action='store_true', help='Verify published files without writing or deleting anything')
     args = parser.parse_args()
     try:

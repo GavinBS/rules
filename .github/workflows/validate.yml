@@ -15,6 +15,8 @@ name: Validate published rules
       - 'config/local-supplement.json'
       - 'config/apple-routing.json'
       - 'config/microsoft-routing.json'
+      - 'config/google-routing.json'
+      - 'config/foreign-cn-routing.json'
       - 'config/upstream.json'
       - 'rules/**'
       - 'stash.yaml'
@@ -34,6 +36,8 @@ name: Validate published rules
       - 'config/local-supplement.json'
       - 'config/apple-routing.json'
       - 'config/microsoft-routing.json'
+      - 'config/google-routing.json'
+      - 'config/foreign-cn-routing.json'
       - 'config/upstream.json'
       - 'rules/**'
       - 'stash.yaml'
@@ -133,7 +137,7 @@ jobs:
       - name: Verify reviewed AI supplement rules and drift checks
         run: python3 -B tests/test_ai_supplement.py
 
-      - name: Verify Apple and Microsoft routing and reviewed shared rules
+      - name: Verify service routing and reviewed shared rules
         run: python3 -B tests/test_service_routing.py
 
       - name: Verify independent local supplement entries
@@ -145,7 +149,7 @@ jobs:
       - name: Verify service routing validation
         run: python3 -B tests/test_service_routing_validation.py
 
-      - name: Verify rule review summaries and workflow safeguards
+      - name: Verify rule diff review generation
         run: python3 -B tests/test_review_rule_diff.py
 
       - name: Rebuild, independently validate, and compare published files
@@ -164,12 +168,25 @@ jobs:
             --local-supplement "$GITHUB_WORKSPACE/config/local-supplement.json" \
             --apple-policy "$GITHUB_WORKSPACE/config/apple-routing.json" \
             --microsoft-policy "$GITHUB_WORKSPACE/config/microsoft-routing.json" \
+            --google-policy "$GITHUB_WORKSPACE/config/google-routing.json" \
+            --foreign-cn-policy "$GITHUB_WORKSPACE/config/foreign-cn-routing.json" \
             --output "$GITHUB_WORKSPACE" \
             --repository "$GITHUB_REPOSITORY" \
             --branch main \
-            --proxy-group PROXY \
+            --proxy-group Proxy \
             --apple-group Apple \
             --microsoft-group Microsoft \
+            --ai-group AI \
+            --video-group Video \
+            --google-group Google \
+            --meta-group Meta \
+            --x-group X \
+            --apple-cn-group AppleCN \
+            --microsoft-cn-group MicrosoftCN \
+            --google-cn-group GoogleCN \
+            --game-cn-group GameCN \
+            --foreign-cn-group ForeignCN \
+            --china-group China \
             --check
 
       - name: Check routing against the published shards

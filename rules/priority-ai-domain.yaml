@@ -1,0 +1,59 @@
+# priority-ai-domain | 48 rules
+# Policy: AI; earlier configuration rules take precedence.
+# +.name includes the domain and its subdomains; plain names match exactly.
+# Generated from reviewed inputs; source sections do not imply exclusive ownership.
+# Maintained in config/local-supplement.json.
+payload:
+  # Anthropic
+  # 31 rules
+  - "+.ant.dev"
+  - "+.anthropic.com"
+  - "+.anthropic.team"
+  - "+.antspace.dev"
+  - "+.chatbotclaude.com"
+  - "+.clau.de"
+  - "+.claude.ai"
+  - "+.claude.app"
+  - "+.claude.com"
+  - "+.claude.dev"
+  - "+.claude.new"
+  - "+.claude.site"
+  - "+.claudeacademy.com"
+  - "+.claudemcpclient.com"
+  - "+.claudemcpcontent.com"
+  - "+.claudepages.dev"
+  - "+.claudestudio.com"
+  - "+.claudeusercontent.com"
+  - "+.lcicat.org"
+  - "+.lcicollections.org"
+  - "+.mcpservertest.online"
+  - "+.modelcontextprotocol.com"
+  - "+.modelcontextprotocol.io"
+  - "+.modelcontextprotocol.net"
+  - "+.modelcontextprotocol.org"
+  - "+.muthos.com"
+  - "+.sillylittleguy.org"
+  - "anthropic-com.ghost.io"
+  - "anthropic.auth0.com"
+  - "anthropic.com.cdn.cloudflare.net"
+  - "servd-anthropic-website.b-cdn.net"
+
+  # Personal AI
+  # 17 rules
+  - "+.arliai.com"
+  - "+.civitai.com"
+  - "+.civitai.red"
+  - "+.comfy.org"
+  - "+.cursor.com"
+  - "+.cursor.sh"
+  - "+.grok.com"
+  - "+.huggingface.co"
+  - "+.llama.com"
+  - "+.llamameta.net"
+  - "+.meta.ai"
+  - "+.metaaiusercontent.com"
+  - "+.metaaivm.com"
+  - "+.muse.ai"
+  - "+.runpod.io"
+  - "+.venice.ai"
+  - "+.x.ai"

@@ -44,7 +44,7 @@ def publication(root, revision='a'):
     rules(root, 'proxy-domain', 'test.example')
     write(root, 'UPSTREAM-LICENSE.txt', 'primary license\n')
     write(root, 'LICENSES/ai-proxy-rules-MIT.txt', 'AI license\n')
-    for name in ('README.md', 'stash.yaml'):
+    for name in ('README.md', 'stash.yaml', 'docs/policy-groups.md'):
         write(root, name, 'publication\n')
 
 
@@ -97,15 +97,19 @@ class ReviewTests(unittest.TestCase):
             'allow-domain': ('one.example', 'two.example'),
             'allow-classical': ('PROCESS-NAME,first', 'PROCESS-NAME,second'),
             'allow-ipcidr': ('192.0.2.0/24', '198.51.100.0/24'),
-            'direct-priority-domain': ('old.example', 'new.example'),
-            'direct-priority-ipcidr': ('2001:db8::/48', '2001:db8:1::/48'),
-            'proxy-priority-domain': ('+.before.example', '+.after.example'),
+            'infra-direct-domain': ('old.example', 'new.example'),
+            'infra-direct-ipcidr': ('2001:db8::/48', '2001:db8:1::/48'),
+            'priority-proxy-domain': ('+.before.example', '+.after.example'),
+            'priority-ai-domain': ('old-ai.example', 'new-ai.example'),
+            'priority-china-domain': ('old-cn.example', 'new-cn.example'),
+            'china-priority-domain': ('old-priority.example', 'new-priority.example'),
+            'china-priority-ipcidr': ('203.0.113.0/25', '203.0.113.128/25'),
         }
         for name, (old, new) in buckets.items():
             rules(self.base, name, old)
             rules(self.new, name, new)
         body = self.summary()
-        self.assertIn('Security-sensitive buckets changed (6)', body)
+        self.assertIn('Security-sensitive buckets changed (10)', body)
         for name, (old, new) in buckets.items():
             with self.subTest(name=name):
                 section = body.split(f'`rules/{name}.yaml`')[1].split('\n##')[0]
@@ -149,9 +153,9 @@ class ReviewTests(unittest.TestCase):
 
         for root, sha in ((self.base, 'a'), (self.new, 'b')):
             rows = [source('Normal', 'proxy', sha), source('Allowed', 'allow', sha),
-                    source('Stable', 'allow', 'a'), source('Priority', 'proxy-priority', sha),
-                    source('Direct', 'direct-priority', sha), {'repository': AI, 'sha256': sha * 64},
-                    source('Old' if root == self.base else 'New', 'direct', sha)]
+                    source('Stable', 'allow', 'a'), source('Priority', 'priority-proxy', sha),
+                    source('Direct', 'infra-direct', sha), {'repository': AI, 'sha256': sha * 64},
+                    source('Old' if root == self.base else 'New', 'china', sha)]
             write(root, 'reports/source-audit.json', rows)
         body = self.summary()
         self.assertIn(f'`{PRIMARY}` `aaaaaaaaaaaa` -> `bbbbbbbbbbbb`', body)
@@ -162,21 +166,42 @@ class ReviewTests(unittest.TestCase):
         for directory in ('Stable', 'Normal'):
             self.assertNotIn(directory, body)
 
+    def test_reports_group_only_moves_and_guide_changes(self):
+        for root, group in ((self.base, 'direct-priority'), (self.new, 'infra-direct')):
+            write(root, 'reports/source-audit.json', [
+                dict(repository=PRIMARY, directory='NTPService', effective_group=group, sha256='a' * 64),
+            ])
+        for before, after, action in ((None, 'guide', 'Added'), ('old', 'new', 'Modified'), ('guide', None, 'Removed')):
+            with self.subTest(action=action):
+                for root, value in ((self.base, before), (self.new, after)):
+                    if value is None:
+                        (root / 'docs/policy-groups.md').unlink(missing_ok=True)
+                    else:
+                        write(root, 'docs/policy-groups.md', value)
+                summary = self.summary()
+                self.assertIn(f'Changed `{PRIMARY}/NTPService` (`infra-direct`)', summary)
+                self.assertIn(f'{action} `docs/policy-groups.md`', summary)
+                if action == 'Added':
+                    base = commit_snapshot(self.base)
+                    result = subprocess.run([sys.executable, '-B', SCRIPT, '--base', base, '--head', self.new,
+                                             '--repo', self.base], check=True, capture_output=True, text=True)
+                    self.assertEqual(result.stdout, summary)
+
     def test_shard_layout_count_deltas_and_last_shard_capacity(self):
-        for root, last, count in ((self.base, 'direct-domain-002', 40), (self.new, 'direct-domain-003', 85)):
+        for root, last, count in ((self.base, 'china-domain-002', 40), (self.new, 'china-domain-003', 85)):
             write(root, 'reports/report.json', {
-                'providers': {'direct-domain-001': 100, last: count, 'proxy-domain': 100 - count},
+                'providers': {'china-domain-001': 100, last: count, 'proxy-domain': 100 - count},
                 'domain_shard_max_rules': 100,
-                'provider_shards': {'direct-domain': ['direct-domain-001', last]},
+                'provider_shards': {'china-domain': ['china-domain-001', last]},
             })
         body = self.summary()
         self.assertIn('`proxy-domain` 60 -> 15 (-45)', body)
-        self.assertIn('`direct-domain-003` 0 -> 85 (+85)', body)
+        self.assertIn('`china-domain-003` 0 -> 85 (+85)', body)
         self.assertIn('Shard layout changed (1 added, 1 removed)', body)
-        self.assertIn('Removed `rules/direct-domain-002.yaml`', body)
-        self.assertIn('Added `rules/direct-domain-003.yaml`', body)
-        self.assertIn('direct-domain-003 has 85/100 rules', body)
-        self.assertNotIn('direct-domain-001 has', body)
+        self.assertIn('Removed `rules/china-domain-002.yaml`', body)
+        self.assertIn('Added `rules/china-domain-003.yaml`', body)
+        self.assertIn('china-domain-003 has 85/100 rules', body)
+        self.assertNotIn('china-domain-001 has', body)
 
     def test_truncation_is_sorted_per_section_and_bounds_large_bodies(self):
         rules(self.new, 'allow-domain', 'z.example', 'a.example', 'b.example')
@@ -259,7 +284,7 @@ class WorkflowTests(unittest.TestCase):
         for push in pushes:
             self.assertRegex(push, r'^git push (?:--force-with-lease=refs/heads/automation/update-rules:\$\{REMOTE_SHA\} )?'
                                    r'origin HEAD:refs/heads/automation/update-rules$')
-        self.assertLess(commands.index('sha256sum'), commands.index('git bundle verify'))
+        self.assertLess(commands.index('hashlib.sha256'), commands.index('git bundle verify'))
         self.assertLess(commands.index('git bundle verify'), commands.index('git push'))
         self.assertIn('gh pr list --base main --head automation/update-rules', commands)
         self.assertIn('gh pr create --base main --head automation/update-rules', commands)
@@ -296,7 +321,7 @@ class WorkflowTests(unittest.TestCase):
         self.env = dict(git_env(), GITHUB_WORKSPACE=str(self.build_dir), GITHUB_OUTPUT=str(self.output),
                         RUNNER_TEMP=str(root), IOS_SHA='a' * 40, AI_SHA='b' * 40, BASE_SHA=base)
         self.package = next(step['run'] for step in self.build['steps'] if step.get('id') == 'package')
-        self.digests = next(step['run'] for step in self.pr['steps'] if 'sha256sum' in step.get('run', ''))
+        self.digests = next(step['run'] for step in self.pr['steps'] if step['name'] == 'Verify both artifact digests')
         self.gate = next(step['run'] for step in self.pr['steps'] if 'git bundle verify' in step.get('run', ''))
 
     def run_step(self, command, directory, success=True):
@@ -310,13 +335,20 @@ class WorkflowTests(unittest.TestCase):
         self.run_step(self.package, self.build_dir)
         self.assertEqual(self.output.read_text(), 'has_changes=false\n')
         self.assertFalse(self.artifact.exists())
+        write(self.build_dir, 'docs/policy-groups.md', 'review guide')
         rules(self.build_dir, 'allow-domain', 'review.example')
+        for name in ('priority-ai-domain', 'priority-proxy-domain', 'priority-china-domain',
+                     'infra-direct-domain', 'infra-direct-ipcidr', 'china-priority-domain',
+                     'china-priority-ipcidr', 'china-domain-001', 'google-domain', 'foreign-cn-domain'):
+            rules(self.build_dir, name, 'review.example')
         self.run_step(self.package, self.build_dir)
         outputs = dict(line.split('=', 1) for line in self.output.read_text().splitlines())
         self.assertEqual(outputs['has_changes'], 'true')
         self.assertEqual(outputs['base_sha'], self.env['BASE_SHA'])
         self.env.update(BUNDLE_SHA256=outputs['bundle_sha256'], SUMMARY_SHA256=outputs['summary_sha256'])
-        self.assertIn('review.example', (self.artifact / 'pr-summary.md').read_text())
+        body = (self.artifact / 'pr-summary.md').read_text()
+        self.assertIn('review.example', body)
+        self.assertIn('Modified `docs/policy-groups.md`', body)
         for file in ('update.bundle', 'pr-summary.md'):
             path = self.artifact / file
             original = path.read_bytes()
@@ -329,14 +361,15 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(git(self.pr_dir, 'rev-parse', 'HEAD'), git(self.build_dir, 'rev-parse', 'HEAD'))
 
     def test_rejects_renamed_script_invalid_shard_policy_and_symlink(self):
-        for path in ('scripts/protected.py', 'rules/direct-domain-000.yaml', 'config/ai-supplement.json',
-                     'reports/extra.json', '.github/workflows/validate.yml', 'tests/test_fake.py', 'stash.yaml'):
+        for path in ('scripts/protected.py', 'rules/china-domain-000.yaml', 'config/ai-supplement.json',
+                     'reports/extra.json', '.github/workflows/validate.yml', 'tests/test_fake.py', 'stash.yaml',
+                     'docs/extra.md', 'rules/priority-ai-ipcidr.yaml'):
             with self.subTest(path=path):
                 self.prepare_checkout()
                 if path == 'scripts/protected.py':
                     git(self.build_dir, 'mv', path, 'reports/validation.txt')
                 elif path.startswith('rules/'):
-                    rules(self.build_dir, 'direct-domain-000', 'invalid-shard.example')
+                    rules(self.build_dir, Path(path).stem, 'invalid-provider.example')
                 elif path == 'stash.yaml':
                     (self.build_dir / path).unlink()
                     (self.build_dir / path).symlink_to('README.md')

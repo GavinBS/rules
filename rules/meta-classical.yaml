@@ -1,0 +1,18 @@
+# meta-classical | 4 rules
+# Policy: Meta; earlier configuration rules take precedence.
+# Classical rules are deduplicated and sorted lexicographically with options preserved.
+# Generated from reviewed inputs; source sections do not imply exclusive ownership.
+# Source: blackmatrix7/ios_rule_script; audit: ../reports/source-audit.json
+payload:
+  # Facebook
+  # 2 rules
+  - "DOMAIN-KEYWORD,facebook"
+  - "DOMAIN-KEYWORD,fbcdn"
+
+  # Instagram
+  # 1 rules
+  - "DOMAIN-KEYWORD,instagram"
+
+  # Whatsapp
+  # 1 rules
+  - "DOMAIN-KEYWORD,whatsapp"
